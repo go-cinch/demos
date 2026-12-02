@@ -1,0 +1,25 @@
+{
+  "title": "更新运维角色权限",
+  "subtitle": "operator",
+  "facts": [
+    {
+      "label": "新增权限",
+      "value": "查看队列状态",
+      "badgeClass": ""
+    },
+    {
+      "label": "操作人",
+      "value": "Eric Chen",
+      "badgeClass": ""
+    },
+    {
+      "label": "变更时间",
+      "value": {
+        "time": "2026-11-30T15:40:00+08:00",
+        "format": "datetime",
+        "prefix": ""
+      },
+      "badgeClass": ""
+    }
+  ]
+}

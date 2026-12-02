@@ -1,0 +1,105 @@
+:root {
+  --td-brand-color: var(--accent);
+  --td-text-color-primary: var(--ink);
+  --td-bg-color-container: var(--surface);
+  --td-bg-color-component: var(--surface-raised);
+  --td-switch-checked-color: var(--violet);
+  --td-overlay-bg-color: var(--scrim);
+}
+
+#page-title:focus,
+#sheet-title:focus,
+.search-results:focus {
+  outline: 0;
+}
+
+.shell > :is(.topbar, #workspace)[inert] {
+  visibility: visible;
+}
+.dock-nav {
+  flex: none;
+}
+.dock.t-tab-bar {
+  display: grid;
+  gap: 4px;
+  padding: 5px 12px max(7px, env(safe-area-inset-bottom));
+  background: var(--paper);
+}
+.dock .t-tab-bar-item {
+  height: auto;
+  margin: 0;
+  padding: 2px;
+  background: transparent;
+  cursor: pointer;
+}
+.dock .t-tab-bar-item__content {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+}
+.dock .t-tab-bar-item__text {
+  color: inherit;
+  font: inherit;
+}
+.dock .t-tab-bar-item__icon {
+  display: grid;
+  justify-content: center;
+  height: 26px !important;
+}
+.dock
+  .t-tab-bar-item__content--checked
+  :is(.t-tab-bar-item__text, .t-tab-bar-item__icon) {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.search-form,
+.search-input-label {
+  flex: 1;
+  min-width: 0;
+}
+.search-field .t-input {
+  padding: 0;
+  background: transparent;
+  font: inherit;
+  border: 0;
+}
+.search-field .t-input::after,
+.search-field .t-input__wrap--prefix {
+  display: none;
+}
+.search-field .t-input__control {
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  font-size: max(16px, 1rem);
+  color: var(--ink);
+}
+.search-field input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+.search-empty {
+  line-height: 1.5;
+}
+#detail-sheet .search-field {
+  margin-top: 16px;
+}
+#detail-sheet {
+  overscroll-behavior-y: contain;
+}
+.t-switch:focus-visible,
+.dock-item:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: -2px;
+}
+.retry-box {
+  display: grid;
+  min-height: 130px;
+  gap: 12px;
+  justify-items: center;
+  align-content: center;
+  color: var(--secondary);
+  font-size: 0.85rem;
+}

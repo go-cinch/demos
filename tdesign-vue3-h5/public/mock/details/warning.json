@@ -1,0 +1,25 @@
+{
+  "title": "API 网关延迟升高",
+  "subtitle": "api-gateway",
+  "facts": [
+    {
+      "label": "触发时间",
+      "value": {
+        "time": "2026-12-01T14:32:00+08:00",
+        "format": "datetime",
+        "prefix": ""
+      },
+      "badgeClass": ""
+    },
+    {
+      "label": "P95 延迟",
+      "value": "482 ms",
+      "badgeClass": ""
+    },
+    {
+      "label": "告警状态",
+      "value": "已恢复",
+      "badgeClass": "status-pill"
+    }
+  ]
+}

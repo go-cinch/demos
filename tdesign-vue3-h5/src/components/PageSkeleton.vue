@@ -1,523 +1,343 @@
-<script setup lang="ts">
-import { computed } from 'vue';
-import { t } from '../locales';
-import RecordListSkeleton from './RecordListSkeleton.vue';
-import type { ResourceKind } from '../lib/types';
+<script setup>
+import { computed, h } from "vue";
+import { Skeleton as TSkeleton } from "tdesign-mobile-vue/es/skeleton/index.mjs";
+import { t } from "../lib/preferences";
+import SkeletonRow from "./SkeletonRow.vue";
 
-const props = withDefaults(
-  defineProps<{
-    variant?:
-      'list' | 'options' | 'overview' | 'management' | 'profile' | 'page' | 'message-detail';
-    density?: 'compact' | 'default' | 'loose';
-    resource?: ResourceKind;
-    columns?: string[];
-    rows?: number;
-    selecting?: boolean;
-    listKind?: 'resource' | 'message' | 'sent' | 'recent';
-  }>(),
-  { variant: 'page', density: 'default' },
-);
-
-function textRow(width: string, height = '16px') {
-  return [{ type: 'text' as const, width, height }];
-}
-function rectRow(width: string, height: string) {
-  return [{ type: 'rect' as const, width, height }];
-}
-const identityRows = [
-  { type: 'text' as const, width: '112px', height: '21px' },
-  { type: 'text' as const, width: '96px', height: '17px' },
-];
-const recentRows = [
-  { type: 'text' as const, width: '100px', height: '18px' },
-  { type: 'text' as const, width: '82px', height: '16px' },
-];
-const profileRows = [
-  { type: 'text' as const, width: '136px', height: '26px' },
-  { type: 'text' as const, width: '80px', height: '17px' },
-  { type: 'text' as const, width: '112px', height: '17px' },
-];
-const fallbackRows = computed(() => {
-  if (props.variant === 'options')
-    return Array.from({ length: 4 }, () => [
-      { type: 'circle' as const, size: '32px', marginRight: '12px' },
-      { type: 'text' as const, width: '68%', height: '16px' },
-    ]);
-  return [
-    { type: 'text' as const, width: '36%', height: '24px' },
-    { type: 'text' as const, width: '68%', height: '14px' },
-    { type: 'rect' as const, width: '100%', height: '132px' },
-    { type: 'rect' as const, width: '100%', height: '92px' },
-  ];
+const props = defineProps({
+  kind: { type: String, required: true },
+  detail: { type: String, default: "" },
+  searchRows: { type: Number, default: 0 },
 });
-const structured = computed(() =>
-  ['list', 'options', 'overview', 'management', 'profile', 'message-detail'].includes(
-    props.variant,
-  ),
+
+function Block({ w = "100%", h: height = ".85rem" }) {
+  return h(TSkeleton, {
+    style: { width: w, maxWidth: "100%" },
+    animation: "gradient",
+    rowCol: [{ height, width: "100%" }],
+  });
+}
+Block.props = ["w", "h"];
+
+const choiceGroups = [
+  { className: "mode-choices", count: 3, height: "56px" },
+  { className: "swatch-choices", count: 10, height: "44px" },
+  { className: "corner-choices", count: 5, height: "44px" },
+];
+
+const detailRows = {
+  approval: 4,
+  audit: 2,
+  config: 2,
+  deployments: 2,
+  environment: 2,
+  members: 2,
+  notifications: 1,
+  pending: 2,
+  "pref-language": 2,
+  "pref-timezone": 8,
+  queues: 4,
+};
+const detailCount = computed(() => detailRows[props.detail] ?? 3);
+const hasSubtitle = computed(
+  () =>
+    !["pending", "notifications", "environment", "pref-language"].includes(
+      props.detail,
+    ),
+);
+const detailHasOptions = computed(() =>
+  [
+    "pending",
+    "notifications",
+    "environment",
+    "pref-language",
+    "pref-timezone",
+    "system",
+    "deployments",
+  ].includes(props.detail),
 );
 </script>
 
 <template>
-  <RecordListSkeleton
-    v-if="variant === 'list'"
-    class="page-skeleton-list"
-    :resource="resource"
-    :columns="columns"
-    :rows="rows"
-    :selecting="selecting"
-    :kind="listKind"
-  />
   <div
-    v-else
     class="page-skeleton"
-    :class="[
-      `page-skeleton-${variant}`,
-      `density-${density}`,
-      { 'page-skeleton-structured': structured },
-    ]"
     role="status"
     aria-busy="true"
-    :aria-label="t('loading')"
+    :aria-label="t('加载中')"
   >
-    <div v-if="variant === 'options'" aria-hidden="true">
-      <div v-for="index in rows || 4" :key="index" class="option-row">
-        <t-skeleton animation="gradient" :row-col="textRow('70%', '16px')" />
-      </div>
-    </div>
-    <div v-else-if="variant === 'message-detail'" aria-hidden="true">
-      <div class="detail-identity">
-        <span class="avatar large"
-          ><t-skeleton animation="gradient" :row-col="rectRow('100%', '100%')"
-        /></span>
-        <h2><t-skeleton animation="gradient" :row-col="textRow('160px', '28px')" /></h2>
-      </div>
-      <dl class="details">
-        <template
-          v-for="key in [
-            'type',
-            'scope',
-            'published',
-            'content',
-            'expiry',
-            'sender',
-            'recipientIDs',
-          ]"
-          :key="key"
-          ><dt>{{ t(`app.msg.${key}`) }}</dt>
-          <dd>
-            <t-skeleton
-              animation="gradient"
-              :row-col="rectRow('75%', key === 'content' ? '66px' : '18px')"
-            /></dd
-        ></template>
-      </dl>
-    </div>
-    <div v-else-if="variant === 'overview'" aria-hidden="true">
-      <div class="skeleton-heading">
-        <t-skeleton animation="gradient" :row-col="textRow('94px', '34px')" />
-        <t-skeleton animation="gradient" :row-col="textRow('148px', '14px')" />
-      </div>
-      <div class="skeleton-summary-card">
-        <div class="skeleton-summary-label">
-          <t-skeleton animation="gradient" :row-col="textRow('74px', '20px')" />
-          <t-skeleton animation="gradient" :row-col="rectRow('22px', '22px')" />
-        </div>
-        <div class="skeleton-summary-total">
-          <t-skeleton animation="gradient" :row-col="textRow('126px', '46px')" />
-          <t-skeleton animation="gradient" :row-col="textRow('54px', '17px')" />
-        </div>
-        <div class="skeleton-stat-grid">
-          <div v-for="index in 3" :key="index" class="skeleton-stat">
-            <t-skeleton
-              animation="gradient"
-              :row-col="textRow(index === 1 ? '68px' : '38px', '28px')"
-            />
-            <t-skeleton animation="gradient" :row-col="textRow('42px', '17px')" />
+    <div aria-hidden="true" inert>
+      <template v-if="kind === 'home'">
+        <div class="system-card loading-hero">
+          <div class="system-card-top">
+            <Block w="5rem" h="1.6rem" /><Block w="2.1rem" h="2.1rem" />
+          </div>
+          <div class="loading-stack">
+            <Block w="8rem" h="1.85rem" /><Block w="7rem" />
+          </div>
+          <div class="system-card-bottom">
+            <Block w="6.8rem" h=".7rem" /><Block w="32%" h=".7rem" />
           </div>
         </div>
-      </div>
-      <div class="skeleton-section-heading">
-        <t-skeleton animation="gradient" :row-col="textRow('74px', '19px')" />
-        <t-skeleton animation="gradient" :row-col="textRow('66px', '15px')" />
-      </div>
-      <div class="skeleton-app-list">
-        <div v-for="index in 4" :key="index" class="skeleton-app-row">
-          <t-skeleton
-            class="skeleton-app-icon"
-            animation="gradient"
-            :row-col="rectRow('48px', '48px')"
-          />
-          <t-skeleton animation="gradient" :row-col="textRow('56px', '17px')" />
-        </div>
-      </div>
-      <div class="skeleton-review">
-        <t-skeleton animation="gradient" :row-col="rectRow('100%', '44px')" />
-      </div>
-      <div class="skeleton-section-heading">
-        <t-skeleton animation="gradient" :row-col="textRow('74px', '19px')" />
-        <t-skeleton animation="gradient" :row-col="textRow('52px', '15px')" />
-      </div>
-      <div class="skeleton-recent-list">
-        <div v-for="index in 5" :key="index" class="skeleton-recent-row">
-          <t-skeleton
-            class="skeleton-recent-avatar"
-            animation="gradient"
-            :row-col="rectRow('34px', '34px')"
-          />
-          <t-skeleton class="skeleton-recent-identity" animation="gradient" :row-col="recentRows" />
-          <t-skeleton animation="gradient" :row-col="textRow('78px', '14px')" />
-          <t-skeleton animation="gradient" :row-col="rectRow('14px', '14px')" />
-        </div>
-      </div>
-    </div>
-    <div v-else-if="variant === 'profile'" aria-hidden="true">
-      <div class="skeleton-heading">
-        <t-skeleton animation="gradient" :row-col="textRow('66px', '34px')" />
-        <t-skeleton animation="gradient" :row-col="textRow('112px', '14px')" />
-      </div>
-      <div class="skeleton-profile-head">
-        <t-skeleton
-          class="skeleton-profile-avatar"
-          animation="gradient"
-          :row-col="rectRow('64px', '64px')"
-        />
-        <t-skeleton class="skeleton-profile-identity" animation="gradient" :row-col="profileRows" />
-      </div>
-      <div class="skeleton-section-heading">
-        <t-skeleton animation="gradient" :row-col="textRow('74px', '19px')" />
-      </div>
-      <div class="skeleton-profile-menu">
-        <div v-for="index in 2" :key="index" class="skeleton-profile-menu-row">
-          <t-skeleton
-            class="skeleton-menu-icon"
-            animation="gradient"
-            :row-col="rectRow('31px', '31px')"
-          />
-          <t-skeleton animation="gradient" :row-col="textRow('94px', '20px')" />
-          <t-skeleton
-            class="skeleton-trailing"
-            animation="gradient"
-            :row-col="rectRow('14px', '14px')"
-          />
-        </div>
-      </div>
-      <div class="skeleton-about">
-        <t-skeleton animation="gradient" :row-col="rectRow('30px', '30px')" />
-        <t-skeleton animation="gradient" :row-col="textRow('184px', '17px')" />
-        <t-skeleton animation="gradient" :row-col="textRow('218px', '17px')" />
-      </div>
-      <t-skeleton animation="gradient" :row-col="rectRow('100%', '46px')" />
-    </div>
-    <div v-else-if="variant === 'management'" aria-hidden="true">
-      <template v-if="variant === 'management'">
-        <div class="skeleton-management-heading">
-          <t-skeleton animation="gradient" :row-col="textRow('136px', '34px')" />
-        </div>
-        <div class="skeleton-filters">
-          <t-skeleton animation="gradient" :row-col="rectRow('100%', '44px')" />
-          <div class="skeleton-filter-tabs">
-            <t-skeleton
-              v-for="index in 4"
-              :key="index"
-              animation="gradient"
-              :row-col="textRow('42px', '17px')"
+        <div class="metrics">
+          <div v-for="i in 2" :key="i" class="metric loading-metric">
+            <Block w="3rem" h=".7rem" /><Block w="63%" h="2rem" /><Block
+              w="53%"
+              h=".65rem"
             />
           </div>
         </div>
-        <div class="skeleton-toolbar">
-          <t-skeleton animation="gradient" :row-col="rectRow('82px', '44px')" />
-          <div class="skeleton-toolbar-actions">
-            <t-skeleton
-              v-for="index in 4"
-              :key="index"
-              animation="gradient"
-              :row-col="rectRow('34px', '44px')"
+        <SkeletonRow class="pending-strip" icon-size="30px" trailing="2.2rem" />
+        <section class="quick-section">
+          <div class="section-heading loading-actions">
+            <Block w="4.7rem" /><Block w="3rem" h=".65rem" />
+          </div>
+          <div class="quick-grid">
+            <div v-for="i in 5" :key="i" class="quick-action">
+              <div class="tile loading-tile"><Block h="100%" /></div>
+              <Block w="1.6rem" h="1rem" />
+            </div>
+          </div>
+        </section>
+        <section class="activity-section">
+          <div class="section-heading loading-actions">
+            <Block w="4.7rem" /><Block w="3rem" h=".65rem" />
+          </div>
+          <ul class="event-list">
+            <li v-for="i in 3" :key="i">
+              <SkeletonRow class="event-row" trailing="2.2rem" />
+            </li>
+          </ul>
+        </section>
+        <section class="trend-section">
+          <div class="section-heading loading-actions">
+            <Block w="4.7rem" /><Block w="6.2rem" h="1.6rem" />
+          </div>
+          <div class="trend-card">
+            <div class="trend-summary">
+              <Block w="45%" h="2.5rem" /><Block w="40%" h="2.5rem" />
+            </div>
+            <Block h="6.5rem" />
+          </div>
+        </section>
+        <section class="service-section">
+          <div class="section-heading loading-actions">
+            <Block w="4.7rem" /><Block w="3rem" />
+          </div>
+          <div class="service-board">
+            <div class="service-labels">
+              <Block w="2rem" h=".6rem" /><Block w="5rem" h=".6rem" />
+            </div>
+            <ul>
+              <li v-for="i in 3" :key="i">
+                <SkeletonRow class="service-row" trailing="3rem" />
+              </li>
+            </ul>
+          </div>
+        </section>
+      </template>
+
+      <template v-else-if="kind === 'apps'">
+        <SkeletonRow class="catalog-feature" icon-size="49px" trailing="3rem" />
+        <section
+          v-for="(count, group) in [3, 3, 2]"
+          :key="group"
+          class="catalog-group"
+        >
+          <div class="section-heading"><Block w="4.6rem" h="1rem" /></div>
+          <div class="catalog-list">
+            <SkeletonRow
+              v-for="i in count"
+              :key="i"
+              class="catalog-row"
+              icon-size="39px"
+              trailing=".6rem"
             />
           </div>
+        </section>
+      </template>
+
+      <template v-else-if="kind === 'activity'">
+        <div class="activity-filters">
+          <div v-for="i in 5" :key="i" class="loading-filter">
+            <Block w="2rem" />
+          </div>
         </div>
-        <div class="skeleton-record-count">
-          <t-skeleton animation="gradient" :row-col="textRow('42px', '17px')" />
-          <t-skeleton animation="gradient" :row-col="textRow('82px', '17px')" />
+        <section v-for="count in [6, 4]" :key="count" class="activity-day">
+          <div class="section-heading">
+            <Block w="2.5rem" h="1rem" /><Block w="2.8rem" h=".65rem" />
+          </div>
+          <ul class="activity-timeline">
+            <li v-for="i in count" :key="i">
+              <SkeletonRow class="event-row" trailing="2.2rem" />
+            </li>
+          </ul>
+        </section>
+      </template>
+
+      <template v-else-if="kind === 'profile'">
+        <SkeletonRow class="profile-card" icon-size="48px" round />
+        <div class="catalog-list profile-actions">
+          <SkeletonRow
+            v-for="i in 3"
+            :key="i"
+            class="catalog-row"
+            icon-size="39px"
+            trailing=".6rem"
+            :secondary="i === 1"
+          />
         </div>
       </template>
-      <div class="skeleton-directory-list">
-        <div v-for="index in 5" :key="index" class="skeleton-directory-record">
-          <div class="skeleton-directory-identity">
-            <t-skeleton
-              class="skeleton-directory-avatar"
-              animation="gradient"
-              :row-col="rectRow('38px', '38px')"
+
+      <template v-else-if="kind === 'preferences'">
+        <section class="preference-group">
+          <div class="section-heading"><Block w="2.4rem" h="1rem" /></div>
+          <div class="preference-panel">
+            <SkeletonRow
+              v-for="i in 2"
+              :key="i"
+              class="preference-row"
+              icon-size="29px"
+              :secondary="false"
+              trailing="4rem"
             />
-            <t-skeleton
-              class="skeleton-directory-name"
-              animation="gradient"
-              :row-col="identityRows"
-            />
-            <t-skeleton animation="gradient" :row-col="rectRow('42px', '21px')" />
-            <t-skeleton animation="gradient" :row-col="rectRow('14px', '14px')" />
           </div>
-          <div class="skeleton-directory-summary">
-            <t-skeleton animation="gradient" :row-col="textRow('58px', '14px')" />
-            <t-skeleton animation="gradient" :row-col="textRow('126px', '14px')" />
+        </section>
+        <section class="preference-group">
+          <div class="section-heading"><Block w="2.4rem" h="1rem" /></div>
+          <div class="preference-panel">
+            <div
+              v-for="group in choiceGroups"
+              :key="group.className"
+              class="preference-block"
+            >
+              <Block w="4.2rem" h="1.1rem" />
+              <div :class="group.className">
+                <div
+                  v-for="i in group.count"
+                  :key="i"
+                  class="loading-choice"
+                  :style="{ height: group.height }"
+                >
+                  <Block w="68%" h="1.1rem" /><Block w="48%" h=".58rem" />
+                </div>
+              </div>
+            </div>
+            <div
+              v-for="w in ['8.7rem', '2.6rem']"
+              :key="w"
+              class="preference-block preference-step-row loading-step"
+            >
+              <Block w="3.5rem" /><Block :w="w" h="1.8rem" />
+            </div>
           </div>
+        </section>
+      </template>
+
+      <template v-else-if="kind === 'search'">
+        <div class="section-heading"><Block w="4.6rem" h="1.05rem" /></div>
+        <div v-if="searchRows" class="catalog-list">
+          <SkeletonRow
+            v-for="i in searchRows"
+            :key="i"
+            class="catalog-row"
+            icon-size="28px"
+            :secondary="false"
+          />
         </div>
-      </div>
-      <div v-if="variant === 'management'" class="skeleton-pagination">
-        <t-skeleton animation="gradient" :row-col="rectRow('33px', '33px')" />
-        <t-skeleton animation="gradient" :row-col="textRow('76px', '17px')" />
-        <t-skeleton animation="gradient" :row-col="textRow('62px', '17px')" />
-        <t-skeleton animation="gradient" :row-col="rectRow('33px', '33px')" />
-      </div>
+        <div v-else class="loading-search">
+          <Block w="5rem" /><Block w="3.8rem" />
+          <div><Block v-for="i in 3" :key="i" w="4.5rem" h="2.6rem" /></div>
+        </div>
+      </template>
+
+      <template v-else-if="kind === 'detail'">
+        <Block w="42%" h="1.8rem" />
+        <div v-if="hasSubtitle" class="sheet-lede">
+          <Block w="7rem" h="1.1rem" />
+        </div>
+        <div v-if="detail === 'pref-timezone'" class="search-field">
+          <Block w="70%" h="1rem" />
+        </div>
+        <div v-if="detailHasOptions" class="option-list">
+          <SkeletonRow
+            v-for="i in detailCount"
+            :key="i"
+            class="catalog-row"
+            icon-size=""
+            trailing="1.8rem"
+            :secondary="detail !== 'pref-language'"
+          />
+        </div>
+        <dl v-else class="detail-facts">
+          <div v-for="i in detailCount" :key="i">
+            <Block w="26%" /><Block w="36%" />
+          </div>
+        </dl>
+      </template>
     </div>
-    <t-skeleton v-else animation="gradient" :row-col="fallbackRows" />
   </div>
 </template>
 
 <style scoped>
-.page-skeleton-options,
-.page-skeleton-message-detail {
-  padding: 0;
+.page-skeleton {
+  --td-skeleton-bg-color: color-mix(in srgb, var(--ink) 10%, var(--surface));
+  --td-skeleton-row-spacing: 6px;
+  --td-skeleton-animation-gradient: color-mix(
+    in srgb,
+    var(--surface) 48%,
+    transparent
+  );
+  pointer-events: none;
 }
-.page-skeleton-options .t-skeleton {
-  width: 100%;
-}
-.page-skeleton-structured {
-  --skeleton-record-padding: 14px;
-  --skeleton-summary-gap: 8px;
-}
-.page-skeleton-structured.density-compact {
-  --skeleton-record-padding: 10px;
-  --skeleton-summary-gap: 6px;
-}
-.page-skeleton-structured.density-loose {
-  --skeleton-record-padding: 22px;
-  --skeleton-summary-gap: 12px;
-}
-.page-skeleton-structured :deep(.t-skeleton__row) {
-  min-height: 0;
-  padding: 0;
-  margin: 0;
-  border: 0;
-}
-.page-skeleton-structured :deep(.t-skeleton--type-rect) {
-  box-shadow: none;
-  border-radius: 5px;
-}
-.page-skeleton-structured :deep(.t-skeleton--type-text) {
-  max-width: 100%;
-}
-.page-skeleton-list.page-skeleton-structured {
-  padding: 0;
-}
-.skeleton-heading {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  margin-bottom: 18px;
-}
-.skeleton-section-heading,
-.skeleton-summary-label,
-.skeleton-toolbar,
-.skeleton-record-count,
-.skeleton-pagination,
-.skeleton-directory-summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.skeleton-section-heading {
-  min-height: 32px;
-  margin: 18px 0 9px;
-}
-.skeleton-summary-card {
-  padding: 18px;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: var(--surface);
-  margin-bottom: 22px;
-}
-.skeleton-summary-total {
-  display: flex;
-  align-items: baseline;
-  gap: 9px;
-  margin-top: 3px;
-}
-.skeleton-stat-grid {
+.loading-stack,
+.loading-metric,
+.loading-choice,
+.loading-search {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: 13px;
-  padding-top: 13px;
-  border-top: 1px solid var(--line);
-}
-.skeleton-stat {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 5px;
-  padding-left: 17px;
-  min-width: 0;
-}
-.skeleton-stat:first-child {
-  padding-left: 0;
-}
-.skeleton-stat + .skeleton-stat {
-  border-left: 1px solid var(--line);
-}
-.skeleton-recent-list,
-.skeleton-profile-menu {
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--surface);
-  padding: 0 14px;
-}
-.skeleton-app-list {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 5px;
-}
-.skeleton-app-row {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 9px;
-  min-width: 0;
-}
-.skeleton-app-icon :deep(.t-skeleton--type-rect) {
-  border-radius: 14px;
-}
-.skeleton-profile-menu-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.skeleton-trailing {
-  margin-left: auto;
-}
-.skeleton-review {
-  margin-top: 21px;
-}
-.skeleton-review :deep(.t-skeleton--type-rect) {
-  border-radius: 12px;
-}
-.skeleton-recent-row,
-.skeleton-directory-identity {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-.skeleton-recent-row {
-  min-height: 66px;
-}
-.skeleton-recent-row + .skeleton-recent-row,
-.skeleton-profile-menu-row + .skeleton-profile-menu-row {
-  border-top: 1px solid var(--line);
-}
-.skeleton-recent-avatar,
-.skeleton-directory-avatar {
-  flex-shrink: 0;
-}
-.skeleton-recent-avatar :deep(.t-skeleton--type-rect),
-.skeleton-directory-avatar :deep(.t-skeleton--type-rect) {
-  border-radius: 10px;
-}
-.skeleton-recent-identity,
-.skeleton-directory-name {
-  flex: 1;
-  min-width: 0;
-}
-.skeleton-recent-identity :deep(.t-skeleton__row + .t-skeleton__row),
-.skeleton-directory-name :deep(.t-skeleton__row + .t-skeleton__row) {
-  margin-top: 4px;
-}
-.skeleton-profile-head {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  padding: 20px;
-  margin-bottom: 25px;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: var(--surface);
-}
-.skeleton-profile-avatar {
-  flex: 0 0 64px;
-}
-.skeleton-profile-avatar :deep(.t-skeleton--type-rect) {
-  border-radius: 18px;
-}
-.skeleton-profile-identity {
-  flex: 1;
-  min-width: 0;
-}
-.skeleton-profile-identity :deep(.t-skeleton__row + .t-skeleton__row) {
-  margin-top: 6px;
-}
-.skeleton-profile-menu-row {
-  min-height: 63px;
-}
-.skeleton-menu-icon :deep(.t-skeleton--type-rect) {
-  border-radius: 9px;
-}
-.skeleton-about {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
   gap: 6px;
-  padding: 32px 0 27px;
 }
-.skeleton-management-heading {
+.loading-hero {
+  background: var(--accent-panel);
+  border-color: var(--accent-line);
+}
+.loading-hero::before,
+.loading-hero::after {
+  display: none;
+}
+.loading-metric {
+  min-height: 5.8rem;
+  align-content: center;
+}
+.loading-actions,
+.loading-step {
+  min-height: 44px;
+}
+.loading-tile {
+  background: var(--td-skeleton-bg-color);
+  border: none;
+}
+.loading-filter,
+.loading-choice {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+}
+.loading-filter {
+  min-height: 44px;
+}
+.loading-step {
+  min-height: 55px;
+}
+.loading-search {
+  gap: 16px;
+}
+.loading-search > div:last-child {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 18px;
+  gap: 7px;
 }
-.skeleton-filters {
-  margin-bottom: 18px;
-}
-.skeleton-filter-tabs {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 17px;
-  padding-bottom: 11px;
-  border-bottom: 1px solid var(--line);
-}
-.skeleton-filter-actions,
-.skeleton-toolbar-actions {
-  display: flex;
-  gap: 4px;
-  align-items: center;
-}
-.skeleton-filter-actions {
-  justify-content: flex-end;
-  margin-top: 12px;
-}
-.skeleton-toolbar {
-  margin-bottom: 12px;
-}
-.skeleton-record-count {
-  min-height: 38px;
-  margin-bottom: 4px;
-}
-.skeleton-directory-record {
-  padding: var(--skeleton-record-padding);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
-}
-.skeleton-directory-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.skeleton-directory-summary {
-  margin-top: var(--skeleton-summary-gap);
-  padding-top: var(--skeleton-summary-gap);
-  border-top: 1px solid var(--line);
-}
-.skeleton-pagination {
-  margin-top: 15px;
+@media (prefers-reduced-motion: reduce) {
+  .page-skeleton :deep(.t-skeleton__col::after) {
+    animation: none;
+  }
 }
 </style>

@@ -1,0 +1,24 @@
+{
+  "title": "角色权限",
+  "subtitle": "团队角色与授权范围",
+  "list": [
+    {
+      "value": "全局管理",
+      "badgeClass": "neutral-pill",
+      "description": "admin",
+      "label": "管理员"
+    },
+    {
+      "value": "发布、监控、任务、队列",
+      "badgeClass": "neutral-pill",
+      "description": "operator",
+      "label": "运维"
+    },
+    {
+      "value": "查看状态与日志",
+      "badgeClass": "neutral-pill",
+      "description": "viewer",
+      "label": "只读"
+    }
+  ]
+}

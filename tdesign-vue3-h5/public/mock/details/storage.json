@@ -1,0 +1,24 @@
+{
+  "title": "数据存储",
+  "subtitle": "3 个实例",
+  "list": [
+    {
+      "value": "正常",
+      "badgeClass": "status-pill",
+      "description": "postgres-primary",
+      "label": "主库"
+    },
+    {
+      "value": "同步正常",
+      "badgeClass": "status-pill",
+      "description": "postgres-replica",
+      "label": "只读副本"
+    },
+    {
+      "value": "正常",
+      "badgeClass": "status-pill",
+      "description": "redis-primary",
+      "label": "缓存"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "title": "新增团队成员",
+  "subtitle": "身份与权限",
+  "facts": [
+    {
+      "label": "成员",
+      "value": "Lin Zhou",
+      "badgeClass": ""
+    },
+    {
+      "label": "角色",
+      "value": "运维",
+      "badgeClass": ""
+    },
+    {
+      "label": "变更时间",
+      "value": {
+        "time": "2026-12-01T11:46:00+08:00",
+        "format": "datetime",
+        "prefix": ""
+      },
+      "badgeClass": ""
+    }
+  ]
+}

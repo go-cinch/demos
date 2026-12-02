@@ -1,0 +1,65 @@
+{
+  "modes": [
+    {
+      "value": "light",
+      "label": "浅色"
+    },
+    {
+      "value": "dark",
+      "label": "深色"
+    },
+    {
+      "value": "system",
+      "label": "跟随系统"
+    }
+  ],
+  "palettes": [
+    {
+      "value": "orange",
+      "label": "炽橙"
+    },
+    {
+      "value": "amber",
+      "label": "琥珀"
+    },
+    {
+      "value": "red",
+      "label": "朱红"
+    },
+    {
+      "value": "rose",
+      "label": "玫粉"
+    },
+    {
+      "value": "violet",
+      "label": "紫罗兰"
+    },
+    {
+      "value": "indigo",
+      "label": "靛蓝"
+    },
+    {
+      "value": "blue",
+      "label": "湖蓝"
+    },
+    {
+      "value": "cyan",
+      "label": "冰青"
+    },
+    {
+      "value": "teal",
+      "label": "青绿"
+    },
+    {
+      "value": "lime",
+      "label": "青柠"
+    }
+  ],
+  "radii": [
+    0,
+    4,
+    8,
+    12,
+    16
+  ]
+}

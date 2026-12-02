@@ -1,0 +1,15 @@
+{
+  "title": "切换环境",
+  "options": [
+    {
+      "label": "生产环境",
+      "value": "生产环境",
+      "description": "Production"
+    },
+    {
+      "label": "预发环境",
+      "value": "预发环境",
+      "description": "Staging"
+    }
+  ]
+}

@@ -1,0 +1,161 @@
+{
+  "sampleTime": "2026-12-01T08:00:00.000Z",
+  "health": {
+    "status": "运行稳定",
+    "online": 12,
+    "total": 12,
+    "uptime": "100%"
+  },
+  "metrics": [
+    {
+      "label": "请求量",
+      "value": "24.8",
+      "unit": "K",
+      "change": "8.2%",
+      "direction": "up",
+      "bars": [
+        25,
+        40,
+        31,
+        58,
+        47,
+        71,
+        84,
+        100
+      ]
+    },
+    {
+      "label": "错误率",
+      "value": "0.12",
+      "unit": "%",
+      "change": "0.04%",
+      "direction": "down"
+    }
+  ],
+  "pending": {
+    "title": "待处理",
+    "summary": "归档失败、发布待审批",
+    "count": "2 项"
+  },
+  "quick": [
+    {
+      "title": "发布",
+      "target": "deployments",
+      "tone": "tile tile-violet",
+      "icon": "rocket"
+    },
+    {
+      "title": "用户",
+      "target": "members",
+      "tone": "tile tile-stone",
+      "icon": "users"
+    },
+    {
+      "title": "任务",
+      "target": "jobs",
+      "tone": "tile tile-sage",
+      "icon": "workflow"
+    },
+    {
+      "title": "审计",
+      "target": "audit",
+      "tone": "tile tile-stone",
+      "icon": "file-clock"
+    },
+    {
+      "title": "配置",
+      "target": "config",
+      "tone": "tile tile-blue",
+      "icon": "settings"
+    }
+  ],
+  "recent": [
+    {
+      "title": "API 网关延迟升高",
+      "target": "warning",
+      "description": "api-gateway",
+      "tone": "event-icon event-warn",
+      "icon": "triangle-alert",
+      "time": "2026-12-01T14:32:00+08:00"
+    },
+    {
+      "title": "支付服务发布成功",
+      "target": "rollout",
+      "version": "v2.8.1",
+      "description": "billing-api",
+      "tone": "event-icon event-release",
+      "icon": "rocket",
+      "time": "2026-12-01T13:18:00+08:00"
+    },
+    {
+      "title": "新增团队成员",
+      "target": "new-member",
+      "description": "身份与权限",
+      "tone": "event-icon event-member",
+      "icon": "users",
+      "time": "2026-12-01T11:46:00+08:00"
+    }
+  ],
+  "services": [
+    {
+      "title": "API 网关",
+      "target": "gateway",
+      "description": "api-gateway",
+      "tone": "event-icon event-release",
+      "icon": "globe",
+      "latency": "186",
+      "status": "正常"
+    },
+    {
+      "title": "支付服务",
+      "target": "billing",
+      "description": "billing-api",
+      "tone": "event-icon event-blue",
+      "icon": "server",
+      "latency": "122",
+      "status": "正常"
+    },
+    {
+      "title": "身份服务",
+      "target": "auth",
+      "description": "auth-core",
+      "tone": "event-icon event-member",
+      "icon": "shield-check",
+      "latency": "64",
+      "status": "正常"
+    }
+  ],
+  "trends": {
+    "day": {
+      "units": "每 2 小时峰值",
+      "ceiling": 4000,
+      "values": [
+        920,
+        620,
+        540,
+        500,
+        950,
+        1760,
+        2480,
+        2920,
+        3800,
+        3410,
+        3180,
+        3720
+      ]
+    },
+    "week": {
+      "units": "单日峰值",
+      "ceiling": 32000,
+      "values": [
+        19800,
+        20100,
+        24300,
+        29900,
+        26800,
+        28200,
+        24800
+      ]
+    }
+  }
+}

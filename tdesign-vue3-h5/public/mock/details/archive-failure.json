@@ -1,0 +1,25 @@
+{
+  "title": "日志归档失败",
+  "subtitle": "log-archive",
+  "facts": [
+    {
+      "label": "计划时间",
+      "value": {
+        "time": "2026-12-01T09:15:00+08:00",
+        "format": "datetime",
+        "prefix": ""
+      },
+      "badgeClass": ""
+    },
+    {
+      "label": "失败原因",
+      "value": "归档存储连接超时",
+      "badgeClass": ""
+    },
+    {
+      "label": "状态",
+      "value": "待处理",
+      "badgeClass": "alert-pill"
+    }
+  ]
+}

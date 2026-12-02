@@ -1,0 +1,24 @@
+{
+  "title": "发布管理",
+  "subtitle": "最近发布",
+  "rows": [
+    {
+      "title": "支付服务",
+      "target": "rollout",
+      "description": "billing-api v2.8.1",
+      "tone": "event-icon event-release",
+      "icon": "rocket",
+      "badge": "成功",
+      "badgeClass": "status-pill"
+    },
+    {
+      "title": "API 网关",
+      "target": "approval",
+      "description": "api-gateway v1.19.0",
+      "tone": "event-icon event-warn",
+      "icon": "file-clock",
+      "badge": "待审批",
+      "badgeClass": "alert-pill"
+    }
+  ]
+}

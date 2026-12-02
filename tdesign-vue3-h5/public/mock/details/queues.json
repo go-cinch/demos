@@ -1,0 +1,30 @@
+{
+  "title": "消息队列",
+  "subtitle": "4 个队列 · 无积压",
+  "list": [
+    {
+      "value": "无积压",
+      "badgeClass": "status-pill",
+      "description": "billing.events",
+      "label": "支付事件"
+    },
+    {
+      "value": "无积压",
+      "badgeClass": "status-pill",
+      "description": "deploy.notices",
+      "label": "发布通知"
+    },
+    {
+      "value": "无积压",
+      "badgeClass": "status-pill",
+      "description": "ops.alerts",
+      "label": "系统告警"
+    },
+    {
+      "value": "无积压",
+      "badgeClass": "status-pill",
+      "description": "logs.archive",
+      "label": "归档任务"
+    }
+  ]
+}

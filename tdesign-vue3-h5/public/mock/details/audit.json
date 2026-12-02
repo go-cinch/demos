@@ -1,0 +1,26 @@
+{
+  "title": "审计日志",
+  "subtitle": "最近操作",
+  "list": [
+    {
+      "value": {
+        "time": "2026-12-01T11:46:00+08:00",
+        "format": "clock",
+        "prefix": ""
+      },
+      "badgeClass": "time-caption",
+      "description": "eric",
+      "label": "创建团队成员"
+    },
+    {
+      "value": {
+        "time": "2026-12-01T10:02:00+08:00",
+        "format": "clock",
+        "prefix": ""
+      },
+      "badgeClass": "time-caption",
+      "description": "lin.zhou",
+      "label": "更新服务配置"
+    }
+  ]
+}

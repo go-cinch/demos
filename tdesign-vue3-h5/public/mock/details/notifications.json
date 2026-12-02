@@ -1,0 +1,16 @@
+{
+  "title": "通知",
+  "rows": [
+    {
+      "title": "API 网关延迟升高",
+      "target": "warning",
+      "description": {
+        "time": "2026-12-01T14:32:00+08:00",
+        "format": "clock",
+        "prefix": ""
+      },
+      "tone": "event-icon event-warn",
+      "icon": "triangle-alert"
+    }
+  ]
+}

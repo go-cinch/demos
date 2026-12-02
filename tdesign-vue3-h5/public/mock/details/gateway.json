@@ -1,0 +1,21 @@
+{
+  "title": "API 网关",
+  "subtitle": "api-gateway",
+  "facts": [
+    {
+      "label": "近 15 分钟 P95",
+      "value": "186 ms",
+      "badgeClass": ""
+    },
+    {
+      "label": "当前版本",
+      "value": "v1.18.4",
+      "badgeClass": ""
+    },
+    {
+      "label": "服务状态",
+      "value": "正常",
+      "badgeClass": "status-pill"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "title": "待处理",
+  "rows": [
+    {
+      "title": "日志归档失败",
+      "target": "archive-failure",
+      "description": {
+        "time": "2026-12-01T09:15:00+08:00",
+        "format": "clock",
+        "prefix": "任务调度 ·"
+      },
+      "tone": "event-icon event-warn",
+      "icon": "triangle-alert"
+    },
+    {
+      "title": "API 网关发布待审批",
+      "target": "approval",
+      "description": "发布管理 · v1.19.0",
+      "tone": "event-icon event-release",
+      "icon": "rocket"
+    }
+  ]
+}

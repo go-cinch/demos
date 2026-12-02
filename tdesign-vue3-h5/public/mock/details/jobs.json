@@ -1,0 +1,39 @@
+{
+  "title": "任务调度",
+  "subtitle": "今日运行",
+  "rows": [
+    {
+      "title": "日志归档",
+      "target": "archive-failure",
+      "description": {
+        "time": "2026-12-01T09:15:00+08:00",
+        "format": "clock",
+        "prefix": ""
+      },
+      "badge": "失败",
+      "badgeClass": "alert-pill"
+    }
+  ],
+  "list": [
+    {
+      "value": "成功",
+      "badgeClass": "status-pill",
+      "description": {
+        "time": "2026-12-01T02:00:00+08:00",
+        "format": "clock",
+        "prefix": ""
+      },
+      "label": "每日备份"
+    },
+    {
+      "value": "成功",
+      "badgeClass": "status-pill",
+      "description": {
+        "time": "2026-12-01T04:30:00+08:00",
+        "format": "clock",
+        "prefix": ""
+      },
+      "label": "会话清理"
+    }
+  ]
+}

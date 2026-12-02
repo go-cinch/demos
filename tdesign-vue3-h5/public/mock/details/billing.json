@@ -1,0 +1,21 @@
+{
+  "title": "支付服务",
+  "subtitle": "billing-api",
+  "facts": [
+    {
+      "label": "近 15 分钟 P95",
+      "value": "122 ms",
+      "badgeClass": ""
+    },
+    {
+      "label": "当前版本",
+      "value": "v2.8.1",
+      "badgeClass": ""
+    },
+    {
+      "label": "服务状态",
+      "value": "正常",
+      "badgeClass": "status-pill"
+    }
+  ]
+}

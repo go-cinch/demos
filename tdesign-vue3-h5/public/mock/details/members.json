@@ -1,0 +1,18 @@
+{
+  "title": "用户管理",
+  "subtitle": "团队成员",
+  "list": [
+    {
+      "value": "管理员",
+      "badgeClass": "neutral-pill",
+      "description": "eric",
+      "label": "Eric Chen"
+    },
+    {
+      "value": "运维",
+      "badgeClass": "neutral-pill",
+      "description": "lin.zhou",
+      "label": "Lin Zhou"
+    }
+  ]
+}

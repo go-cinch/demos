@@ -1,0 +1,27 @@
+{
+  "title": "服务状态",
+  "subtitle": "12 / 12 个服务在线",
+  "rows": [
+    {
+      "title": "API 网关",
+      "target": "gateway",
+      "description": "api-gateway",
+      "badge": "在线",
+      "badgeClass": "status-pill"
+    },
+    {
+      "title": "支付服务",
+      "target": "billing",
+      "description": "billing-api",
+      "badge": "在线",
+      "badgeClass": "status-pill"
+    },
+    {
+      "title": "身份服务",
+      "target": "auth",
+      "description": "auth-core",
+      "badge": "在线",
+      "badgeClass": "status-pill"
+    }
+  ]
+}

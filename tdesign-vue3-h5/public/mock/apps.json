@@ -1,0 +1,87 @@
+{
+  "feature": {
+    "title": "服务监控",
+    "target": "system",
+    "description": "运行状态与延迟",
+    "tone": "tile tile-violet",
+    "icon": "server",
+    "health": "12 / 12"
+  },
+  "groups": [
+    {
+      "title": "运行管理",
+      "rows": [
+        {
+          "title": "发布管理",
+          "target": "deployments",
+          "description": "服务版本与发布记录",
+          "tone": "tile tile-violet",
+          "icon": "rocket"
+        },
+        {
+          "title": "任务调度",
+          "target": "jobs",
+          "description": "定时任务与运行记录",
+          "tone": "tile tile-sage",
+          "icon": "workflow"
+        },
+        {
+          "title": "配置中心",
+          "target": "config",
+          "description": "服务配置与版本",
+          "tone": "tile tile-blue",
+          "icon": "settings"
+        }
+      ]
+    },
+    {
+      "title": "身份与权限",
+      "rows": [
+        {
+          "title": "用户管理",
+          "target": "members",
+          "description": "团队成员与账户状态",
+          "tone": "tile tile-stone",
+          "icon": "users"
+        },
+        {
+          "title": "角色权限",
+          "target": "roles",
+          "description": "3 个角色",
+          "tone": "tile tile-sage",
+          "icon": "shield-check"
+        },
+        {
+          "title": "审计日志",
+          "target": "audit",
+          "description": "操作记录与变更详情",
+          "tone": "tile tile-stone",
+          "icon": "file-clock"
+        }
+      ]
+    },
+    {
+      "title": "基础设施",
+      "rows": [
+        {
+          "title": "数据存储",
+          "target": "storage",
+          "description": "3 个实例",
+          "tone": "tile tile-blue",
+          "icon": "database",
+          "badge": "正常",
+          "badgeClass": "status-pill"
+        },
+        {
+          "title": "消息队列",
+          "target": "queues",
+          "description": "4 个队列",
+          "tone": "tile tile-violet",
+          "icon": "boxes",
+          "badge": "无积压",
+          "badgeClass": "status-pill"
+        }
+      ]
+    }
+  ]
+}

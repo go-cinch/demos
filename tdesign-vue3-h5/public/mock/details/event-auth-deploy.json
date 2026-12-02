@@ -1,0 +1,25 @@
+{
+  "title": "身份服务发布成功",
+  "subtitle": "auth-core",
+  "facts": [
+    {
+      "label": "发布版本",
+      "value": "v3.4.2",
+      "badgeClass": ""
+    },
+    {
+      "label": "发布时间",
+      "value": {
+        "time": "2026-11-30T17:12:00+08:00",
+        "format": "datetime",
+        "prefix": ""
+      },
+      "badgeClass": ""
+    },
+    {
+      "label": "状态",
+      "value": "成功",
+      "badgeClass": "status-pill"
+    }
+  ]
+}

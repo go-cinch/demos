@@ -1,363 +1,228 @@
-<script setup lang="ts">
-import MsgBell from './components/MsgBell.vue';
-import { message, type Feedback } from './lib/form-feedback';
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
-import enUS from 'tdesign-mobile-vue/es/locale/en_US';
-import zhCN from 'tdesign-mobile-vue/es/locale/zh_CN';
-import { session, logout, canMenu } from './lib/api';
-import { modules } from './lib/navigation';
-import { preferences as p } from './lib/preferences';
-import { readStored, writeStored } from './lib/storage';
-import { locale, t, toggleLocale } from './locales';
-import Icon from './components/Icon.vue';
-import Sheet from './components/Sheet.vue';
-import SettingsSheet from './components/SettingsSheet.vue';
-import Copyright from './components/Copyright.vue';
-import Field from './components/Field.vue';
-import RouteSkeleton from './components/RouteSkeleton.vue';
-import { routeLoading, routeSkeleton, routeSkeletonTarget } from './router';
-const route = useRoute();
-const router = useRouter();
-const displayRoute = computed(() =>
-  routeSkeleton.value && routeSkeletonTarget.value ? routeSkeletonTarget.value : route,
-);
-const auth = computed(() => displayRoute.value.path.startsWith('/auth/'));
-const managementDetail = computed(() => displayRoute.value.path.startsWith('/system/'));
-const settings = ref(false);
-const authToolsOpen = ref(false);
-const authTools = ref<HTMLElement>();
-const toolsOpen = ref(false);
-const panel = ref('');
-const search = ref('');
-function closeAuthTools(event?: Event) {
-  if (event && authTools.value?.contains(event.target as Node)) return;
-  authToolsOpen.value = false;
-}
-function authToolsKeyboard(event: KeyboardEvent) {
-  if (event.key === 'Escape') closeAuthTools();
-}
-onMounted(() => {
-  document.addEventListener('pointerdown', closeAuthTools);
-  document.addEventListener('keydown', authToolsKeyboard);
-});
-const query = computed(() =>
-  [
-    { path: '/dashboard/overview', label: t('home'), icon: 'home' },
-    ...(canMenu('/dashboard/workspace')
-      ? [{ path: '/dashboard/workspace', label: t('page.dashboard.workspace'), icon: 'app' }]
-      : []),
-    { path: '/msg/inbox', label: t('app.msg.inbox'), icon: 'mail' },
-    ...modules.value,
-    { path: '/profile', label: t('page.auth.profile'), icon: 'user' },
-  ].filter((x) => x.label.toLowerCase().includes(search.value.toLowerCase())),
-);
-const popup = computed({
-  get: () => !!panel.value,
-  set: (v: boolean) => {
-    if (!v) panel.value = '';
+<script setup>
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
+import { TabBar, TabBarItem } from "tdesign-mobile-vue/es/tab-bar/index.mjs";
+import { ToastPlugin as Toast } from "tdesign-mobile-vue/es/toast/index.mjs";
+import Icon from "./components/Icon.vue";
+import PageSkeleton from "./components/PageSkeleton.vue";
+import DetailSheet from "./components/DetailSheet.vue";
+import Retry from "./components/Retry.vue";
+import Overview from "./pages/Overview.vue";
+import Apps from "./pages/Apps.vue";
+import Activity from "./pages/Activity.vue";
+import Profile from "./pages/Profile.vue";
+import Preferences from "./pages/Preferences.vue";
+import Search from "./pages/Search.vue";
+import {
+  back,
+  dismissSheet,
+  go,
+  openSearch,
+  openSheet,
+  page,
+  searching,
+  sheet,
+} from "./lib/navigation";
+import {
+  formatTime,
+  logoUrl,
+  resetAppearance,
+  sampleTime,
+  t,
+} from "./lib/preferences";
+import { useFixture } from "./lib/mock";
+
+const { data, failed, retry } = useFixture(page);
+const environment = ref("生产环境");
+const workspace = ref(null);
+const searchButton = ref(null);
+const pageTitle = ref(null);
+const tabs = [
+  { value: "home", label: "概览", icon: "panel-top" },
+  { value: "apps", label: "应用", icon: "layout-grid" },
+  { value: "activity", label: "动态", icon: "activity" },
+  { value: "profile", label: "我的", icon: "user-round" },
+];
+const pages = {
+  home: { title: "控制台", subtitle: "系统概览", component: Overview },
+  apps: { title: "应用", subtitle: "管理后台服务与资源", component: Apps },
+  activity: {
+    title: "动态",
+    subtitle: "系统事件与后台变更",
+    component: Activity,
   },
+  profile: { title: "我的", subtitle: "账户与环境", component: Profile },
+  preferences: { title: "高级配置", component: Preferences },
+};
+const current = computed(() => pages[page.value]);
+const tab = computed(() =>
+  page.value === "preferences" ? "profile" : page.value,
+);
+watch(page, async () => {
+  await nextTick();
+  workspace.value.scrollTop = 0;
+  pageTitle.value?.focus({ preventScroll: true });
 });
-watch(
-  () => route.fullPath,
-  () => {
-    toolsOpen.value = false;
-    authToolsOpen.value = false;
-    void nextTick(() => {
-      document.querySelector<HTMLElement>('.device .main')?.scrollTo({ top: 0, left: 0 });
-    });
-  },
-);
-const active = computed(() =>
-  displayRoute.value.path === '/profile' || displayRoute.value.path === '/msg/inbox'
-    ? 'mine'
-    : displayRoute.value.path.startsWith('/system/') ||
-        displayRoute.value.path === '/dashboard/workspace'
-      ? 'manage'
-      : String(displayRoute.value.query.tab || 'home'),
-);
-function navigate(value: string) {
-  void router.push(
-    value === 'mine'
-      ? '/profile'
-      : { path: '/dashboard/overview', query: value === 'home' ? {} : { tab: value } },
-  );
-}
-let savedLock =
-  readStored<{ hash?: string; salt?: string; userId?: number }>(
-    'cinch-moonwhite-lock',
-    {},
-    'session',
-  ) || {};
-const locked = ref(!!savedLock.hash);
-const lockPassword = ref('');
-const unlockPassword = ref('');
-const lockError = ref<Feedback>('');
-let lockHash = savedLock.hash || '';
-let lockSalt = savedLock.salt || '';
-function clearLock() {
-  locked.value = false;
-  lockHash = '';
-  lockSalt = '';
-  savedLock = {};
-  writeStored('cinch-moonwhite-lock', undefined, 'session');
-}
-watch(
-  () => session.user,
-  (user) => {
-    if (user && savedLock.userId && user.id !== savedLock.userId) clearLock();
-  },
-);
-window.addEventListener('cinch-session-ended', clearLock);
-async function digest(value: string) {
-  const data = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(lockSalt + value));
-  return [...new Uint8Array(data)].map((x) => x.toString(16).padStart(2, '0')).join('');
-}
-function openLock() {
-  panel.value = 'lock';
-  lockError.value = '';
-}
-window.addEventListener('cinch-lock-screen', openLock);
-onBeforeUnmount(() => {
-  window.removeEventListener('cinch-lock-screen', openLock);
-  window.removeEventListener('cinch-session-ended', clearLock);
-  document.removeEventListener('pointerdown', closeAuthTools);
-  document.removeEventListener('keydown', authToolsKeyboard);
-});
-async function lock() {
-  if (!lockPassword.value.trim()) {
-    lockError.value = message('app.validation.password');
-    return;
+watch(searching, async (open, previous) => {
+  if (previous && !open) {
+    await nextTick();
+    searchButton.value?.focus({ preventScroll: true });
   }
-  lockSalt = crypto.randomUUID();
-  lockHash = await digest(lockPassword.value);
-  savedLock = { hash: lockHash, salt: lockSalt, userId: session.user?.id };
-  writeStored('cinch-moonwhite-lock', savedLock, 'session');
-  lockPassword.value = '';
-  locked.value = true;
-  panel.value = '';
-}
-async function unlock() {
-  if ((await digest(unlockPassword.value)) !== lockHash) {
-    lockError.value = message('lockWrong');
-    return;
+});
+let opener;
+watch(
+  sheet,
+  async (open, previous) => {
+    if (open && !previous) opener = document.activeElement;
+    if (previous && !open) {
+      await nextTick();
+      if (opener?.isConnected && !opener.closest("[inert]"))
+        opener.focus({ preventScroll: true });
+    }
+  },
+  { flush: "sync" },
+);
+function keydown(event) {
+  if (
+    event.key === "Escape" &&
+    !event.isComposing &&
+    (sheet.value || searching.value)
+  ) {
+    event.preventDefault();
+    if (sheet.value) dismissSheet();
+    else back();
   }
-  locked.value = false;
-  unlockPassword.value = '';
-  lockError.value = '';
 }
-async function signout() {
-  panel.value = '';
-  clearLock();
-  await logout();
+function reset() {
+  resetAppearance();
+  Toast({ message: t("已恢复默认外观"), duration: 1200, direction: "row" });
 }
+onMounted(() => document.addEventListener("keydown", keydown));
+onUnmounted(() => document.removeEventListener("keydown", keydown));
 </script>
+
 <template>
-  <t-config-provider :global-config="locale === 'en-US' ? enUS : zhCN"
-    ><a href="#main" class="skip-link">{{ t('home') }}</a>
-    <div class="ambience" />
-    <Transition name="page-loading-fade">
-      <div v-if="routeLoading" class="page-loading" role="status" :aria-label="t('loading')">
-        <span class="page-loading-orb" aria-hidden="true" />
+  <div class="shell">
+    <header class="topbar" :inert="Boolean(sheet) || searching">
+      <button
+        class="workspace-switch"
+        data-open="environment"
+        :aria-label="'Cinch ' + t(environment) + ' ' + t('切换环境')"
+        aria-haspopup="dialog"
+        @click="openSheet('environment')"
+      >
+        <img class="brand-mark" :src="logoUrl" width="35" height="35" alt="" />
+        <span class="workspace-name"
+          ><strong>Cinch</strong
+          ><span
+            ><span id="environment-label">{{ t(environment) }}</span
+            ><Icon name="chevrons-up-down" /></span
+        ></span>
+      </button>
+      <div class="top-actions">
+        <button
+          ref="searchButton"
+          class="icon-button"
+          data-search-open
+          :aria-label="t('搜索')"
+          :aria-expanded="searching"
+          aria-controls="search-screen"
+          @click="openSearch"
+        >
+          <Icon name="search" />
+        </button>
+        <button
+          class="icon-button notice-button"
+          data-open="notifications"
+          :aria-label="t('通知，1 条未读')"
+          aria-haspopup="dialog"
+          @click="openSheet('notifications')"
+        >
+          <Icon name="bell" /><span class="notice-dot"></span>
+        </button>
       </div>
-    </Transition>
-    <div v-if="auth" class="studio auth-studio">
-      <div class="device">
-        <header class="auth-topbar">
-          <RouterLink to="/" class="brand"
-            ><img :src="p.dark ? '/go-cinch-white.svg' : '/go-cinch.svg'" alt="" /><span
-              class="brand-wide"
-              >Go Cinch Admin by TDesign Mobile Vue</span
-            ><span class="brand-narrow">Go Cinch Admin</span
-            ><span class="brand-tiny">Go Cinch</span></RouterLink
-          >
-          <div ref="authTools" class="auth-tools-wrap">
-            <button
-              class="icon-button"
-              :aria-label="t('more')"
-              :aria-expanded="authToolsOpen"
-              aria-controls="auth-tools-menu"
-              @click.stop="authToolsOpen = !authToolsOpen"
-            >
-              <Icon :name="authToolsOpen ? 'close' : 'ellipsis'" />
-            </button>
-            <Transition name="auth-tools">
-              <div v-if="authToolsOpen" id="auth-tools-menu" class="auth-tools-menu">
-                <button
-                  :aria-label="t('color')"
-                  :title="t('color')"
-                  @click="
-                    settings = true;
-                    closeAuthTools();
-                  "
-                >
-                  <Icon name="palette" />
-                </button>
-                <button
-                  :aria-label="t('language')"
-                  :title="t('language')"
-                  @click="
-                    toggleLocale();
-                    closeAuthTools();
-                  "
-                >
-                  <Icon name="translate" />
-                </button>
-                <button
-                  :aria-label="t('theme')"
-                  :title="t('theme')"
-                  @click="
-                    p.dark = !p.dark;
-                    closeAuthTools();
-                  "
-                >
-                  <Icon :name="p.dark ? 'sunny' : 'moon'" />
-                </button>
-              </div>
-            </Transition>
-          </div>
-        </header>
-        <main id="main" class="main auth-content">
-          <RouteSkeleton
-            v-if="routeSkeleton"
-            :path="displayRoute.path"
-            :query="displayRoute.query"
-          />
-          <RouterView v-slot="{ Component }"
-            ><component :is="Component" v-show="!routeSkeleton"
-          /></RouterView>
-        </main>
-      </div>
-    </div>
-    <div v-else class="studio" :inert="locked" :aria-hidden="locked">
-      <div class="device">
-        <header class="topbar">
-          <RouterLink
-            v-if="managementDetail"
-            to="/dashboard/overview?tab=manage"
-            class="shell-back"
-            :aria-label="t('manage')"
-          >
-            <Icon name="chevron-left" :size="20" /><span>{{ t('applicationManagement') }}</span>
-          </RouterLink>
-          <RouterLink v-else to="/dashboard/overview" class="workspace"
-            ><img :src="p.dark ? '/go-cinch-white.svg' : '/go-cinch.svg'" alt="" />
-            <div>
-              <strong>Go Cinch Admin</strong
-              ><small>{{ session.user?.role?.name || t('workspace') }}</small>
-            </div></RouterLink
-          >
-          <div class="top-tools">
-            <MsgBell v-if="session.user && !session.resetRequired" />
-            <button
-              class="icon-button"
-              :aria-label="t('more')"
-              :aria-expanded="toolsOpen"
-              @click="toolsOpen = !toolsOpen"
-            >
-              <Icon name="ellipsis" />
-            </button>
-          </div>
-        </header>
-        <main id="main" class="main">
-          <RouteSkeleton
-            v-if="routeSkeleton"
-            :path="displayRoute.path"
-            :query="displayRoute.query"
-          />
-          <RouterView v-slot="{ Component }"
-            ><component :is="Component" v-show="!routeSkeleton" :key="route.path" /></RouterView
-          ><Copyright v-if="p.footer" />
-        </main>
-        <nav class="bottom-nav glass" :aria-label="t('workspace')">
-          <button
-            v-for="(icon, key) in {
-              home: 'home',
-              manage: 'app',
-              security: 'secured',
-              mine: 'user',
-            }"
-            :key="key"
-            :class="{ active: active === key }"
-            :aria-current="active === key ? 'page' : undefined"
-            @click="navigate(key)"
-          >
-            <Icon :name="icon" /><span>{{ t(key) }}</span>
+    </header>
+
+    <main id="workspace" ref="workspace" :inert="Boolean(sheet) || searching">
+      <section
+        class="view"
+        :class="{
+          subpage: page !== 'home' && page !== 'preferences',
+          'activity-page': page === 'activity',
+          'preferences-page': page === 'preferences',
+        }"
+        :data-panel="page"
+        aria-labelledby="page-title"
+      >
+        <template v-if="page === 'preferences'">
+          <button class="preferences-back" @click="go('profile')">
+            <Icon name="arrow-right" />{{ t("我的") }}
           </button>
-        </nav>
-      </div>
-    </div>
-    <Sheet v-model="toolsOpen" :title="t('more')">
-      <nav class="shell-tools" :aria-label="t('more')" @click="toolsOpen = false">
-        <button @click="panel = 'search'">
-          <Icon name="search" /><span>{{ t('search') }}</span>
-        </button>
-        <button @click="settings = true">
-          <Icon name="setting" /><span>{{ t('settings') }}</span>
-        </button>
-        <button @click="p.dark = !p.dark">
-          <Icon :name="p.dark ? 'sunny' : 'moon'" /><span>{{ t('theme') }}</span>
-        </button>
-        <button @click="toggleLocale">
-          <Icon name="translate" /><span>{{ t('language') }}</span>
-        </button>
-        <button @click="panel = 'timezone'">
-          <Icon name="time" /><span>{{ t('timezone') }}</span>
-        </button>
-        <button @click="openLock">
-          <Icon name="lock-on" /><span>{{ t('lock') }}</span>
-        </button>
-      </nav>
-    </Sheet>
-    <SettingsSheet v-model="settings" /><Sheet v-model="popup" :title="t(panel)"
-      ><template v-if="panel === 'search'"
-        ><t-search v-model="search" :placeholder="t('search')" />
-        <div v-if="!query.length" class="search-empty" role="status">
-          <t-empty :description="t('searchPagesEmpty')" />
-          <p class="muted">{{ t('searchPagesHint') }}</p>
-          <t-button variant="text" @click="search = ''">{{ t('clear') }}</t-button>
-        </div>
-        <RouterLink
-          v-for="item in query"
-          :key="item.path"
-          :to="item.path"
-          class="menu-row"
-          @click="panel = ''"
-          ><Icon :name="item.icon" />{{ item.label
-          }}<Icon name="chevron-right" /></RouterLink></template
-      ><template v-else-if="panel === 'logoutConfirm'"
-        ><div class="sheet-actions">
-          <t-button @click="panel = ''">{{ t('cancel') }}</t-button
-          ><t-button theme="danger" @click="signout">{{ t('logout') }}</t-button>
-        </div></template
-      ><template v-else-if="panel === 'timezone'"
-        ><t-radio-group v-model="p.timezone"
-          ><t-radio
-            v-for="value in ['Asia/Shanghai', 'Asia/Tokyo', 'Europe/London', 'America/New_York']"
-            :key="value"
-            :value="value"
-            :label="value" /></t-radio-group
-      ></template>
-      <form v-else-if="panel === 'lock'" novalidate @submit.prevent="lock">
-        <Field name="lock-password" :label="t('lockPassword')" :error="lockError"
-          ><t-input
-            id="lock-password"
-            v-model="lockPassword"
-            type="password"
-            autocomplete="new-password" /></Field
-        ><t-button block theme="primary" type="submit">{{ t('lock') }}</t-button>
-      </form></Sheet
+          <header class="preferences-heading">
+            <h1 id="page-title" ref="pageTitle" tabindex="-1">
+              {{ t(current.title) }}
+            </h1>
+            <button class="text-button preferences-reset" @click="reset">
+              {{ t("恢复默认外观") }}
+            </button>
+          </header>
+        </template>
+        <header v-else class="page-heading">
+          <div>
+            <h1 id="page-title" ref="pageTitle" tabindex="-1">
+              {{ t(current.title) }}
+            </h1>
+            <p>{{ t(current.subtitle) }}</p>
+          </div>
+          <time
+            v-if="page === 'home'"
+            class="date-stamp"
+            :datetime="formatTime(data?.sampleTime || sampleTime, 'date-key')"
+            ><span>{{
+              formatTime(data?.sampleTime || sampleTime, "date")
+            }}</span
+            ><small>{{
+              formatTime(data?.sampleTime || sampleTime, "weekday")
+            }}</small></time
+          >
+        </header>
+        <Retry v-if="failed" @retry="retry" />
+        <PageSkeleton v-else-if="!data" :kind="page" />
+        <component v-else :is="current.component" :data="data" />
+      </section>
+    </main>
+
+    <nav
+      class="dock-nav"
+      :aria-label="t('主导航')"
+      :inert="Boolean(sheet) || searching"
     >
-    <div v-if="locked" class="lock-screen">
-      <Icon name="lock-on" :size="44" />
-      <h1>{{ t('lock') }}</h1>
-      <p>{{ session.user?.username }}</p>
-      <form novalidate @submit.prevent="unlock">
-        <Field name="unlock-password" :label="t('lockHint')" :error="lockError"
-          ><t-input id="unlock-password" v-model="unlockPassword" type="password" /></Field
-        ><t-button block theme="primary" type="submit">{{ t('unlock') }}</t-button
-        ><button type="button" class="auth-link" @click="signout">{{ t('logout') }}</button>
-      </form>
-    </div></t-config-provider
-  >
+      <TabBar
+        class="dock"
+        :value="tab"
+        :fixed="false"
+        :bordered="false"
+        :split="false"
+        :safe-area-inset-bottom="false"
+        @change="go"
+      >
+        <TabBarItem
+          v-for="item in tabs"
+          :key="item.value"
+          class="dock-item"
+          :value="item.value"
+          :data-tab="item.value"
+          tabindex="0"
+          :aria-current="item.value === tab ? 'page' : undefined"
+          @keydown.enter.prevent="go(item.value)"
+          @keydown.space.prevent="go(item.value)"
+        >
+          <template #icon
+            ><span class="dock-icon"><Icon :name="item.icon" /></span></template
+          >{{ t(item.label) }}
+        </TabBarItem>
+      </TabBar>
+    </nav>
+    <Search v-if="searching" :inert="Boolean(sheet)" />
+    <DetailSheet v-model:environment="environment" />
+  </div>
 </template>

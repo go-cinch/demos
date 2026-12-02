@@ -1,0 +1,30 @@
+{
+  "title": "API 网关发布待审批",
+  "subtitle": "api-gateway",
+  "facts": [
+    {
+      "label": "目标版本",
+      "value": "v1.19.0",
+      "badgeClass": ""
+    },
+    {
+      "label": "申请人",
+      "value": "Lin Zhou",
+      "badgeClass": ""
+    },
+    {
+      "label": "申请时间",
+      "value": {
+        "time": "2026-12-01T15:08:00+08:00",
+        "format": "datetime",
+        "prefix": ""
+      },
+      "badgeClass": ""
+    },
+    {
+      "label": "状态",
+      "value": "待审批",
+      "badgeClass": "alert-pill"
+    }
+  ]
+}

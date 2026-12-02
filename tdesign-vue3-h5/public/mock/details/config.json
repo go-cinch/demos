@@ -1,0 +1,18 @@
+{
+  "title": "配置中心",
+  "subtitle": "当前配置版本",
+  "list": [
+    {
+      "value": "v18",
+      "badgeClass": "neutral-pill",
+      "description": "gateway.routes",
+      "label": "网关路由"
+    },
+    {
+      "value": "v6",
+      "badgeClass": "neutral-pill",
+      "description": "billing.retry",
+      "label": "支付重试策略"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "initials": "EC",
+  "name": "Eric Chen",
+  "role": "管理员",
+  "actions": [
+    {
+      "title": "高级配置",
+      "target": "preferences",
+      "description": "语言、时区与外观",
+      "tone": "tile tile-violet",
+      "icon": "settings"
+    },
+    {
+      "title": "切换环境",
+      "target": "environment",
+      "tone": "tile tile-stone",
+      "icon": "layers"
+    },
+    {
+      "title": "通知",
+      "target": "notifications",
+      "tone": "tile tile-stone",
+      "icon": "bell"
+    }
+  ]
+}

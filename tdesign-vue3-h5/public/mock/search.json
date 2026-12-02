@@ -1,0 +1,72 @@
+{
+  "shortcuts": [
+    "服务监控",
+    "配置中心",
+    "审计日志"
+  ],
+  "items": [
+    {
+      "title": "服务监控",
+      "target": "system",
+      "tone": "event-icon event-release",
+      "icon": "server",
+      "keywords": "server status 监控 online"
+    },
+    {
+      "title": "发布管理",
+      "target": "deployments",
+      "tone": "event-icon event-release",
+      "icon": "rocket",
+      "keywords": "deploy release"
+    },
+    {
+      "title": "用户管理",
+      "target": "members",
+      "tone": "event-icon event-member",
+      "icon": "users",
+      "keywords": "users members"
+    },
+    {
+      "title": "任务调度",
+      "target": "jobs",
+      "tone": "event-icon event-member",
+      "icon": "workflow",
+      "keywords": "workflow jobs"
+    },
+    {
+      "title": "审计日志",
+      "target": "audit",
+      "tone": "event-icon event-blue",
+      "icon": "file-clock",
+      "keywords": "audit log"
+    },
+    {
+      "title": "配置中心",
+      "target": "config",
+      "tone": "event-icon event-blue",
+      "icon": "settings",
+      "keywords": "settings config"
+    },
+    {
+      "title": "角色权限",
+      "target": "roles",
+      "tone": "event-icon event-member",
+      "icon": "shield-check",
+      "keywords": "roles permissions"
+    },
+    {
+      "title": "数据存储",
+      "target": "storage",
+      "tone": "event-icon event-blue",
+      "icon": "database",
+      "keywords": "storage database postgres redis"
+    },
+    {
+      "title": "消息队列",
+      "target": "queues",
+      "tone": "event-icon event-release",
+      "icon": "boxes",
+      "keywords": "queue messages"
+    }
+  ]
+}

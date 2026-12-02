@@ -1,0 +1,25 @@
+{
+  "title": "支付服务发布成功",
+  "subtitle": "billing-api",
+  "facts": [
+    {
+      "label": "版本",
+      "value": "v2.8.1",
+      "badgeClass": ""
+    },
+    {
+      "label": "发布时间",
+      "value": {
+        "time": "2026-12-01T13:18:00+08:00",
+        "format": "datetime",
+        "prefix": ""
+      },
+      "badgeClass": ""
+    },
+    {
+      "label": "状态",
+      "value": "成功",
+      "badgeClass": "status-pill"
+    }
+  ]
+}
