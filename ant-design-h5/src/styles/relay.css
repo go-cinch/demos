@@ -1,5 +1,6 @@
 @font-face { font-family: "Barlow Condensed"; src: url("assets/barlow-condensed.woff2") format("woff2"); font-weight: 600; font-display: swap; }
 :root {
+  touch-action: pan-x pan-y;
   --bg: #151616; --surface: #202221; --ink: #edeee7; --muted: #aaa9a3; --line: #40423e;
   --accent: #ff8856; --soft: #3d2b23; --radius: 0px; --accent-ink: #171713;
   --phone-width: 460px; --frame-gap: 0px; --edge: clamp(16px, 5vw, 24px);
@@ -9,7 +10,7 @@
 * { box-sizing: border-box; }
 body, h1, h2, h3, p, dl, dd { margin: 0; }
 button, input, select { font: inherit; color: inherit; }
-button { cursor: pointer; touch-action: manipulation; }
+button { cursor: pointer; }
 button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 [hidden] { display: none !important; }
 .sr-only { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
