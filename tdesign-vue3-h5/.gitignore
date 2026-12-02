@@ -4,6 +4,9 @@ node_modules/
 .vite/
 .cache/
 dist/
+unpackage/
+miniprogram_npm/
+project.private.config.json
 coverage/
 test-results/
 *.tsbuildinfo
