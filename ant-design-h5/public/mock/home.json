@@ -1,0 +1,135 @@
+{
+  "release": {
+    "id": "ev-gateway-canary",
+    "title": [
+      "API 网关",
+      "API gateway"
+    ],
+    "service": "api-gateway",
+    "version": "3.12.0",
+    "percent": 20
+  },
+  "metrics": [
+    {
+      "label": [
+        "服务在线",
+        "Services online"
+      ],
+      "value": "6",
+      "unit": " / 6"
+    },
+    {
+      "label": [
+        "P95 延迟",
+        "P95 latency"
+      ],
+      "value": "138",
+      "unit": " ms"
+    },
+    {
+      "label": [
+        "成功率",
+        "Success rate"
+      ],
+      "value": "99.98",
+      "unit": "%"
+    }
+  ],
+  "queue": [
+    {
+      "id": "ev-order-approval",
+      "title": [
+        "订单服务",
+        "Order service"
+      ],
+      "subtitle": "orders-api / v2.8.4",
+      "time": null
+    },
+    {
+      "id": "scheduled-auth",
+      "title": [
+        "身份认证",
+        "Authentication"
+      ],
+      "subtitle": "identity-api / v3.7.0",
+      "time": "2026-12-01T18:30:00+08:00"
+    }
+  ],
+  "sample": "2026-12-01T16:00:00+08:00",
+  "traffic": {
+    "hour": {
+      "minutes": 60,
+      "binMinutes": 5,
+      "limit": 400,
+      "values": [
+        135,
+        170,
+        150,
+        215,
+        180,
+        180,
+        310,
+        155,
+        252,
+        214,
+        263,
+        176
+      ]
+    },
+    "day": {
+      "minutes": 1440,
+      "binMinutes": 60,
+      "limit": 4000,
+      "values": [
+        2080,
+        2300,
+        1790,
+        2210,
+        2070,
+        1780,
+        1490,
+        1450,
+        980,
+        960,
+        800,
+        910,
+        890,
+        1240,
+        1620,
+        1790,
+        3340,
+        2540,
+        3600,
+        2500,
+        2700,
+        1980,
+        2780,
+        2400
+      ]
+    }
+  },
+  "logs": [
+    {
+      "id": "ev-gateway-canary",
+      "kind": "deploy",
+      "title": [
+        "API 网关开始灰度发布",
+        "Gateway canary started"
+      ],
+      "time": "2026-12-01T14:20:00+08:00",
+      "icon": "rocket",
+      "subtitle": "api-gateway · v3.12.0"
+    },
+    {
+      "id": "ev-order-approval",
+      "kind": "deploy",
+      "title": [
+        "订单服务提交发布审批",
+        "Order release submitted"
+      ],
+      "time": "2026-12-01T13:55:00+08:00",
+      "icon": "file-clock",
+      "subtitle": "orders-api · v2.8.4"
+    }
+  ]
+}

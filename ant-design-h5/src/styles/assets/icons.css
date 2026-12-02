@@ -1,0 +1,55 @@
+/* Lucide 1.85.0, subset of the official icon font. See LICENSE-Lucide.txt. */
+@font-face {
+  font-family: "Cinch Icons";
+  src: url("./lucide.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+}
+
+.icon {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  font-family: "Cinch Icons";
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1;
+  text-align: center;
+  text-transform: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-activity::before { content: "\e038"; }
+.icon-arrow-down-left::before { content: "\e043"; }
+.icon-arrow-right::before { content: "\e049"; }
+.icon-arrow-up-right::before { content: "\e04d"; }
+.icon-bell::before { content: "\e059"; }
+.icon-boxes::before { content: "\e2d0"; }
+.icon-check::before { content: "\e06c"; }
+.icon-chevron-right::before { content: "\e06f"; }
+.icon-chevrons-up-down::before { content: "\e211"; }
+.icon-circle-check::before { content: "\e226"; }
+.icon-command::before { content: "\e09a"; }
+.icon-database::before { content: "\e0ad"; }
+.icon-file-clock::before { content: "\e315"; }
+.icon-filter::before { content: "\e0dc"; }
+.icon-globe::before { content: "\e0e8"; }
+.icon-layers::before { content: "\e529"; }
+.icon-layout-grid::before { content: "\e0ff"; }
+.icon-log-out::before { content: "\e10e"; }
+.icon-panel-top::before { content: "\e435"; }
+.icon-radio::before { content: "\e142"; }
+.icon-rocket::before { content: "\e286"; }
+.icon-search::before { content: "\e151"; }
+.icon-server::before { content: "\e153"; }
+.icon-settings::before { content: "\e154"; }
+.icon-shield-check::before { content: "\e1ff"; }
+.icon-triangle-alert::before { content: "\e193"; }
+.icon-user-round::before { content: "\e468"; }
+.icon-users::before { content: "\e1a4"; }
+.icon-workflow::before { content: "\e425"; }
+.icon-x::before { content: "\e1b2"; }
+.icon-zap::before { content: "\e1b4"; }

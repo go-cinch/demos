@@ -1,0 +1,34 @@
+{
+  "name": "Eric Chen",
+  "initials": "EC",
+  "role": [
+    "平台管理员",
+    "Platform administrator"
+  ],
+  "links": [
+    {
+      "id": "users",
+      "icon": "users",
+      "label": [
+        "团队成员",
+        "Team members"
+      ]
+    },
+    {
+      "id": "roles",
+      "icon": "shield-check",
+      "label": [
+        "角色权限",
+        "Role permissions"
+      ]
+    },
+    {
+      "id": "audit",
+      "icon": "file-clock",
+      "label": [
+        "审计记录",
+        "Audit log"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+[
+  {
+    "id": "gateway",
+    "icon": "globe",
+    "group": "core",
+    "title": [
+      "API 网关",
+      "API gateway"
+    ],
+    "subtitle": [
+      "api-gateway",
+      "api-gateway"
+    ],
+    "aliases": "API 网关"
+  },
+  {
+    "id": "orders",
+    "icon": "layers",
+    "group": "core",
+    "title": [
+      "订单服务",
+      "Order service"
+    ],
+    "subtitle": [
+      "orders-api",
+      "orders-api"
+    ],
+    "aliases": "订单服务"
+  },
+  {
+    "id": "auth",
+    "icon": "shield-check",
+    "group": "core",
+    "title": [
+      "身份认证",
+      "Authentication"
+    ],
+    "subtitle": [
+      "identity-api",
+      "identity-api"
+    ],
+    "aliases": "身份认证 auth"
+  },
+  {
+    "id": "assets",
+    "icon": "database",
+    "group": "core",
+    "title": [
+      "对象存储",
+      "Object storage"
+    ],
+    "subtitle": [
+      "asset-store",
+      "asset-store"
+    ],
+    "aliases": "对象存储 assets"
+  },
+  {
+    "id": "queue",
+    "icon": "boxes",
+    "group": "core",
+    "title": [
+      "消息队列",
+      "Message queue"
+    ],
+    "subtitle": [
+      "event-queue",
+      "event-queue"
+    ],
+    "aliases": "消息队列"
+  },
+  {
+    "id": "workers",
+    "icon": "workflow",
+    "group": "core",
+    "title": [
+      "后台任务",
+      "Workers"
+    ],
+    "subtitle": [
+      "worker-pool",
+      "worker-pool"
+    ],
+    "aliases": "后台任务 jobs"
+  },
+  {
+    "id": "release",
+    "icon": "rocket",
+    "group": "management",
+    "title": [
+      "发布中心",
+      "Deployments"
+    ],
+    "subtitle": [
+      "版本、审批与发布记录",
+      "Versions and deployment history"
+    ],
+    "aliases": "发布中心 release"
+  },
+  {
+    "id": "users",
+    "icon": "users",
+    "group": "management",
+    "title": [
+      "用户管理",
+      "Users"
+    ],
+    "subtitle": [
+      "团队成员与账户状态",
+      "Team members and accounts"
+    ],
+    "aliases": "用户管理 members"
+  },
+  {
+    "id": "roles",
+    "icon": "shield-check",
+    "group": "management",
+    "title": [
+      "角色权限",
+      "Roles"
+    ],
+    "subtitle": [
+      "角色与授权范围",
+      "Roles and access scopes"
+    ],
+    "aliases": "角色权限 permissions"
+  },
+  {
+    "id": "audit",
+    "icon": "file-clock",
+    "group": "management",
+    "title": [
+      "审计日志",
+      "Audit log"
+    ],
+    "subtitle": [
+      "按操作人查看变更",
+      "Changes by operator"
+    ],
+    "aliases": "审计日志 logs"
+  }
+]

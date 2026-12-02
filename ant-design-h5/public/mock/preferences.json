@@ -1,0 +1,111 @@
+{
+  "modes": [
+    {
+      "value": "light",
+      "label": [
+        "浅色",
+        "Light"
+      ]
+    },
+    {
+      "value": "dark",
+      "label": [
+        "深色",
+        "Dark"
+      ]
+    },
+    {
+      "value": "system",
+      "label": [
+        "跟随系统",
+        "System"
+      ]
+    }
+  ],
+  "colors": [
+    "orange",
+    "amber",
+    "red",
+    "rose",
+    "violet",
+    "indigo",
+    "blue",
+    "cyan",
+    "teal",
+    "lime"
+  ],
+  "radii": [
+    0,
+    4,
+    8,
+    12,
+    16
+  ],
+  "languages": {
+    "zh-CN": "简体中文",
+    "en-US": "English"
+  },
+  "zones": {
+    "Asia/Shanghai": [
+      "北京 / 上海",
+      "Beijing / Shanghai"
+    ],
+    "Asia/Hong_Kong": [
+      "香港",
+      "Hong Kong"
+    ],
+    "Asia/Taipei": [
+      "台北",
+      "Taipei"
+    ],
+    "Asia/Tokyo": [
+      "东京",
+      "Tokyo"
+    ],
+    "Asia/Seoul": [
+      "首尔",
+      "Seoul"
+    ],
+    "Asia/Singapore": [
+      "新加坡",
+      "Singapore"
+    ],
+    "Asia/Dubai": [
+      "迪拜",
+      "Dubai"
+    ],
+    "Europe/London": [
+      "伦敦",
+      "London"
+    ],
+    "Europe/Paris": [
+      "巴黎",
+      "Paris"
+    ],
+    "Europe/Berlin": [
+      "柏林",
+      "Berlin"
+    ],
+    "America/New_York": [
+      "纽约",
+      "New York"
+    ],
+    "America/Chicago": [
+      "芝加哥",
+      "Chicago"
+    ],
+    "America/Los_Angeles": [
+      "洛杉矶",
+      "Los Angeles"
+    ],
+    "Australia/Sydney": [
+      "悉尼",
+      "Sydney"
+    ],
+    "UTC": [
+      "协调世界时",
+      "UTC"
+    ]
+  },
+  "sample": "2026-12-01T16:00:00+08:00"
+}

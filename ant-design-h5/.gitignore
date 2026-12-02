@@ -1,6 +1,11 @@
+.DS_Store
 node_modules/
+.pnpm-store/
+.vite/
+.cache/
 dist/
+coverage/
+test-results/
+*.tsbuildinfo
 *.local
 *.log
-*.tsbuildinfo
-.DS_Store

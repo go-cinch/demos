@@ -10,16 +10,15 @@ ENV CI=true
 RUN corepack enable
 
 WORKDIR /app
-COPY . .
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN --mount=type=cache,id=ant-design-h5-pnpm,target=/pnpm/store \
     pnpm install --frozen-lockfile
+COPY . .
 RUN pnpm run build
 
 FROM nginx:${NGINX_VERSION} AS production
 
-RUN rm -f /etc/nginx/conf.d/default.conf
 COPY --from=builder /app/dist /usr/share/nginx/html
-COPY nginx.conf /etc/nginx/nginx.conf
 
 EXPOSE 8080
 CMD ["nginx", "-g", "daemon off;"]
