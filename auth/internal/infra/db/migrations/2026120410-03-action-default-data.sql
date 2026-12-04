@@ -3,7 +3,7 @@
 -- multilingual action keys identify each scope:operation:module:resource.
 -- Binding-backed actions resolve their UI and endpoints from the current resource catalog on read.
 INSERT INTO t_action (id, action_group, code, word, config) VALUES
-    (1, 'admin:system:high-risk', '8E96SXKE', 'admin:all:system:all', '{
+    (1, 'admin:system:high-risk', 'LKLC5AAE', 'admin:all:system:all', '{
     "ui": [],
     "bindings": [
         {
@@ -16,7 +16,7 @@ INSERT INTO t_action (id, action_group, code, word, config) VALUES
     "feature_keys": null,
     "permission_scope": "*"
 }'::JSONB),
-    (2, 'admin:system:default', '36F38EXK', 'admin:default:system:default', '{
+    (2, 'admin:system:default', 'H6AY225Y', 'admin:default:system:default', '{
     "ui": [],
     "builtin": "default",
     "endpoints": [],
@@ -32,7 +32,7 @@ INSERT INTO t_action (id, action_group, code, word, config) VALUES
         "admin:dashboard:overview"
     ]
 }'::JSONB),
-    (3, 'admin:dashboard:overview', 'E68P9W8X', 'admin:read:dashboard:overview', '{
+    (3, 'admin:dashboard:overview', '6EHQ3V7L', 'admin:read:dashboard:overview', '{
     "ui": [
         {
             "menu_key": "admin:menu:dashboard:overview",
@@ -51,7 +51,7 @@ INSERT INTO t_action (id, action_group, code, word, config) VALUES
     ],
     "endpoints": []
 }'::JSONB),
-    (4, 'admin:system:user', 'KK28WTLR', 'admin:read:system:user', '{
+    (4, 'admin:system:user', 'H3SECMN7', 'admin:read:system:user', '{
     "ui": [
         {
             "menu_key": "admin:menu:system:user",
@@ -97,7 +97,7 @@ INSERT INTO t_action (id, action_group, code, word, config) VALUES
     ],
     "feature_keys": null
 }'::JSONB),
-    (5, 'admin:system:user', 'VXSWT98B', 'admin:create:system:user', '{
+    (5, 'admin:system:user', '2Y8RMMGH', 'admin:create:system:user', '{
     "ui": [
         {
             "menu_key": "admin:menu:system:user",
@@ -126,7 +126,7 @@ INSERT INTO t_action (id, action_group, code, word, config) VALUES
         }
     ]
 }'::JSONB),
-    (6, 'admin:system:user', 'FC5VEX68', 'admin:update:system:user', '{
+    (6, 'admin:system:user', 'YYHR7P77', 'admin:update:system:user', '{
     "ui": [],
     "bindings": [
         {
@@ -143,7 +143,7 @@ INSERT INTO t_action (id, action_group, code, word, config) VALUES
     ],
     "endpoints": []
 }'::JSONB),
-    (7, 'admin:system:user', '3PLNSENX', 'admin:delete:system:user', '{
+    (7, 'admin:system:user', 'S69BW5LL', 'admin:delete:system:user', '{
     "ui": [
         {
             "menu_key": "admin:menu:system:user",
@@ -174,7 +174,7 @@ INSERT INTO t_action (id, action_group, code, word, config) VALUES
         }
     ]
 }'::JSONB),
-    (8, 'admin:system:user-group', 'NB36T9XL', 'admin:read:system:user-group', '{
+    (8, 'admin:system:user-group', '6M3HQTSR', 'admin:read:system:user-group', '{
     "ui": [
         {
             "menu_key": "admin:menu:system:user-group",
@@ -226,7 +226,7 @@ INSERT INTO t_action (id, action_group, code, word, config) VALUES
         }
     ]
 }'::JSONB),
-    (9, 'admin:system:user-group', 'FEFP5Q52', 'admin:create:system:user-group', '{
+    (9, 'admin:system:user-group', 'GYKYVXJH', 'admin:create:system:user-group', '{
     "ui": [
         {
             "menu_key": "admin:menu:system:user-group",
@@ -255,7 +255,7 @@ INSERT INTO t_action (id, action_group, code, word, config) VALUES
         }
     ]
 }'::JSONB),
-    (10, 'admin:system:user-group', 'NP2VD4DS', 'admin:update:system:user-group', '{
+    (10, 'admin:system:user-group', 'NXJGQ87T', 'admin:update:system:user-group', '{
     "ui": [
         {
             "menu_key": "admin:menu:system:user-group",
@@ -288,7 +288,7 @@ INSERT INTO t_action (id, action_group, code, word, config) VALUES
         }
     ]
 }'::JSONB),
-    (11, 'admin:system:user-group', 'C3PWN6NQ', 'admin:delete:system:user-group', '{
+    (11, 'admin:system:user-group', 'MW7MF5SX', 'admin:delete:system:user-group', '{
     "ui": [
         {
             "menu_key": "admin:menu:system:user-group",
@@ -319,7 +319,7 @@ INSERT INTO t_action (id, action_group, code, word, config) VALUES
         }
     ]
 }'::JSONB),
-    (12, 'admin:system:role', 'T9FW3BF3', 'admin:read:system:role', '{
+    (12, 'admin:system:role', '7PE4B3E5', 'admin:read:system:role', '{
     "ui": [
         {
             "menu_key": "admin:menu:system:role",
@@ -364,7 +364,7 @@ INSERT INTO t_action (id, action_group, code, word, config) VALUES
         }
     ]
 }'::JSONB),
-    (13, 'admin:system:role', '837FL9DG', 'admin:create:system:role', '{
+    (13, 'admin:system:role', '68VRKVFM', 'admin:create:system:role', '{
     "ui": [
         {
             "menu_key": "admin:menu:system:role",
@@ -393,7 +393,7 @@ INSERT INTO t_action (id, action_group, code, word, config) VALUES
         }
     ]
 }'::JSONB),
-    (14, 'admin:system:role', 'G88NDWPM', 'admin:update:system:role', '{
+    (14, 'admin:system:role', '3QSE49CD', 'admin:update:system:role', '{
     "ui": [
         {
             "menu_key": "admin:menu:system:role",
@@ -422,7 +422,7 @@ INSERT INTO t_action (id, action_group, code, word, config) VALUES
         }
     ]
 }'::JSONB),
-    (15, 'admin:system:role', 'MWESY587', 'admin:delete:system:role', '{
+    (15, 'admin:system:role', 'YDW2RYJQ', 'admin:delete:system:role', '{
     "ui": [
         {
             "menu_key": "admin:menu:system:role",
@@ -453,7 +453,7 @@ INSERT INTO t_action (id, action_group, code, word, config) VALUES
         }
     ]
 }'::JSONB),
-    (16, 'admin:system:action', 'VKQXHKQY', 'admin:read:system:action', '{
+    (16, 'admin:system:action', 'GN3R822E', 'admin:read:system:action', '{
     "ui": [
         {
             "menu_key": "admin:menu:system:action",
@@ -508,7 +508,7 @@ INSERT INTO t_action (id, action_group, code, word, config) VALUES
         }
     ]
 }'::JSONB),
-    (17, 'admin:system:action', 'F6DDVXR3', 'admin:create:system:action', '{
+    (17, 'admin:system:action', 'ST98JJCL', 'admin:create:system:action', '{
     "ui": [],
     "bindings": [
         {
@@ -522,7 +522,7 @@ INSERT INTO t_action (id, action_group, code, word, config) VALUES
     ],
     "endpoints": []
 }'::JSONB),
-    (18, 'admin:system:action', 'SH2GRJYR', 'admin:update:system:action', '{
+    (18, 'admin:system:action', 'AA9BV8AV', 'admin:update:system:action', '{
     "ui": [],
     "bindings": [
         {
@@ -537,7 +537,7 @@ INSERT INTO t_action (id, action_group, code, word, config) VALUES
     ],
     "endpoints": []
 }'::JSONB),
-    (19, 'admin:system:action', 'AS85JDV3', 'admin:delete:system:action', '{
+    (19, 'admin:system:action', '2MQF6RNY', 'admin:delete:system:action', '{
     "ui": [],
     "bindings": [
         {
@@ -552,7 +552,7 @@ INSERT INTO t_action (id, action_group, code, word, config) VALUES
     ],
     "endpoints": []
 }'::JSONB),
-    (24, 'admin:system:dictionary', 'MALK6AL9', 'admin:read:system:dictionary', '{
+    (24, 'admin:system:dictionary', '4FJ3TEVF', 'admin:read:system:dictionary', '{
     "ui": [
         {
             "menu_key": "admin:menu:system:dictionary",
@@ -597,7 +597,7 @@ INSERT INTO t_action (id, action_group, code, word, config) VALUES
         }
     ]
 }'::JSONB),
-    (25, 'admin:system:dictionary', 'JXHCLCP9', 'admin:create:system:dictionary', '{
+    (25, 'admin:system:dictionary', 'J4MCSFMA', 'admin:create:system:dictionary', '{
     "ui": [
         {
             "menu_key": "admin:menu:system:dictionary",
@@ -626,7 +626,7 @@ INSERT INTO t_action (id, action_group, code, word, config) VALUES
         }
     ]
 }'::JSONB),
-    (26, 'admin:system:dictionary', '4GDAPR63', 'admin:update:system:dictionary', '{
+    (26, 'admin:system:dictionary', 'JX6B4VDN', 'admin:update:system:dictionary', '{
     "ui": [
         {
             "menu_key": "admin:menu:system:dictionary",
@@ -655,7 +655,7 @@ INSERT INTO t_action (id, action_group, code, word, config) VALUES
         }
     ]
 }'::JSONB),
-    (27, 'admin:system:dictionary', 'EAH8GLRN', 'admin:delete:system:dictionary', '{
+    (27, 'admin:system:dictionary', 'DRTLR7WW', 'admin:delete:system:dictionary', '{
     "ui": [
         {
             "menu_key": "admin:menu:system:dictionary",
@@ -686,7 +686,7 @@ INSERT INTO t_action (id, action_group, code, word, config) VALUES
         }
     ]
 }'::JSONB),
-    (28, 'admin:system:msg', 'XSEYS5R3', 'admin:read:system:msg', '{
+    (28, 'admin:system:msg', 'L9XXDMWM', 'admin:read:system:msg', '{
     "ui": [
         {
             "menu_key": "admin:menu:system:msg",
@@ -731,7 +731,7 @@ INSERT INTO t_action (id, action_group, code, word, config) VALUES
         }
     ]
 }'::JSONB),
-    (29, 'admin:system:msg', 'W634D6N6', 'admin:create:system:msg', '{
+    (29, 'admin:system:msg', '4Q29CHEJ', 'admin:create:system:msg', '{
     "ui": [
         {
             "menu_key": "admin:menu:system:msg",
@@ -765,7 +765,7 @@ INSERT INTO t_action (id, action_group, code, word, config) VALUES
         }
     ]
 }'::JSONB),
-    (30, 'admin:system:msg', 'Y6D4KBC4', 'admin:delete:system:msg', '{
+    (30, 'admin:system:msg', 'WRLVFSW8', 'admin:delete:system:msg', '{
     "ui": [
         {
             "menu_key": "admin:menu:system:msg",
@@ -796,7 +796,7 @@ INSERT INTO t_action (id, action_group, code, word, config) VALUES
         }
     ]
 }'::JSONB),
-    (31, 'admin:audit:login', '9N8X8JRY', 'admin:read:audit:login', '{
+    (31, 'admin:audit:login', 'BVYLLVY3', 'admin:read:audit:login', '{
     "ui": [
         {
             "menu_key": "admin:menu:audit:login",
@@ -853,7 +853,7 @@ INSERT INTO t_action (id, action_group, code, word, config) VALUES
         }
     ]
 }'::JSONB),
-    (33, 'admin:audit:operation', 'V3XBBJ6F', 'admin:read:audit:operation', '{
+    (33, 'admin:audit:operation', 'VL2WAVDD', 'admin:read:audit:operation', '{
     "ui": [
         {
             "menu_key": "admin:menu:audit:operation",
@@ -910,7 +910,7 @@ INSERT INTO t_action (id, action_group, code, word, config) VALUES
         }
     ]
 }'::JSONB),
-    (35, 'admin:dashboard:workspace', 'TSPSQ3SB', 'admin:read:dashboard:workspace', '{
+    (35, 'admin:dashboard:workspace', 'SR58JK35', 'admin:read:dashboard:workspace', '{
     "ui": [
         {
             "menu_key": "admin:menu:dashboard:workspace",
@@ -929,7 +929,7 @@ INSERT INTO t_action (id, action_group, code, word, config) VALUES
     ],
     "endpoints": []
 }'::JSONB),
-    (36, 'admin:system:high-risk', 'K5G2PA2W', 'admin:grant:system:permission-admin', '{
+    (36, 'admin:system:high-risk', 'B4GEB83N', 'admin:grant:system:permission-admin', '{
     "ui": [],
     "bindings": [
         {
@@ -1074,7 +1074,7 @@ INSERT INTO t_action (id, action_group, code, word, config) VALUES
     "endpoints": [],
     "feature_keys": null
 }'::JSONB),
-    (37, 'admin:system:developer', 'YCJ6LQEN', 'admin:update:system:developer', '{
+    (37, 'admin:system:developer', 'CC4XY3SH', 'admin:update:system:developer', '{
     "ui": [],
     "bindings": [
         {
@@ -1236,7 +1236,7 @@ INSERT INTO t_action (id, action_group, code, word, config) VALUES
 }'::JSONB);
 
 INSERT INTO t_action (id, action_group, code, word, config) VALUES
-    (38, 'admin:system:mail-template', '52J9DKNC', 'admin:read:system:mail-template', '{
+    (38, 'admin:system:mail-template', '3Y7WL7R3', 'admin:read:system:mail-template', '{
     "ui": [],
     "bindings": [
         {
@@ -1254,7 +1254,7 @@ INSERT INTO t_action (id, action_group, code, word, config) VALUES
 }'::JSONB);
 
 INSERT INTO t_action (id, action_group, code, word, config) VALUES
-    (39, 'admin:system:mail-template', 'NDLE4QDR', 'admin:create:system:mail-template', '{
+    (39, 'admin:system:mail-template', 'D24V6J86', 'admin:create:system:mail-template', '{
     "ui": [],
     "bindings": [
         {
@@ -1269,7 +1269,7 @@ INSERT INTO t_action (id, action_group, code, word, config) VALUES
 }'::JSONB);
 
 INSERT INTO t_action (id, action_group, code, word, config) VALUES
-    (40, 'admin:system:mail-template', '9B6FLXPS', 'admin:update:system:mail-template', '{
+    (40, 'admin:system:mail-template', 'F2DXWWKB', 'admin:update:system:mail-template', '{
     "ui": [],
     "bindings": [
         {
@@ -1285,7 +1285,7 @@ INSERT INTO t_action (id, action_group, code, word, config) VALUES
 }'::JSONB);
 
 INSERT INTO t_action (id, action_group, code, word, config) VALUES
-    (41, 'admin:system:mail-template', 'K4EWHWHY', 'admin:delete:system:mail-template', '{
+    (41, 'admin:system:mail-template', 'PGKHBKH2', 'admin:delete:system:mail-template', '{
     "ui": [],
     "bindings": [
         {
@@ -1294,6 +1294,857 @@ INSERT INTO t_action (id, action_group, code, word, config) VALUES
                 "admin:system:mail-template:delete"
             ],
             "resource_key": "admin:system:mail-template"
+        }
+    ],
+    "endpoints": []
+}'::JSONB);
+
+INSERT INTO t_action (id, action_group, code, word, config) VALUES
+    (42, 'h5:system:high-risk', 'ACMEXPXV', 'h5:all:system:all', '{
+    "ui": [],
+    "bindings": [
+        {
+            "operation": "*",
+            "feature_keys": [],
+            "resource_key": "h5:high-risk:all"
+        }
+    ],
+    "endpoints": [],
+    "feature_keys": null,
+    "permission_scope": "*"
+}'::JSONB);
+
+INSERT INTO t_action (id, action_group, code, word, config) VALUES
+    (43, 'h5:system:default', 'KL3XP5YL', 'h5:default:system:default', '{
+    "ui": [],
+    "builtin": "default",
+    "endpoints": [],
+    "feature_keys": [
+        "h5:account:profile:default-access",
+        "h5:msg:inbox:default-access",
+        "h5:default:session:access"
+    ],
+    "resource_keys": [
+        "h5:account:profile",
+        "h5:msg:inbox",
+        "h5:default:session",
+        "h5:dashboard:overview"
+    ]
+}'::JSONB);
+
+INSERT INTO t_action (id, action_group, code, word, config) VALUES
+    (44, 'h5:dashboard:overview', 'ABKB37MN', 'h5:read:dashboard:overview', '{
+    "ui": [],
+    "bindings": [
+        {
+            "operation": "read",
+            "feature_keys": [],
+            "resource_key": "h5:dashboard:overview"
+        }
+    ],
+    "endpoints": []
+}'::JSONB);
+
+INSERT INTO t_action (id, action_group, code, word, config) VALUES
+    (45, 'h5:system:user', 'W85MDJ92', 'h5:read:system:user', '{
+    "ui": [],
+    "bindings": [
+        {
+            "operation": "read",
+            "feature_keys": [
+                "h5:system:user:query",
+                "h5:system:user:reset-query",
+                "h5:system:user:refresh",
+                "h5:system:user:view-detail"
+            ],
+            "resource_key": "h5:system:user"
+        }
+    ],
+    "endpoints": [],
+    "feature_keys": null
+}'::JSONB);
+
+INSERT INTO t_action (id, action_group, code, word, config) VALUES
+    (46, 'h5:system:user', '27PRY3SC', 'h5:create:system:user', '{
+    "ui": [],
+    "bindings": [
+        {
+            "operation": "create",
+            "feature_keys": [
+                "h5:system:user:create"
+            ],
+            "resource_key": "h5:system:user"
+        }
+    ],
+    "endpoints": []
+}'::JSONB);
+
+INSERT INTO t_action (id, action_group, code, word, config) VALUES
+    (47, 'h5:system:user', 'S6C62GCR', 'h5:update:system:user', '{
+    "ui": [],
+    "bindings": [
+        {
+            "operation": "update",
+            "feature_keys": [
+                "h5:system:user:edit",
+                "h5:system:user:approve",
+                "h5:system:user:lock",
+                "h5:system:user:unlock",
+                "h5:system:user:reset-password"
+            ],
+            "resource_key": "h5:system:user"
+        }
+    ],
+    "endpoints": []
+}'::JSONB);
+
+INSERT INTO t_action (id, action_group, code, word, config) VALUES
+    (48, 'h5:system:user', '9FSTLBEF', 'h5:delete:system:user', '{
+    "ui": [],
+    "bindings": [
+        {
+            "operation": "delete",
+            "feature_keys": [
+                "h5:system:user:delete",
+                "h5:system:user:delete-selected"
+            ],
+            "resource_key": "h5:system:user"
+        }
+    ],
+    "endpoints": []
+}'::JSONB);
+
+INSERT INTO t_action (id, action_group, code, word, config) VALUES
+    (49, 'h5:system:user-group', 'RKRAXVD2', 'h5:read:system:user-group', '{
+    "ui": [],
+    "bindings": [
+        {
+            "operation": "read",
+            "feature_keys": [
+                "h5:system:user-group:query",
+                "h5:system:user-group:reset-query",
+                "h5:system:user-group:refresh",
+                "h5:system:user-group:view-detail",
+                "h5:system:user-group:view-members"
+            ],
+            "resource_key": "h5:system:user-group"
+        }
+    ],
+    "endpoints": []
+}'::JSONB);
+
+INSERT INTO t_action (id, action_group, code, word, config) VALUES
+    (50, 'h5:system:user-group', '8B39RMM8', 'h5:create:system:user-group', '{
+    "ui": [],
+    "bindings": [
+        {
+            "operation": "create",
+            "feature_keys": [
+                "h5:system:user-group:create"
+            ],
+            "resource_key": "h5:system:user-group"
+        }
+    ],
+    "endpoints": []
+}'::JSONB);
+
+INSERT INTO t_action (id, action_group, code, word, config) VALUES
+    (51, 'h5:system:user-group', 'DYKFNRMQ', 'h5:update:system:user-group', '{
+    "ui": [],
+    "bindings": [
+        {
+            "operation": "update",
+            "feature_keys": [
+                "h5:system:user-group:edit",
+                "h5:system:user-group:add-members",
+                "h5:system:user-group:remove-members"
+            ],
+            "resource_key": "h5:system:user-group"
+        }
+    ],
+    "endpoints": []
+}'::JSONB);
+
+INSERT INTO t_action (id, action_group, code, word, config) VALUES
+    (52, 'h5:system:user-group', 'RK4Q5C64', 'h5:delete:system:user-group', '{
+    "ui": [],
+    "bindings": [
+        {
+            "operation": "delete",
+            "feature_keys": [
+                "h5:system:user-group:delete",
+                "h5:system:user-group:delete-selected"
+            ],
+            "resource_key": "h5:system:user-group"
+        }
+    ],
+    "endpoints": []
+}'::JSONB);
+
+INSERT INTO t_action (id, action_group, code, word, config) VALUES
+    (53, 'h5:system:role', 'MF9NB8AH', 'h5:read:system:role', '{
+    "ui": [],
+    "bindings": [
+        {
+            "operation": "read",
+            "feature_keys": [
+                "h5:system:role:query",
+                "h5:system:role:reset-query",
+                "h5:system:role:refresh",
+                "h5:system:role:view-detail"
+            ],
+            "resource_key": "h5:system:role"
+        }
+    ],
+    "endpoints": []
+}'::JSONB);
+
+INSERT INTO t_action (id, action_group, code, word, config) VALUES
+    (54, 'h5:system:role', 'C5W4MA8C', 'h5:create:system:role', '{
+    "ui": [],
+    "bindings": [
+        {
+            "operation": "create",
+            "feature_keys": [
+                "h5:system:role:create"
+            ],
+            "resource_key": "h5:system:role"
+        }
+    ],
+    "endpoints": []
+}'::JSONB);
+
+INSERT INTO t_action (id, action_group, code, word, config) VALUES
+    (55, 'h5:system:role', '6HSWX2F4', 'h5:update:system:role', '{
+    "ui": [],
+    "bindings": [
+        {
+            "operation": "update",
+            "feature_keys": [
+                "h5:system:role:edit"
+            ],
+            "resource_key": "h5:system:role"
+        }
+    ],
+    "endpoints": []
+}'::JSONB);
+
+INSERT INTO t_action (id, action_group, code, word, config) VALUES
+    (56, 'h5:system:role', '4WTK3A9B', 'h5:delete:system:role', '{
+    "ui": [],
+    "bindings": [
+        {
+            "operation": "delete",
+            "feature_keys": [
+                "h5:system:role:delete",
+                "h5:system:role:delete-selected"
+            ],
+            "resource_key": "h5:system:role"
+        }
+    ],
+    "endpoints": []
+}'::JSONB);
+
+INSERT INTO t_action (id, action_group, code, word, config) VALUES
+    (57, 'h5:system:action', 'M6NYR5EX', 'h5:read:system:action', '{
+    "ui": [],
+    "bindings": [
+        {
+            "operation": "read",
+            "feature_keys": [
+                "h5:system:action:query",
+                "h5:system:action:reset-query",
+                "h5:system:action:refresh",
+                "h5:system:action:view-detail"
+            ],
+            "resource_key": "h5:system:action"
+        }
+    ],
+    "endpoints": []
+}'::JSONB);
+
+INSERT INTO t_action (id, action_group, code, word, config) VALUES
+    (58, 'h5:system:action', 'VGY6FJ54', 'h5:create:system:action', '{
+    "ui": [],
+    "bindings": [
+        {
+            "operation": "create",
+            "feature_keys": [
+                "h5:system:action:create",
+                "h5:system:action:create-group"
+            ],
+            "resource_key": "h5:system:action"
+        }
+    ],
+    "endpoints": []
+}'::JSONB);
+
+INSERT INTO t_action (id, action_group, code, word, config) VALUES
+    (59, 'h5:system:action', '5428PYLN', 'h5:update:system:action', '{
+    "ui": [],
+    "bindings": [
+        {
+            "operation": "update",
+            "feature_keys": [
+                "h5:system:action:edit",
+                "h5:system:action:reorder-groups",
+                "h5:system:action:edit-group"
+            ],
+            "resource_key": "h5:system:action"
+        }
+    ],
+    "endpoints": []
+}'::JSONB);
+
+INSERT INTO t_action (id, action_group, code, word, config) VALUES
+    (60, 'h5:system:action', 'CPJ8W5PL', 'h5:delete:system:action', '{
+    "ui": [],
+    "bindings": [
+        {
+            "operation": "delete",
+            "feature_keys": [
+                "h5:system:action:delete",
+                "h5:system:action:delete-selected",
+                "h5:system:action:delete-group"
+            ],
+            "resource_key": "h5:system:action"
+        }
+    ],
+    "endpoints": []
+}'::JSONB);
+
+INSERT INTO t_action (id, action_group, code, word, config) VALUES
+    (61, 'h5:system:dictionary', 'TARCFE3E', 'h5:read:system:dictionary', '{
+    "ui": [],
+    "bindings": [
+        {
+            "operation": "read",
+            "feature_keys": [
+                "h5:system:dictionary:query",
+                "h5:system:dictionary:reset-query",
+                "h5:system:dictionary:refresh",
+                "h5:system:dictionary:view-detail"
+            ],
+            "resource_key": "h5:system:dictionary"
+        }
+    ],
+    "endpoints": []
+}'::JSONB);
+
+INSERT INTO t_action (id, action_group, code, word, config) VALUES
+    (62, 'h5:system:dictionary', '3925FHV4', 'h5:create:system:dictionary', '{
+    "ui": [],
+    "bindings": [
+        {
+            "operation": "create",
+            "feature_keys": [
+                "h5:system:dictionary:create"
+            ],
+            "resource_key": "h5:system:dictionary"
+        }
+    ],
+    "endpoints": []
+}'::JSONB);
+
+INSERT INTO t_action (id, action_group, code, word, config) VALUES
+    (63, 'h5:system:dictionary', 'QFAL9R8S', 'h5:update:system:dictionary', '{
+    "ui": [],
+    "bindings": [
+        {
+            "operation": "update",
+            "feature_keys": [
+                "h5:system:dictionary:edit"
+            ],
+            "resource_key": "h5:system:dictionary"
+        }
+    ],
+    "endpoints": []
+}'::JSONB);
+
+INSERT INTO t_action (id, action_group, code, word, config) VALUES
+    (64, 'h5:system:dictionary', 'J25KLXXE', 'h5:delete:system:dictionary', '{
+    "ui": [],
+    "bindings": [
+        {
+            "operation": "delete",
+            "feature_keys": [
+                "h5:system:dictionary:delete",
+                "h5:system:dictionary:delete-selected"
+            ],
+            "resource_key": "h5:system:dictionary"
+        }
+    ],
+    "endpoints": []
+}'::JSONB);
+
+INSERT INTO t_action (id, action_group, code, word, config) VALUES
+    (65, 'h5:system:msg', 'XYWVDTKN', 'h5:read:system:msg', '{
+    "ui": [],
+    "bindings": [
+        {
+            "operation": "read",
+            "feature_keys": [
+                "h5:system:msg:query",
+                "h5:system:msg:reset-query",
+                "h5:system:msg:refresh",
+                "h5:system:msg:view-detail"
+            ],
+            "resource_key": "h5:system:msg"
+        }
+    ],
+    "endpoints": []
+}'::JSONB);
+
+INSERT INTO t_action (id, action_group, code, word, config) VALUES
+    (66, 'h5:system:msg', 'AX7CQHQE', 'h5:create:system:msg', '{
+    "ui": [],
+    "bindings": [
+        {
+            "operation": "create",
+            "feature_keys": [
+                "h5:system:msg:send"
+            ],
+            "resource_key": "h5:system:msg"
+        }
+    ],
+    "endpoints": []
+}'::JSONB);
+
+INSERT INTO t_action (id, action_group, code, word, config) VALUES
+    (67, 'h5:system:msg', 'R85J3J5J', 'h5:delete:system:msg', '{
+    "ui": [],
+    "bindings": [
+        {
+            "operation": "delete",
+            "feature_keys": [
+                "h5:system:msg:delete",
+                "h5:system:msg:delete-selected"
+            ],
+            "resource_key": "h5:system:msg"
+        }
+    ],
+    "endpoints": []
+}'::JSONB);
+
+INSERT INTO t_action (id, action_group, code, word, config) VALUES
+    (68, 'h5:audit:login', 'HTA6YNNF', 'h5:read:audit:login', '{
+    "ui": [],
+    "bindings": [
+        {
+            "operation": "read",
+            "feature_keys": [
+                "h5:audit:login:query",
+                "h5:audit:login:reset-query",
+                "h5:audit:login:refresh",
+                "h5:audit:login:view-detail",
+                "h5:audit:login:export-report"
+            ],
+            "resource_key": "h5:audit:login"
+        }
+    ],
+    "endpoints": []
+}'::JSONB);
+
+INSERT INTO t_action (id, action_group, code, word, config) VALUES
+    (69, 'h5:audit:operation', 'M8DSK2CA', 'h5:read:audit:operation', '{
+    "ui": [],
+    "bindings": [
+        {
+            "operation": "read",
+            "feature_keys": [
+                "h5:audit:operation:query",
+                "h5:audit:operation:reset-query",
+                "h5:audit:operation:refresh",
+                "h5:audit:operation:view-detail",
+                "h5:audit:operation:export-report"
+            ],
+            "resource_key": "h5:audit:operation"
+        }
+    ],
+    "endpoints": []
+}'::JSONB);
+
+INSERT INTO t_action (id, action_group, code, word, config) VALUES
+    (70, 'h5:dashboard:workspace', 'YBD2GC5D', 'h5:read:dashboard:workspace', '{
+    "ui": [],
+    "bindings": [
+        {
+            "operation": "read",
+            "feature_keys": [],
+            "resource_key": "h5:dashboard:workspace"
+        }
+    ],
+    "endpoints": []
+}'::JSONB);
+
+INSERT INTO t_action (id, action_group, code, word, config) VALUES
+    (71, 'h5:system:high-risk', 'A625267Y', 'h5:grant:system:permission-admin', '{
+    "ui": [],
+    "bindings": [
+        {
+            "operation": "read",
+            "feature_keys": [
+                "h5:system:role:query",
+                "h5:system:role:reset-query",
+                "h5:system:role:refresh",
+                "h5:system:role:view-detail"
+            ],
+            "resource_key": "h5:system:role"
+        },
+        {
+            "operation": "create",
+            "feature_keys": [
+                "h5:system:role:create"
+            ],
+            "resource_key": "h5:system:role"
+        },
+        {
+            "operation": "update",
+            "feature_keys": [
+                "h5:system:role:edit"
+            ],
+            "resource_key": "h5:system:role"
+        },
+        {
+            "operation": "delete",
+            "feature_keys": [
+                "h5:system:role:delete",
+                "h5:system:role:delete-selected"
+            ],
+            "resource_key": "h5:system:role"
+        },
+        {
+            "operation": "read",
+            "feature_keys": [
+                "h5:system:action:query",
+                "h5:system:action:reset-query",
+                "h5:system:action:refresh",
+                "h5:system:action:view-detail"
+            ],
+            "resource_key": "h5:system:action"
+        },
+        {
+            "operation": "create",
+            "feature_keys": [
+                "h5:system:action:create",
+                "h5:system:action:create-group"
+            ],
+            "resource_key": "h5:system:action"
+        },
+        {
+            "operation": "update",
+            "feature_keys": [
+                "h5:system:action:edit",
+                "h5:system:action:reorder-groups"
+            ],
+            "resource_key": "h5:system:action"
+        },
+        {
+            "operation": "delete",
+            "feature_keys": [
+                "h5:system:action:delete",
+                "h5:system:action:delete-selected",
+                "h5:system:action:delete-group"
+            ],
+            "resource_key": "h5:system:action"
+        },
+        {
+            "operation": "read",
+            "feature_keys": [
+                "h5:system:user:query",
+                "h5:system:user:reset-query",
+                "h5:system:user:refresh",
+                "h5:system:user:view-detail"
+            ],
+            "resource_key": "h5:system:user"
+        },
+        {
+            "operation": "create",
+            "feature_keys": [
+                "h5:system:user:create"
+            ],
+            "resource_key": "h5:system:user"
+        },
+        {
+            "operation": "update",
+            "feature_keys": [
+                "h5:system:user:edit",
+                "h5:system:user:approve",
+                "h5:system:user:lock",
+                "h5:system:user:unlock",
+                "h5:system:user:reset-password"
+            ],
+            "resource_key": "h5:system:user"
+        },
+        {
+            "operation": "delete",
+            "feature_keys": [
+                "h5:system:user:delete",
+                "h5:system:user:delete-selected"
+            ],
+            "resource_key": "h5:system:user"
+        },
+        {
+            "operation": "read",
+            "feature_keys": [
+                "h5:system:user-group:query",
+                "h5:system:user-group:reset-query",
+                "h5:system:user-group:refresh",
+                "h5:system:user-group:view-detail",
+                "h5:system:user-group:view-members"
+            ],
+            "resource_key": "h5:system:user-group"
+        },
+        {
+            "operation": "create",
+            "feature_keys": [
+                "h5:system:user-group:create"
+            ],
+            "resource_key": "h5:system:user-group"
+        },
+        {
+            "operation": "update",
+            "feature_keys": [
+                "h5:system:user-group:edit",
+                "h5:system:user-group:add-members",
+                "h5:system:user-group:remove-members"
+            ],
+            "resource_key": "h5:system:user-group"
+        },
+        {
+            "operation": "delete",
+            "feature_keys": [
+                "h5:system:user-group:delete",
+                "h5:system:user-group:delete-selected"
+            ],
+            "resource_key": "h5:system:user-group"
+        }
+    ],
+    "endpoints": [],
+    "feature_keys": null
+}'::JSONB);
+
+INSERT INTO t_action (id, action_group, code, word, config) VALUES
+    (72, 'h5:system:developer', '7QT5EB6S', 'h5:update:system:developer', '{
+    "ui": [],
+    "bindings": [
+        {
+            "operation": "read",
+            "feature_keys": [
+                "h5:system:role:query",
+                "h5:system:role:reset-query",
+                "h5:system:role:refresh",
+                "h5:system:role:view-detail"
+            ],
+            "resource_key": "h5:system:role"
+        },
+        {
+            "operation": "create",
+            "feature_keys": [
+                "h5:system:role:create"
+            ],
+            "resource_key": "h5:system:role"
+        },
+        {
+            "operation": "update",
+            "feature_keys": [
+                "h5:system:role:edit"
+            ],
+            "resource_key": "h5:system:role"
+        },
+        {
+            "operation": "delete",
+            "feature_keys": [
+                "h5:system:role:delete",
+                "h5:system:role:delete-selected"
+            ],
+            "resource_key": "h5:system:role"
+        },
+        {
+            "operation": "read",
+            "feature_keys": [
+                "h5:system:action:query",
+                "h5:system:action:reset-query",
+                "h5:system:action:refresh",
+                "h5:system:action:view-detail"
+            ],
+            "resource_key": "h5:system:action"
+        },
+        {
+            "operation": "create",
+            "feature_keys": [
+                "h5:system:action:create",
+                "h5:system:action:create-group"
+            ],
+            "resource_key": "h5:system:action"
+        },
+        {
+            "operation": "update",
+            "feature_keys": [
+                "h5:system:action:edit",
+                "h5:system:action:reorder-groups"
+            ],
+            "resource_key": "h5:system:action"
+        },
+        {
+            "operation": "delete",
+            "feature_keys": [
+                "h5:system:action:delete",
+                "h5:system:action:delete-selected",
+                "h5:system:action:delete-group"
+            ],
+            "resource_key": "h5:system:action"
+        },
+        {
+            "operation": "read",
+            "feature_keys": [
+                "h5:system:user:query",
+                "h5:system:user:reset-query",
+                "h5:system:user:refresh",
+                "h5:system:user:view-detail"
+            ],
+            "resource_key": "h5:system:user"
+        },
+        {
+            "operation": "create",
+            "feature_keys": [
+                "h5:system:user:create"
+            ],
+            "resource_key": "h5:system:user"
+        },
+        {
+            "operation": "update",
+            "feature_keys": [
+                "h5:system:user:edit",
+                "h5:system:user:approve",
+                "h5:system:user:lock",
+                "h5:system:user:unlock",
+                "h5:system:user:reset-password"
+            ],
+            "resource_key": "h5:system:user"
+        },
+        {
+            "operation": "delete",
+            "feature_keys": [
+                "h5:system:user:delete",
+                "h5:system:user:delete-selected"
+            ],
+            "resource_key": "h5:system:user"
+        },
+        {
+            "operation": "read",
+            "feature_keys": [
+                "h5:system:user-group:query",
+                "h5:system:user-group:reset-query",
+                "h5:system:user-group:refresh",
+                "h5:system:user-group:view-detail",
+                "h5:system:user-group:view-members"
+            ],
+            "resource_key": "h5:system:user-group"
+        },
+        {
+            "operation": "create",
+            "feature_keys": [
+                "h5:system:user-group:create"
+            ],
+            "resource_key": "h5:system:user-group"
+        },
+        {
+            "operation": "update",
+            "feature_keys": [
+                "h5:system:user-group:edit",
+                "h5:system:user-group:add-members",
+                "h5:system:user-group:remove-members"
+            ],
+            "resource_key": "h5:system:user-group"
+        },
+        {
+            "operation": "delete",
+            "feature_keys": [
+                "h5:system:user-group:delete",
+                "h5:system:user-group:delete-selected"
+            ],
+            "resource_key": "h5:system:user-group"
+        },
+        {
+            "operation": "read",
+            "feature_keys": [
+                "h5:system:developer:compare-online",
+                "h5:system:developer:refresh"
+            ],
+            "resource_key": "h5:system:developer"
+        },
+        {
+            "operation": "update",
+            "feature_keys": [
+                "h5:system:developer:publish"
+            ],
+            "resource_key": "h5:system:developer"
+        }
+    ],
+    "endpoints": [],
+    "feature_keys": null
+}'::JSONB);
+
+INSERT INTO t_action (id, action_group, code, word, config) VALUES
+    (73, 'h5:system:mail-template', 'G5C4LAR3', 'h5:read:system:mail-template', '{
+    "ui": [],
+    "bindings": [
+        {
+            "operation": "read",
+            "feature_keys": [
+                "h5:system:mail-template:query",
+                "h5:system:mail-template:reset-query",
+                "h5:system:mail-template:refresh",
+                "h5:system:mail-template:view-detail"
+            ],
+            "resource_key": "h5:system:mail-template"
+        }
+    ],
+    "endpoints": []
+}'::JSONB);
+
+INSERT INTO t_action (id, action_group, code, word, config) VALUES
+    (74, 'h5:system:mail-template', 'LFTRGM6D', 'h5:create:system:mail-template', '{
+    "ui": [],
+    "bindings": [
+        {
+            "operation": "create",
+            "feature_keys": [
+                "h5:system:mail-template:create"
+            ],
+            "resource_key": "h5:system:mail-template"
+        }
+    ],
+    "endpoints": []
+}'::JSONB);
+
+INSERT INTO t_action (id, action_group, code, word, config) VALUES
+    (75, 'h5:system:mail-template', 'YF9G5PXX', 'h5:update:system:mail-template', '{
+    "ui": [],
+    "bindings": [
+        {
+            "operation": "update",
+            "feature_keys": [
+                "h5:system:mail-template:edit",
+                "h5:system:mail-template:publish"
+            ],
+            "resource_key": "h5:system:mail-template"
+        }
+    ],
+    "endpoints": []
+}'::JSONB);
+
+INSERT INTO t_action (id, action_group, code, word, config) VALUES
+    (76, 'h5:system:mail-template', 'K2EJ6RWQ', 'h5:delete:system:mail-template', '{
+    "ui": [],
+    "bindings": [
+        {
+            "operation": "delete",
+            "feature_keys": [
+                "h5:system:mail-template:delete"
+            ],
+            "resource_key": "h5:system:mail-template"
         }
     ],
     "endpoints": []

@@ -52,7 +52,7 @@ Call `GET /pub/testing/email-queue` from the test runner and prepend `auth.path`
 when set.
 
 ```bash
-curl --get 'http://127.0.0.1:8081/pub/testing/email-queue' \
+curl --get 'http://127.0.0.1:8080/pub/testing/email-queue' \
   --data-urlencode "verification_id=$verification_id"
 ```
 

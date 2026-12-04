@@ -1,5 +1,5 @@
 http:
-  addr: ":8081"
+  addr: ":8080"
   timeout: 30s
   readHeaderTimeout: 5s
   idleTimeout: 2m
@@ -22,7 +22,7 @@ http:
         description: "prod"
       - url: "https://dev.go-cinch.top/api/auth"
         description: "dev"
-      - url: "http://127.0.0.1:8081"
+      - url: "http://127.0.0.1:8080"
         description: "local"
   profiler:
     enabled: false

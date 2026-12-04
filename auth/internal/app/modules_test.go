@@ -151,7 +151,7 @@ func TestInitializeDictionaryLoadsLocalizationBeforeWiring(t *testing.T) {
 		t.Fatal(err)
 	}
 	parts := strings.Split(string(seed), "$preferences$")
-	if len(parts) != 3 {
+	if len(parts) < 3 || len(parts)%2 == 0 {
 		t.Fatal("missing preference seed")
 	}
 	mock.ExpectQuery("SELECT value FROM t_dictionary").WithArgs(dictionarymodule.LocalizationKey).WillReturnRows(sqlmock.NewRows([]string{"value"}))

@@ -14,9 +14,9 @@ auth:
     # Hide this onboarding step only when skipping is allowed.
     hideOnboarding: true
     # Trusted Vben confirmation page (full deployment URL, including hash route when used).
-    unlinkURL: "http://127.0.0.1:5666/auth/unbind-email"
+    unlinkURL: "http://127.0.0.1:3000/auth/unbind-email"
     # Full public operation-audit page URL (history or hash routing).
-    auditURL: "http://127.0.0.1:5666/audit/operation"
+    auditURL: "http://127.0.0.1:3000/audit/operation"
     # Resolved from the latest published version at each worker send/retry.
     templates:
       signInCode: "auth.sign_in_code"
