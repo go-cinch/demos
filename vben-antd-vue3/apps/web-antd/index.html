@@ -4,9 +4,30 @@
     <meta charset="UTF-8" />
     <link
       rel="icon"
+      type="image/png"
       sizes="any"
-      href="%BASE_URL%go-cinch-favicon.svg"
+      href="%BASE_URL%logo.png"
     />
+    <script>
+      (function () {
+        try {
+          var cached = JSON.parse(
+            localStorage.getItem('%VITE_APP_NAMESPACE%:brand-favicon') ||
+              'null',
+          );
+          if (
+            cached &&
+            cached.src === '%BASE_URL%logo.png' &&
+            typeof cached.href === 'string' &&
+            cached.href.indexOf('data:image/png;base64,') === 0
+          ) {
+            var icon = document.querySelector('link[rel="icon"]');
+            if (icon) icon.setAttribute('href', cached.href);
+          }
+        } catch (e) {}
+      })();
+    </script>
+
     <meta
       http-equiv="X-UA-Compatible"
       content="IE=edge,chrome=1"

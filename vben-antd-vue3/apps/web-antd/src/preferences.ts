@@ -25,8 +25,10 @@ export const applicationBrandingPreferences = {
     date: String(new Date().getFullYear()),
   },
   logo: {
-    source: `${import.meta.env.BASE_URL}go-cinch.svg`,
-    sourceDark: `${import.meta.env.BASE_URL}go-cinch-white.svg`,
+    source: `${import.meta.env.BASE_URL}logo.png`,
+    sourceDark: `${import.meta.env.BASE_URL}logo.png`,
+    // A supplied logo keeps its own colors; the built-in PNG is tinted with the theme color.
+    tintSource: `${import.meta.env.BASE_URL}logo.png`,
   },
 };
 

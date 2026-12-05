@@ -68,8 +68,8 @@ exports[`defaultPreferences immutability test > should not modify the config obj
     "fit": "contain",
     "logoMode": "icon",
     "showText": true,
-    "source": "/go-cinch.svg",
-    "sourceDark": "/go-cinch-white.svg",
+    "source": "/logo.png",
+    "sourceDark": "/logo.png",
   },
   "navigation": {
     "accordion": true,
