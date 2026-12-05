@@ -10,7 +10,7 @@ import (
 	"auth/internal/common/auditctx"
 	"auth/internal/common/authn"
 	"auth/internal/common/server"
-	"github.com/DATA-DOG/go-sqlmock"
+	"github.com/pashagolub/pgxmock/v5"
 )
 
 func TestPasswordChangeRequiresSensitiveVerificationUnderAuthPrefixes(t *testing.T) {
@@ -49,7 +49,7 @@ func TestPasswordChangeRequiresSensitiveVerificationUnderAuthPrefixes(t *testing
 			expectTOTPBound(mock, true)
 			expectVerificationLock(mock, 1)
 			expectTOTPFactor(t, m, mock, secret, -1)
-			mock.ExpectExec("UPDATE t_user_totp SET last_used_step").WillReturnResult(sqlmock.NewResult(0, 1))
+			mock.ExpectExec("UPDATE t_user_totp SET last_used_step").WithArgs(anySQLArgs{}).WillReturnResult(pgxmock.NewResult("EXEC", 1))
 			mock.ExpectCommit()
 			if err := m.CheckHTTPSecurity(r); err != nil {
 				t.Fatal("same-endpoint Verification retry failed", err)
@@ -264,8 +264,8 @@ func TestRefreshCannotUpgradeFirstFactorSession(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	mock.ExpectQuery("SELECT username, code, status, credential_version, login_count").WillReturnRows(
-		sqlmock.NewRows([]string{"username", "code", "status", "credential_version", "login_count"}).
+	mock.ExpectQuery("SELECT username, code, status, credential_version, login_count").WithArgs(anySQLArgs{}).WillReturnRows(
+		pgxmock.NewRows([]string{"username", "code", "status", "credential_version", "login_count"}).
 			AddRow(identity.Username, identity.Code, userStatusActive, identity.CredentialVersion, 1),
 	)
 	expectTOTPBound(mock, true)
@@ -319,7 +319,7 @@ func TestEnrollmentRequiresExistingEmailButAllowsFirstFactor(t *testing.T) {
 				m, mock, ctx, identity, _ := newVerificationTest(t)
 				attachTestEmail(t, m)
 				binding := func() {
-					mock.ExpectQuery("SELECT COALESCE").WithArgs(identity.UserID, identity.CredentialVersion, userStatusActive).WillReturnRows(sqlmock.NewRows([]string{"email"}).AddRow(address))
+					mock.ExpectQuery("SELECT COALESCE").WithArgs(identity.UserID, identity.CredentialVersion, userStatusActive).WillReturnRows(pgxmock.NewRows([]string{"email"}).AddRow(address))
 				}
 				r := httptest.NewRequest(http.MethodPost, endpoint, nil).WithContext(ctx)
 				expectTOTPBound(mock, false)

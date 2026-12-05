@@ -1,20 +1,21 @@
 package action
 
 import (
-	"auth/internal/infra/db"
 	"context"
 	"errors"
-	"github.com/DATA-DOG/go-sqlmock"
 	"testing"
+
+	"auth/internal/infra/db"
+	"github.com/pashagolub/pgxmock/v5"
 )
 
 func TestMutationPermissionMetadataIsTransactionScoped(t *testing.T) {
-	database, mock, err := sqlmock.New()
+	mock, err := pgxmock.NewPool()
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer database.Close()
-	store := &db.Store{DB: database}
+	defer mock.Close()
+	store := &db.Store{DB: mock}
 	calls := 0
 	want := true
 	ctx := db.WithMutationRecorder(t.Context(), WithPermissionMutation, func(tx context.Context) error {

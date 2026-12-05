@@ -2,13 +2,13 @@ package auth
 
 import (
 	"context"
-	"database/sql"
 	"errors"
 	"strings"
 	"time"
 
 	"auth/internal/common/authn"
 	"auth/internal/common/report"
+	"github.com/jackc/pgx/v5"
 )
 
 // StatusQuery selects one verification flow. Public and authenticated callers
@@ -183,7 +183,7 @@ func (m *Module) Status(ctx context.Context, q StatusQuery) (*StatusResult, erro
 		emailRequired := false
 		if m.requiresEmailBinding() {
 			var email string
-			err := m.store.SQL(ctx).QueryRowContext(ctx, "SELECT COALESCE(email, '') FROM t_user WHERE id=$1 AND code=$2", identity.UserID, identity.Code).Scan(&email)
+			err := m.store.SQL(ctx).QueryRow(ctx, "SELECT COALESCE(email, '') FROM t_user WHERE id=$1 AND code=$2", identity.UserID, identity.Code).Scan(&email)
 			if err != nil {
 				return nil, err
 			}
@@ -353,8 +353,8 @@ func (m *Module) unlinkFlowStatus(ctx context.Context, identity authn.Identity, 
 		return err
 	}
 	result.EmailCode.RetryAt = retry
-	err = e.store.SQL(ctx).QueryRowContext(ctx, `SELECT verification_id,expired_at FROM t_auth_email_code WHERE user_id=$1 AND credential_version=$2 AND recipient=$3 AND purpose='unlink' AND NOT consumed AND expired_at>$4 ORDER BY created_at DESC LIMIT 1`, identity.UserID, identity.CredentialVersion, address, result.ServerTime).Scan(&result.EmailCode.VerificationID, &result.EmailCode.ExpiredAt)
-	if errors.Is(err, sql.ErrNoRows) {
+	err = e.store.SQL(ctx).QueryRow(ctx, `SELECT verification_id,expired_at FROM t_auth_email_code WHERE user_id=$1 AND credential_version=$2 AND recipient=$3 AND purpose='unlink' AND NOT consumed AND expired_at>$4 ORDER BY created_at DESC LIMIT 1`, identity.UserID, identity.CredentialVersion, address, result.ServerTime).Scan(&result.EmailCode.VerificationID, &result.EmailCode.ExpiredAt)
+	if errors.Is(err, pgx.ErrNoRows) {
 		return nil
 	}
 	return err

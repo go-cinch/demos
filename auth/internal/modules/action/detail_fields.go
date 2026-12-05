@@ -2,12 +2,12 @@ package action
 
 import (
 	"context"
-	"database/sql"
 	"errors"
 	"fmt"
 
 	"auth/internal/common/i18n"
 	"auth/internal/common/report"
+	"github.com/jackc/pgx/v5"
 )
 
 var detailFields = []string{"id", "created_at", "updated_at", "code", "name", "names", "group", "word", "scope", "config", "resource", "menu", "button"}
@@ -26,8 +26,8 @@ func (m *Module) GetSelected(ctx context.Context, id int64, fields report.Fields
 	}
 	value := &Action{selectedFields: fields}
 	projection := detailProjection(value, fields)
-	err := m.store.SQL(ctx).QueryRowContext(ctx, projection.SQL("t_action")+" WHERE id = $1", id).Scan(projection.Targets...)
-	if errors.Is(err, sql.ErrNoRows) {
+	err := m.store.SQL(ctx).QueryRow(ctx, projection.SQL("t_action")+" WHERE id = $1", id).Scan(projection.Targets...)
+	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, ErrNotFound
 	}
 	if err != nil {

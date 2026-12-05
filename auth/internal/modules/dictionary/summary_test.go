@@ -10,12 +10,13 @@ import (
 	"testing"
 
 	"auth/internal/infra/db"
-	"github.com/DATA-DOG/go-sqlmock"
+	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/pashagolub/pgxmock/v5"
 )
 
-func newSummaryTestModule(t *testing.T) (*Module, sqlmock.Sqlmock) {
+func newSummaryTestModule(t *testing.T) (*Module, pgxmock.PgxPoolIface) {
 	t.Helper()
-	database, mock, err := sqlmock.New()
+	mock, err := pgxmock.NewPool()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -23,23 +24,23 @@ func newSummaryTestModule(t *testing.T) (*Module, sqlmock.Sqlmock) {
 		if err := mock.ExpectationsWereMet(); err != nil {
 			t.Error(err)
 		}
-		_ = database.Close()
+		mock.Close()
 	})
-	return &Module{store: &db.Store{DB: database}}, mock
+	return &Module{store: &db.Store{DB: mock}}, mock
 }
 
 func TestManagementSummary(t *testing.T) {
 	m, mock := newSummaryTestModule(t)
-	mock.ExpectQuery("SELECT COUNT").WillReturnRows(sqlmock.NewRows([]string{"total", "enabled", "disabled"}).AddRow(int64(3), int64(1), int64(1)))
+	mock.ExpectQuery("SELECT COUNT").WithArgs(anySQLArgs{}).WillReturnRows(pgxmock.NewRows([]string{"total", "enabled", "disabled"}).AddRow(int64(3), int64(1), int64(1)))
 	value, err := m.Summary(t.Context())
 	if err != nil || value.Total != 3 || len(value.Counts) != 2 || value.Counts["enabled"] != 1 || value.Trend == nil || value.Groups == nil {
 		t.Fatalf("summary: %#v %v", value, err)
 	}
-	mock.ExpectQuery("SELECT COUNT").WillReturnError(sqlmock.ErrCancelled)
-	if _, err := m.Summary(t.Context()); !errors.Is(err, sqlmock.ErrCancelled) {
+	mock.ExpectQuery("SELECT COUNT").WithArgs(anySQLArgs{}).WillReturnError(pgconn.ErrConnClosed)
+	if _, err := m.Summary(t.Context()); !errors.Is(err, pgconn.ErrConnClosed) {
 		t.Fatalf("query error: %v", err)
 	}
-	mock.ExpectQuery("SELECT COUNT").WillReturnRows(sqlmock.NewRows([]string{"total"}).AddRow("invalid"))
+	mock.ExpectQuery("SELECT COUNT").WithArgs(anySQLArgs{}).WillReturnRows(pgxmock.NewRows([]string{"total"}).AddRow("invalid"))
 	if _, err := m.Summary(t.Context()); err == nil {
 		t.Fatal("accepted malformed SQL result")
 	}
@@ -62,18 +63,18 @@ func TestManagementSummaryHTTP(t *testing.T) {
 		request("/summary?"+q, http.StatusBadRequest)
 	}
 	request("/summary?q=%zz", http.StatusBadRequest)
-	mock.ExpectQuery("SELECT COUNT").WillReturnRows(sqlmock.NewRows([]string{"total", "enabled", "disabled"}).AddRow(int64(0), int64(0), int64(0)))
+	mock.ExpectQuery("SELECT COUNT").WithArgs(anySQLArgs{}).WillReturnRows(pgxmock.NewRows([]string{"total", "enabled", "disabled"}).AddRow(int64(0), int64(0), int64(0)))
 	body := request("/summary", http.StatusOK)
 	if !strings.Contains(body, `"total":0`) || !strings.Contains(body, `"groups":[]`) || !strings.Contains(body, `"trend":[]`) {
 		t.Fatal(body)
 	}
-	mock.ExpectQuery("SELECT COUNT").WillReturnError(sqlmock.ErrCancelled)
+	mock.ExpectQuery("SELECT COUNT").WithArgs(anySQLArgs{}).WillReturnError(pgconn.ErrConnClosed)
 	request("/summary", http.StatusInternalServerError)
 }
 
 func TestSelectedSummaryTotalOnly(t *testing.T) {
 	m, mock := newSummaryTestModule(t)
-	mock.ExpectQuery("^" + regexp.QuoteMeta("SELECT COUNT(*) FROM t_dictionary") + "$").WillReturnRows(sqlmock.NewRows([]string{"total"}).AddRow(0))
+	mock.ExpectQuery("^" + regexp.QuoteMeta("SELECT COUNT(*) FROM t_dictionary") + "$").WithArgs(anySQLArgs{}).WillReturnRows(pgxmock.NewRows([]string{"total"}).AddRow(0))
 	value, err := m.Summary(t.Context(), "total")
 	if err != nil {
 		t.Fatal(err)

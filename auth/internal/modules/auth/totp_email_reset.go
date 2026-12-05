@@ -2,7 +2,6 @@ package auth
 
 import (
 	"context"
-	"database/sql"
 	"errors"
 	"net/http"
 	"time"
@@ -10,6 +9,7 @@ import (
 	"auth/internal/common/auditctx"
 	"auth/internal/common/authn"
 	"auth/internal/common/server"
+	"github.com/jackc/pgx/v5"
 )
 
 func (m *Module) resetTicket(ctx context.Context, ticket string) (mfaPending, error) {
@@ -67,9 +67,9 @@ func (m *Module) requestResetCode(ctx context.Context, ticket string, p mfaPendi
 		return nil, ErrInvalidCredential
 	}
 	var hash, address string
-	err := m.store.SQL(ctx).QueryRowContext(ctx, `SELECT u.password,u.email FROM t_user u JOIN t_user_totp f ON f.user_id=u.id
+	err := m.store.SQL(ctx).QueryRow(ctx, `SELECT u.password,u.email FROM t_user u JOIN t_user_totp f ON f.user_id=u.id
         WHERE u.id=$1 AND u.credential_version=$2 AND u.status=$3 AND u.email_verified_at IS NOT NULL AND u.email IS NOT NULL`, p.Identity.UserID, p.Identity.CredentialVersion, userStatusActive).Scan(&hash, &address)
-	if errors.Is(err, sql.ErrNoRows) {
+	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, ErrEmailUnavailable
 	}
 	if err != nil {

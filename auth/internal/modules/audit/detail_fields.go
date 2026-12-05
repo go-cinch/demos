@@ -1,10 +1,11 @@
 package audit
 
 import (
-	"auth/internal/common/report"
 	"context"
-	"database/sql"
 	"errors"
+
+	"auth/internal/common/report"
+	"github.com/jackc/pgx/v5"
 )
 
 var detailFields = append(append([]string{}, listFields...), "header", "request_params", "response_params")
@@ -18,8 +19,8 @@ func (m *Module) GetSelected(ctx context.Context, kind string, id int64, fields 
 	}
 	var value Event
 	projection := detailProjection(&value, fields)
-	err := m.store.SQL(ctx).QueryRowContext(ctx, projection.SQL("t_audit_event")+kindWhere(kind)+" AND id=$2", kind, id).Scan(projection.Targets...)
-	if errors.Is(err, sql.ErrNoRows) {
+	err := m.store.SQL(ctx).QueryRow(ctx, projection.SQL("t_audit_event")+kindWhere(kind)+" AND id=$2", kind, id).Scan(projection.Targets...)
+	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, ErrNotFound
 	}
 	if err != nil {

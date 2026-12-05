@@ -6,7 +6,6 @@ import (
 	actionmodule "auth/internal/modules/action"
 	"context"
 	"fmt"
-	"github.com/lib/pq"
 )
 
 var listFields = []string{"id", "created_at", "updated_at", "name", "word", "action_codes", "actions", "action_summaries"}
@@ -87,7 +86,7 @@ func (m *Module) LookupSummaries(ctx context.Context, executor db.SQLExecutor, i
 	if len(unique) == 0 {
 		return result, nil
 	}
-	rows, err := executor.QueryContext(ctx, "SELECT id, name, word FROM t_role WHERE id = ANY($1)", pq.Array(unique))
+	rows, err := executor.Query(ctx, "SELECT id, name, word FROM t_role WHERE id = ANY($1)", unique)
 	if err != nil {
 		return nil, fmt.Errorf("lookup role summaries: %w", err)
 	}

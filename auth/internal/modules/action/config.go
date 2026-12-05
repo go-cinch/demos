@@ -1,13 +1,14 @@
 package action
 
 import (
-	"auth/internal/common/report"
-	"auth/internal/modules/localization"
-	"database/sql/driver"
 	"encoding/json"
 	"fmt"
 	"regexp"
 	"strings"
+
+	"auth/internal/common/report"
+	"auth/internal/modules/localization"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 // Config stores selected logical features and generated display projections.
@@ -70,9 +71,9 @@ func (c *Config) Scan(source any) error {
 	return json.Unmarshal(encoded, c)
 }
 
-func (c Config) Value() (driver.Value, error) {
+func (c Config) TextValue() (pgtype.Text, error) {
 	encoded, err := json.Marshal(c)
-	return string(encoded), err
+	return pgtype.Text{String: string(encoded), Valid: err == nil}, err
 }
 
 var segmentPattern = regexp.MustCompile(`^[a-z][a-z0-9_-]*$`)

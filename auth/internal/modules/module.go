@@ -91,3 +91,9 @@ type HTTPAuthenticationPolicy interface {
 	HTTPModule
 	AllowRestrictedHTTP(method, path string) bool
 }
+
+// HTTPSensitiveTargetPolicy reports routes that require sensitive step-up verification.
+type HTTPSensitiveTargetPolicy interface {
+	HTTPModule
+	SensitiveHTTPTarget(method, target string) bool
+}

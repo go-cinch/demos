@@ -47,6 +47,7 @@ func (*Module) Idempotent() bool { return true }
 
 func (m *Module) HTTP() http.Handler {
 	r := chi.NewRouter()
+	server.RecordHTTP(r, m)
 	r.Get("/", m.list)
 	r.Get("/summary", m.summary)
 	r.Get("/{id}", m.get)
@@ -60,7 +61,6 @@ func (m *Module) HTTP() http.Handler {
 }
 
 func (m *Module) get(w http.ResponseWriter, r *http.Request) {
-
 	id, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
 
 	if err != nil {
@@ -95,7 +95,6 @@ func (m *Module) get(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) create(w http.ResponseWriter, r *http.Request) {
-
 	var request CreateUserRequest
 	if err := server.DecodeJSON(w, r, &request, server.BodyBusiness); err != nil {
 		server.WriteError(w, r, http.StatusBadRequest, apperror.InvalidBody)
@@ -149,7 +148,6 @@ func (m *Module) create(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) update(w http.ResponseWriter, r *http.Request) {
-
 	id, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
 
 	if err != nil || id <= 0 {
@@ -179,7 +177,6 @@ func (m *Module) update(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) lock(w http.ResponseWriter, r *http.Request) {
-
 	id, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
 
 	if err != nil || id <= 0 {
@@ -196,7 +193,6 @@ func (m *Module) lock(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) unlock(w http.ResponseWriter, r *http.Request) {
-
 	id, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
 
 	if err != nil || id <= 0 {
@@ -212,7 +208,6 @@ func (m *Module) unlock(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) resetPassword(w http.ResponseWriter, r *http.Request) {
-
 	id, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
 
 	if err != nil || id <= 0 {
@@ -266,7 +261,6 @@ func writeUserMutation(w http.ResponseWriter, r *http.Request, id int64, value *
 }
 
 func (m *Module) delete(w http.ResponseWriter, r *http.Request) {
-
 	parts := strings.Split(chi.URLParam(r, "id"), ",")
 
 	if len(parts) > 100 {
@@ -304,7 +298,6 @@ func (m *Module) delete(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) list(w http.ResponseWriter, r *http.Request) {
-
 	query, err := url.ParseQuery(r.URL.RawQuery)
 	if err != nil {
 		server.WriteError(w, r, http.StatusBadRequest, apperror.InvalidQuery)
@@ -451,7 +444,6 @@ func parseStatuses(value string) ([]int16, bool) {
 }
 
 func (m *Module) summary(w http.ResponseWriter, r *http.Request) {
-
 	query, err := url.ParseQuery(r.URL.RawQuery)
 	if err != nil {
 		server.WriteError(w, r, http.StatusBadRequest, apperror.InvalidQuery)

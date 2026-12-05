@@ -14,7 +14,6 @@ import (
 	"auth/internal/common/code"
 	"auth/internal/infra/db"
 	"auth/internal/modules/localization"
-	"github.com/lib/pq"
 )
 
 const permissionMutationLockSQL = `SELECT pg_advisory_xact_lock(73482301991337)`
@@ -77,7 +76,7 @@ func (m *Module) ResolveAssignment(ctx context.Context, resource, operation stri
 		return nil, err
 	}
 	executor := m.store.SQL(ctx)
-	if _, err := executor.ExecContext(ctx, permissionMutationLockSQL); err != nil {
+	if _, err := executor.Exec(ctx, permissionMutationLockSQL); err != nil {
 		return nil, err
 	}
 	if m.definitions == nil {
@@ -208,7 +207,7 @@ func assignmentBindings(catalog localization.Catalog, word string, config Config
 }
 
 func assignmentCandidates(ctx context.Context, executor db.SQLExecutor, scopes []string) ([]Action, error) {
-	rows, err := executor.QueryContext(ctx, `SELECT code, word, config - 'ui' - 'endpoints' FROM t_action WHERE scope = ANY($1) ORDER BY id`, pq.Array(scopes))
+	rows, err := executor.Query(ctx, `SELECT code, word, config - 'ui' - 'endpoints' FROM t_action WHERE scope = ANY($1) ORDER BY id`, scopes)
 	if err != nil {
 		return nil, err
 	}
@@ -274,14 +273,11 @@ func (m *Module) createAssignmentAction(ctx context.Context, catalog localizatio
 			return "", err
 		}
 		now := time.Now().UnixMilli()
-		result, err := m.store.SQL(ctx).ExecContext(ctx, `INSERT INTO t_action (created_at, updated_at, code, action_group, word, config) VALUES ($1,$1,$2,$3,$4,$5) ON CONFLICT DO NOTHING`, now, actionCode, group, word, string(encoded))
+		result, err := m.store.SQL(ctx).Exec(ctx, `INSERT INTO t_action (created_at, updated_at, code, action_group, word, config) VALUES ($1,$1,$2,$3,$4,$5) ON CONFLICT DO NOTHING`, now, actionCode, group, word, string(encoded))
 		if err != nil {
 			return "", fmt.Errorf("create assignment action: %w", err)
 		}
-		count, err := result.RowsAffected()
-		if err != nil {
-			return "", err
-		}
+		count := result.RowsAffected()
 		if count == 1 {
 			return actionCode, nil
 		}

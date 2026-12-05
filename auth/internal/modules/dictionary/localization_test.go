@@ -1,9 +1,7 @@
 package dictionary
 
 import (
-	"auth/internal/modules/localization"
 	"context"
-	"database/sql"
 	"encoding/json"
 	"errors"
 	"io/fs"
@@ -12,9 +10,12 @@ import (
 	"testing"
 	"time"
 
+	"auth/internal/modules/localization"
+	"github.com/jackc/pgx/v5"
+	"github.com/pashagolub/pgxmock/v5"
+
 	"auth/internal/common/i18n"
 	"auth/internal/infra/db"
-	"github.com/DATA-DOG/go-sqlmock"
 )
 
 const testLocalization = `{"schema_version":2,"default_locale":"fr-FR","locales":[{"tag":"fr-FR","name":"Français","enabled":true}],"messages":{"fr-FR":{"backend":{"TEST":"Bonjour"}}}}`
@@ -28,7 +29,7 @@ func TestLocalizationStartupRefreshAndRemoval(t *testing.T) {
 		t.Fatal(err)
 	}
 	expect := func(raw string) {
-		mock.ExpectQuery("SELECT value FROM t_dictionary").WithArgs(LocalizationKey).WillReturnRows(sqlmock.NewRows([]string{"value"}).AddRow([]byte(raw)))
+		mock.ExpectQuery("SELECT value FROM t_dictionary").WithArgs(LocalizationKey).WillReturnRows(pgxmock.NewRows([]string{"value"}).AddRow([]byte(raw)))
 	}
 	expect(testLocalization)
 	if err := m.LoadLocalization(t.Context()); err != nil {
@@ -59,7 +60,7 @@ func TestLocalizationStartupRefreshAndRemoval(t *testing.T) {
 	if err := m.RefreshLocalization(t.Context()); err == nil {
 		t.Fatal("lost refresh error")
 	}
-	mock.ExpectQuery("SELECT value FROM t_dictionary").WithArgs(LocalizationKey).WillReturnError(sql.ErrNoRows)
+	mock.ExpectQuery("SELECT value FROM t_dictionary").WithArgs(LocalizationKey).WillReturnError(pgx.ErrNoRows)
 	if err := m.RefreshLocalization(t.Context()); err != nil {
 		t.Fatal(err)
 	}
@@ -75,7 +76,7 @@ func TestInvalidLocalizationIsNotCommitted(t *testing.T) {
 		t.Fatalf("create invalid catalog: %v", err)
 	}
 	mock.ExpectBegin()
-	mock.ExpectQuery("SELECT id, value = .* FOR UPDATE").WithArgs(LocalizationKey, testLocalization).WillReturnRows(sqlmock.NewRows([]string{"id", "matches"}).AddRow(3, true))
+	mock.ExpectQuery("SELECT id, value = .* FOR UPDATE").WithArgs(LocalizationKey, testLocalization).WillReturnRows(pgxmock.NewRows([]string{"id", "matches"}).AddRow(3, true))
 	mock.ExpectRollback()
 	if _, err := m.PublishCatalog(t.Context(), PublishCatalogInput{ExpectedValue: json.RawMessage(testLocalization), Value: invalid}); !errors.Is(err, ErrInvalid) {
 		t.Fatalf("update invalid catalog: %v", err)
@@ -118,7 +119,7 @@ func TestMenuPathUniquenessOnSubmit(t *testing.T) {
 		t.Fatalf("legacy catalog must remain readable: %v", err)
 	}
 	mock.ExpectBegin()
-	mock.ExpectQuery("SELECT id, value = .* FOR UPDATE").WithArgs(LocalizationKey, testLocalization).WillReturnRows(sqlmock.NewRows([]string{"id", "matches"}).AddRow(3, true))
+	mock.ExpectQuery("SELECT id, value = .* FOR UPDATE").WithArgs(LocalizationKey, testLocalization).WillReturnRows(pgxmock.NewRows([]string{"id", "matches"}).AddRow(3, true))
 	mock.ExpectRollback()
 	if _, err := m.PublishCatalog(t.Context(), PublishCatalogInput{Value: raw, ExpectedValue: json.RawMessage(testLocalization)}); !errors.Is(err, ErrInvalid) {
 		t.Fatalf("duplicate path published: %v", err)
@@ -133,17 +134,17 @@ func TestLocalizationRefreshesAfterCommittedWrite(t *testing.T) {
 	t.Cleanup(localizer.Reset)
 	m, _, mock := newTestModule(t)
 	localizer = m.catalogSource.(*localization.Module)
-	mock.ExpectQuery("SELECT value FROM t_dictionary").WithArgs(LocalizationKey).WillReturnRows(sqlmock.NewRows([]string{"value"}).AddRow([]byte(testLocalization)))
+	mock.ExpectQuery("SELECT value FROM t_dictionary").WithArgs(LocalizationKey).WillReturnRows(pgxmock.NewRows([]string{"value"}).AddRow([]byte(testLocalization)))
 	if err := m.LoadLocalization(t.Context()); err != nil {
 		t.Fatal(err)
 	}
 	updated := json.RawMessage(strings.ReplaceAll(testLocalization, "Bonjour", "Salut"))
 	mock.ExpectBegin()
-	mock.ExpectQuery("SELECT id, value = .* FOR UPDATE").WithArgs(LocalizationKey, testLocalization).WillReturnRows(sqlmock.NewRows([]string{"id", "matches"}).AddRow(3, true))
-	mock.ExpectExec("UPDATE t_dictionary SET").WillReturnResult(sqlmock.NewResult(0, 1))
+	mock.ExpectQuery("SELECT id, value = .* FOR UPDATE").WithArgs(LocalizationKey, testLocalization).WillReturnRows(pgxmock.NewRows([]string{"id", "matches"}).AddRow(3, true))
+	mock.ExpectExec("UPDATE t_dictionary SET").WithArgs(anySQLArgs{}).WillReturnResult(pgxmock.NewResult("EXEC", 1))
 	expectDictionaryGet(mock, 3, LocalizationKey, "Translations", string(updated), true)
 	mock.ExpectCommit()
-	mock.ExpectQuery("SELECT value FROM t_dictionary").WithArgs(LocalizationKey).WillReturnRows(sqlmock.NewRows([]string{"value"}).AddRow([]byte(updated)))
+	mock.ExpectQuery("SELECT value FROM t_dictionary").WithArgs(LocalizationKey).WillReturnRows(pgxmock.NewRows([]string{"value"}).AddRow([]byte(updated)))
 	if _, err := m.PublishCatalog(t.Context(), PublishCatalogInput{ExpectedValue: json.RawMessage(testLocalization), Value: updated}); err != nil {
 		t.Fatal(err)
 	}

@@ -1,9 +1,7 @@
 package auth
 
 import (
-	"auth/internal/common/authn"
 	"context"
-	"database/sql"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -12,7 +10,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/DATA-DOG/go-sqlmock"
+	"auth/internal/common/authn"
+	"github.com/jackc/pgx/v5"
+	"github.com/pashagolub/pgxmock/v5"
+
 	"github.com/go-jose/go-jose/v4"
 )
 
@@ -49,33 +50,34 @@ func attachTestEmail(t *testing.T, m *Module) *testEmailSender {
 	return sender
 }
 
-func expectEmailStatus(mock sqlmock.Sqlmock, deadline int64, pending bool) {
-	mock.ExpectQuery("SELECT COALESCE\\(MAX").WillReturnRows(sqlmock.NewRows([]string{"retry_at"}).AddRow(deadline))
-	rows := sqlmock.NewRows([]string{"id", "expired_at"})
+func expectEmailStatus(mock pgxmock.PgxPoolIface, deadline int64, pending bool) {
+	mock.ExpectQuery("SELECT COALESCE\\(MAX").WithArgs(anySQLArgs{}).WillReturnRows(pgxmock.NewRows([]string{"retry_at"}).AddRow(deadline))
+	rows := pgxmock.NewRows([]string{"id", "expired_at"})
 	if pending {
 		rows.AddRow("pending-id", deadline+60000)
 	}
-	mock.ExpectQuery("SELECT verification_id, expired_at").WillReturnRows(rows)
+	mock.ExpectQuery("SELECT verification_id, expired_at").WithArgs(anySQLArgs{}).WillReturnRows(rows)
 }
 
-func expectEmailReservation(mock sqlmock.Sqlmock, recipient bool) {
+func expectEmailReservation(mock pgxmock.PgxPoolIface, recipient bool) {
 	keys := 2
 	if recipient {
 		keys++
 	}
 	mock.ExpectBegin()
 	for range keys {
-		mock.ExpectExec("SELECT pg_advisory_xact_lock").WillReturnResult(sqlmock.NewResult(0, 1))
+		mock.ExpectExec("SELECT pg_advisory_xact_lock").WithArgs(anySQLArgs{}).WillReturnResult(pgxmock.NewResult("EXEC", 1))
 	}
-	mock.ExpectQuery("SELECT COALESCE\\(MAX").WillReturnRows(sqlmock.NewRows([]string{"retry_at"}).AddRow(0))
+	mock.ExpectQuery("SELECT COALESCE\\(MAX").WithArgs(anySQLArgs{}).WillReturnRows(pgxmock.NewRows([]string{"retry_at"}).AddRow(0))
 	for range keys {
-		mock.ExpectExec("INSERT INTO t_auth_email_cooldown").WillReturnResult(sqlmock.NewResult(0, 1))
+		mock.ExpectExec("INSERT INTO t_auth_email_cooldown").WithArgs(anySQLArgs{}).WillReturnResult(pgxmock.NewResult("EXEC", 1))
 	}
-	mock.ExpectExec("UPDATE t_auth_email_code").WillReturnResult(sqlmock.NewResult(0, 1))
-	mock.ExpectExec("INSERT INTO t_auth_email_code").WillReturnResult(sqlmock.NewResult(0, 1))
+	mock.ExpectExec("UPDATE t_auth_email_code").WithArgs(anySQLArgs{}).WillReturnResult(pgxmock.NewResult("EXEC", 1))
+	mock.ExpectExec("INSERT INTO t_auth_email_code").WithArgs(anySQLArgs{}).WillReturnResult(pgxmock.NewResult("EXEC", 1))
 	expectEmailSeal(mock)
 }
-func expectEmailSend(mock sqlmock.Sqlmock, recipient bool) {
+
+func expectEmailSend(mock pgxmock.PgxPoolIface, recipient bool) {
 	expectEmailReservation(mock, recipient)
 	mock.ExpectCommit()
 }
@@ -129,7 +131,7 @@ func TestEmailHTTPStatusAndValidation(t *testing.T) {
 			t.Fatal(path, got)
 		}
 	}
-	mock.ExpectQuery("SELECT COALESCE\\(MAX").WillReturnError(errors.New("database unavailable"))
+	mock.ExpectQuery("SELECT COALESCE\\(MAX").WithArgs(anySQLArgs{}).WillReturnError(errors.New("database unavailable"))
 	if got := emailHTTP(t, m, ctx, "GET", "/pub/login/email-code/status?browser_uuid="+emailTestUUID+"&username=x", nil).Code; got != 500 {
 		t.Fatal("database failure masked", got)
 	}
@@ -141,14 +143,14 @@ func TestEmailHTTPSendAndResendUseOneBudget(t *testing.T) {
 			m, _, mock := newAuthTestModule(t)
 			sender := attachTestEmail(t, m)
 			expectEmailStatus(mock, 0, false)
-			rows := sqlmock.NewRows([]string{"username"})
+			rows := pgxmock.NewRows([]string{"username"})
 			if known {
 				rows.AddRow("readonly")
 			}
-			mock.ExpectQuery("SELECT username FROM t_user").WillReturnRows(rows)
+			mock.ExpectQuery("SELECT username FROM t_user").WithArgs(anySQLArgs{}).WillReturnRows(rows)
 			if known {
-				mock.ExpectQuery("SELECT id, username").WillReturnRows(loginRows(t, userStatusActive))
-				mock.ExpectQuery("SELECT COALESCE\\(email").WillReturnRows(sqlmock.NewRows([]string{"email"}).AddRow("test@example.com"))
+				mock.ExpectQuery("SELECT id, username").WithArgs(anySQLArgs{}).WillReturnRows(loginRows(t, userStatusActive))
+				mock.ExpectQuery("SELECT COALESCE\\(email").WithArgs(anySQLArgs{}).WillReturnRows(pgxmock.NewRows([]string{"email"}).AddRow("test@example.com"))
 			}
 			expectEmailSend(mock, known)
 			input := EmailCodeInput{BrowserUUID: emailTestUUID, Username: "test@example.com", SliderProof: validSliderProof(t, m.sliderCaptcha, "email_login", "test@example.com")}
@@ -174,8 +176,8 @@ func TestEmailHTTPVerificationAndSMTPFailure(t *testing.T) {
 	sender := attachTestEmail(t, m)
 	input := EmailCodeInput{BrowserUUID: emailTestUUID, Username: "test@example.com"}
 	expectEmailStatus(mock, 0, false)
-	mock.ExpectQuery("SELECT username FROM t_user").WillReturnRows(sqlmock.NewRows([]string{"username"}).AddRow("readonly"))
-	mock.ExpectQuery("SELECT id, username").WillReturnRows(loginRows(t, userStatusActive, 5))
+	mock.ExpectQuery("SELECT username FROM t_user").WithArgs(anySQLArgs{}).WillReturnRows(pgxmock.NewRows([]string{"username"}).AddRow("readonly"))
+	mock.ExpectQuery("SELECT id, username").WithArgs(anySQLArgs{}).WillReturnRows(loginRows(t, userStatusActive, 5))
 	response := emailHTTP(t, m, t.Context(), "POST", "/pub/login/email-code", input)
 	var failure LoginFailureResponse
 	if response.Code != 400 || json.Unmarshal(response.Body.Bytes(), &failure) != nil || !failure.CaptchaRequired || failure.Captcha == nil {
@@ -225,7 +227,7 @@ func TestEmailHTTPBindingCommitsBeforeReturningSession(t *testing.T) {
 	m, manager, mock := newAuthTestModule(t)
 	attachTestEmail(t, m)
 	ctx := authenticatedContext(t, manager, m.sessions)
-	mock.ExpectQuery("SELECT EXISTS").WillReturnRows(sqlmock.NewRows([]string{"exists"}).AddRow(false))
+	mock.ExpectQuery("SELECT EXISTS").WithArgs(anySQLArgs{}).WillReturnRows(pgxmock.NewRows([]string{"exists"}).AddRow(false))
 	expectEmailSend(mock, true)
 	response := emailHTTP(t, m, ctx, "POST", "/email/code", EmailCodeInput{Email: "test@example.com", BrowserUUID: emailTestUUID})
 	if response.Code != 200 {
@@ -234,12 +236,12 @@ func TestEmailHTTPBindingCommitsBeforeReturningSession(t *testing.T) {
 	for _, code := range []string{"000000", "123456"} {
 		encrypted := encryptedEmailBind(t, m, EmailBindInput{Email: "test@example.com", BrowserUUID: emailTestUUID, VerificationID: "verification", VerificationCode: code})
 		mock.ExpectBegin()
-		mock.ExpectQuery("SELECT COALESCE\\(email").WillReturnRows(sqlmock.NewRows([]string{"email", "version", "count", "status"}).AddRow("", 1, 1, 1))
-		mock.ExpectQuery("SELECT code_hash, attempts").WillReturnRows(sqlmock.NewRows([]string{"hash", "attempts", "expires", "delivered", "consumed"}).AddRow(m.emailCodes.digest("verification", "123456"), 0, time.Now().Add(time.Minute).UnixMilli(), true, false))
-		mock.ExpectExec("UPDATE t_auth_email_code").WillReturnResult(sqlmock.NewResult(0, 1))
+		mock.ExpectQuery("SELECT COALESCE\\(email").WithArgs(anySQLArgs{}).WillReturnRows(pgxmock.NewRows([]string{"email", "version", "count", "status"}).AddRow("", 1, 1, 1))
+		mock.ExpectQuery("SELECT code_hash, attempts").WithArgs(anySQLArgs{}).WillReturnRows(pgxmock.NewRows([]string{"hash", "attempts", "expires", "delivered", "consumed"}).AddRow(m.emailCodes.digest("verification", "123456"), 0, time.Now().Add(time.Minute).UnixMilli(), true, false))
+		mock.ExpectExec("UPDATE t_auth_email_code").WithArgs(anySQLArgs{}).WillReturnResult(pgxmock.NewResult("EXEC", 1))
 		if code == "123456" {
-			mock.ExpectExec("UPDATE t_user SET email").WillReturnResult(sqlmock.NewResult(0, 1))
-			mock.ExpectExec("INSERT INTO t_auth_email_code").WillReturnResult(sqlmock.NewResult(0, 1))
+			mock.ExpectExec("UPDATE t_user SET email").WithArgs(anySQLArgs{}).WillReturnResult(pgxmock.NewResult("EXEC", 1))
+			mock.ExpectExec("INSERT INTO t_auth_email_code").WithArgs(anySQLArgs{}).WillReturnResult(pgxmock.NewResult("EXEC", 1))
 			expectEmailSeal(mock)
 		}
 		mock.ExpectCommit()
@@ -265,14 +267,14 @@ func TestEmailHTTPBindingCommitsBeforeReturningSession(t *testing.T) {
 			t.Fatal("binding JWE replay accepted", replay.Code)
 		}
 	}
-	mock.ExpectQuery("SELECT EXISTS").WillReturnRows(sqlmock.NewRows([]string{"exists"}).AddRow(true))
+	mock.ExpectQuery("SELECT EXISTS").WithArgs(anySQLArgs{}).WillReturnRows(pgxmock.NewRows([]string{"exists"}).AddRow(true))
 	if response := emailHTTP(t, m, ctx, "POST", "/email/code", EmailCodeInput{Email: "test@example.com", BrowserUUID: emailTestUUID}); response.Code != 409 {
 		t.Fatal("occupied email not rejected", response.Code)
 	}
 	if response := emailHTTP(t, m, context.Background(), "POST", "/email/code", EmailCodeInput{}); response.Code != http.StatusUnauthorized {
 		t.Fatal(response.Code)
 	}
-	mock.ExpectQuery("SELECT COALESCE\\(email").WillReturnError(sql.ErrNoRows)
+	mock.ExpectQuery("SELECT COALESCE\\(email").WithArgs(anySQLArgs{}).WillReturnError(pgx.ErrNoRows)
 	if err := m.populateEmailInfo(ctx, &UserInfo{}); err == nil {
 		t.Fatal("missing user treated as unbound")
 	}
@@ -290,14 +292,14 @@ func TestInfoEmailBindingPreference(t *testing.T) {
 	if got := emailHTTP(t, m, t.Context(), "PATCH", "/info", input).Code; got != 401 {
 		t.Fatal(got)
 	}
-	mock.ExpectExec("UPDATE t_user.*SET metadata = jsonb_set.*WHERE id = .2 AND code = .3").
-		WithArgs(sqlmock.AnyArg(), int64(3), "EXP78RGH").WillReturnResult(sqlmock.NewResult(0, 1))
+	mock.ExpectExec("UPDATE t_user.*SET metadata = jsonb_set.*WHERE id = .2 AND code = .3").WithArgs(anySQLArgs{}).
+		WithArgs(pgxmock.AnyArg(), int64(3), "EXP78RGH").WillReturnResult(pgxmock.NewResult("EXEC", 1))
 	if got := emailHTTP(t, m, ctx, "PATCH", "/info", input).Code; got != 200 {
 		t.Fatal(got)
 	}
 	for _, skipped := range []bool{false, true} {
 		mock.ExpectQuery("SELECT u.id, COALESCE").WithArgs(int64(3), "EXP78RGH").
-			WillReturnRows(sqlmock.NewRows([]string{"id", "language", "timezone", "skipped", "totp_skipped", "password_skipped"}).AddRow(3, "", "", skipped, false, false))
+			WillReturnRows(pgxmock.NewRows([]string{"id", "language", "timezone", "skipped", "totp_skipped", "password_skipped"}).AddRow(3, "", "", skipped, false, false))
 		info, err := m.InfoSelected(ctx, "admin", []string{"metadata"})
 		if err != nil {
 			t.Fatal(err)

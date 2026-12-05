@@ -1,12 +1,8 @@
 package dictionary
 
 import (
-	"auth/internal/common/authn"
-	"auth/internal/modules/action"
-	"auth/internal/modules/localization"
 	"bytes"
 	"context"
-	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -14,6 +10,11 @@ import (
 	"reflect"
 	"strings"
 	"time"
+
+	"auth/internal/common/authn"
+	"auth/internal/modules/action"
+	"auth/internal/modules/localization"
+	"github.com/jackc/pgx/v5"
 )
 
 const LocalizationKey = "I18N_CATALOG"
@@ -48,8 +49,8 @@ func (m *Module) withLocalization(ctx context.Context, initialize bool) error {
 
 func (m *Module) refreshLocalization(ctx context.Context) error {
 	var raw []byte
-	err := m.store.SQL(ctx).QueryRowContext(ctx, `SELECT value FROM t_dictionary WHERE dictionary_key = $1 AND enabled`, LocalizationKey).Scan(&raw)
-	if errors.Is(err, sql.ErrNoRows) {
+	err := m.store.SQL(ctx).QueryRow(ctx, `SELECT value FROM t_dictionary WHERE dictionary_key = $1 AND enabled`, LocalizationKey).Scan(&raw)
+	if errors.Is(err, pgx.ErrNoRows) {
 		m.catalogSource.Reset()
 		m.localizationRaw = nil
 		return nil
@@ -173,8 +174,8 @@ func (m *Module) PublishCatalog(ctx context.Context, input PublishCatalogInput) 
 		executor := m.store.SQL(ctx)
 		var id int64
 		var matches bool
-		err := executor.QueryRowContext(ctx, `SELECT id, value = $2::jsonb FROM t_dictionary WHERE dictionary_key = $1 FOR UPDATE`, LocalizationKey, string(input.ExpectedValue)).Scan(&id, &matches)
-		if errors.Is(err, sql.ErrNoRows) {
+		err := executor.QueryRow(ctx, `SELECT id, value = $2::jsonb FROM t_dictionary WHERE dictionary_key = $1 FOR UPDATE`, LocalizationKey, string(input.ExpectedValue)).Scan(&id, &matches)
+		if errors.Is(err, pgx.ErrNoRows) {
 			return ErrNotFound
 		}
 		if err != nil {
@@ -187,7 +188,7 @@ func (m *Module) PublishCatalog(ctx context.Context, input PublishCatalogInput) 
 		if err = m.prepareLocalization(catalog); err != nil {
 			return err
 		}
-		if _, err = executor.ExecContext(ctx, `UPDATE t_dictionary SET value = $1::jsonb, updated_at = $2 WHERE id = $3`, string(catalog.Value), time.Now().UnixMilli(), id); err != nil {
+		if _, err = executor.Exec(ctx, `UPDATE t_dictionary SET value = $1::jsonb, updated_at = $2 WHERE id = $3`, string(catalog.Value), time.Now().UnixMilli(), id); err != nil {
 			return err
 		}
 		if err = m.migrateResourcePermissions(ctx, input.ExpectedValue, catalog, input.ResourceRenames, input.FeatureRenames); err != nil {

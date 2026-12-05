@@ -27,6 +27,7 @@ func (m *Module) TransactionalPOSTPaths() []string { return []string{m.Name()} }
 
 func (m *Module) HTTP() http.Handler {
 	r := chi.NewRouter()
+	server.RecordHTTP(r, m)
 	r.Get("/inbox", m.listInbox)
 	r.Get("/inbox/{id}", m.getInbox)
 	r.Patch("/inbox/{id}", m.read)
@@ -43,7 +44,6 @@ func (m *Module) HTTP() http.Handler {
 }
 
 func (m *Module) create(w http.ResponseWriter, r *http.Request) {
-
 	identity, ok := authn.FromContext(r.Context())
 	if !ok {
 		server.WriteError(w, r, http.StatusUnauthorized, apperror.Unauthorized)
@@ -75,7 +75,6 @@ func (m *Module) create(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) getInbox(w http.ResponseWriter, r *http.Request) {
-
 	identity, ok := authn.FromContext(r.Context())
 	if !ok {
 		server.WriteError(w, r, http.StatusUnauthorized, apperror.Unauthorized)
@@ -104,7 +103,6 @@ func (m *Module) getInbox(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) getSent(w http.ResponseWriter, r *http.Request) {
-
 	query, err := url.ParseQuery(r.URL.RawQuery)
 	if err != nil {
 		server.WriteError(w, r, http.StatusBadRequest, apperror.InvalidQuery)
@@ -138,7 +136,6 @@ func (m *Module) getSent(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) read(w http.ResponseWriter, r *http.Request) {
-
 	identity, ok := authn.FromContext(r.Context())
 	if !ok {
 		server.WriteError(w, r, http.StatusUnauthorized, apperror.Unauthorized)
@@ -178,7 +175,6 @@ func (m *Module) read(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) deleteInbox(w http.ResponseWriter, r *http.Request) {
-
 	identity, ok := authn.FromContext(r.Context())
 	if !ok {
 		server.WriteError(w, r, http.StatusUnauthorized, apperror.Unauthorized)
@@ -207,7 +203,6 @@ func (m *Module) deleteInbox(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) deleteSent(w http.ResponseWriter, r *http.Request) {
-
 	id, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
 
 	if err != nil || id <= 0 {
@@ -231,7 +226,6 @@ func (m *Module) deleteSent(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) readAll(w http.ResponseWriter, r *http.Request) {
-
 	identity, ok := authn.FromContext(r.Context())
 	if !ok {
 		server.WriteError(w, r, http.StatusUnauthorized, apperror.Unauthorized)
@@ -254,7 +248,6 @@ func (m *Module) readAll(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) unreadCount(w http.ResponseWriter, r *http.Request) {
-
 	identity, ok := authn.FromContext(r.Context())
 	if !ok {
 		server.WriteError(w, r, http.StatusUnauthorized, apperror.Unauthorized)
@@ -277,7 +270,6 @@ func (m *Module) unreadCount(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) recipientOptions(w http.ResponseWriter, r *http.Request) {
-
 	query, err := url.ParseQuery(r.URL.RawQuery)
 	if err != nil || len(query["q"]) > 1 {
 		server.WriteError(w, r, http.StatusBadRequest, apperror.InvalidQuery)
@@ -300,7 +292,6 @@ func (m *Module) recipientOptions(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) listInbox(w http.ResponseWriter, r *http.Request) {
-
 	identity, ok := authn.FromContext(r.Context())
 	if !ok {
 		server.WriteError(w, r, http.StatusUnauthorized, apperror.Unauthorized)
@@ -391,7 +382,6 @@ func (m *Module) listInbox(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) listSent(w http.ResponseWriter, r *http.Request) {
-
 	query, err := url.ParseQuery(r.URL.RawQuery)
 	if err != nil {
 		server.WriteError(w, r, http.StatusBadRequest, apperror.InvalidQuery)
@@ -468,7 +458,6 @@ func (m *Module) listSent(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) sentSummary(w http.ResponseWriter, r *http.Request) {
-
 	query, err := url.ParseQuery(r.URL.RawQuery)
 	if err != nil {
 		server.WriteError(w, r, http.StatusBadRequest, apperror.InvalidQuery)

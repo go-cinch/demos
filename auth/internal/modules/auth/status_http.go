@@ -53,7 +53,6 @@ func parseStatusQuery(query url.Values, public bool) (StatusQuery, error) {
 }
 
 func (m *Module) publicStatus(w http.ResponseWriter, r *http.Request) {
-
 	w.Header().Set("Cache-Control", "no-store")
 	query, err := url.ParseQuery(r.URL.RawQuery)
 	if err != nil {
@@ -85,7 +84,6 @@ func (m *Module) publicStatus(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) status(w http.ResponseWriter, r *http.Request) {
-
 	w.Header().Set("Cache-Control", "no-store")
 	query, err := url.ParseQuery(r.URL.RawQuery)
 	if err != nil {

@@ -10,12 +10,13 @@ import (
 	"testing"
 
 	"auth/internal/infra/db"
-	"github.com/DATA-DOG/go-sqlmock"
+	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/pashagolub/pgxmock/v5"
 )
 
-func newSummaryTestModule(t *testing.T) (*Module, sqlmock.Sqlmock) {
+func newSummaryTestModule(t *testing.T) (*Module, pgxmock.PgxPoolIface) {
 	t.Helper()
-	database, mock, err := sqlmock.New()
+	mock, err := pgxmock.NewPool()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -23,14 +24,14 @@ func newSummaryTestModule(t *testing.T) (*Module, sqlmock.Sqlmock) {
 		if err := mock.ExpectationsWereMet(); err != nil {
 			t.Error(err)
 		}
-		_ = database.Close()
+		mock.Close()
 	})
-	return &Module{store: &db.Store{DB: database}}, mock
+	return &Module{store: &db.Store{DB: mock}}, mock
 }
 
 func TestManagementSummary(t *testing.T) {
 	m, mock := newSummaryTestModule(t)
-	mock.ExpectQuery("SELECT COUNT").WillReturnRows(sqlmock.NewRows([]string{"total", "memberships", "unique_members", "empty_groups", "groups", "with_permissions", "without_permissions"}).AddRow(int64(3), int64(1), int64(1), int64(1), `[{"id":2,"name":"group","count":2}]`, int64(2), int64(1)))
+	mock.ExpectQuery("SELECT COUNT").WithArgs(anySQLArgs{}).WillReturnRows(pgxmock.NewRows([]string{"total", "memberships", "unique_members", "empty_groups", "groups", "with_permissions", "without_permissions"}).AddRow(int64(3), int64(1), int64(1), int64(1), `[{"id":2,"name":"group","count":2}]`, int64(2), int64(1)))
 	value, err := m.Summary(t.Context())
 	if err != nil || value.Total != 3 || len(value.Counts) != 5 || value.Counts["with_permissions"] != 2 || value.Counts["without_permissions"] != 1 || value.Counts["memberships"] != 1 || value.Trend == nil || value.Groups == nil {
 		t.Fatalf("summary: %#v %v", value, err)
@@ -38,15 +39,15 @@ func TestManagementSummary(t *testing.T) {
 	if len(value.Groups) != 1 || value.Groups[0].Name != "group" || value.Groups[0].Count != 2 {
 		t.Fatalf("groups: %#v", value.Groups)
 	}
-	mock.ExpectQuery("SELECT COUNT").WillReturnError(sqlmock.ErrCancelled)
-	if _, err := m.Summary(t.Context()); !errors.Is(err, sqlmock.ErrCancelled) {
+	mock.ExpectQuery("SELECT COUNT").WithArgs(anySQLArgs{}).WillReturnError(pgconn.ErrConnClosed)
+	if _, err := m.Summary(t.Context()); !errors.Is(err, pgconn.ErrConnClosed) {
 		t.Fatalf("query error: %v", err)
 	}
-	mock.ExpectQuery("SELECT COUNT").WillReturnRows(sqlmock.NewRows([]string{"total"}).AddRow("invalid"))
+	mock.ExpectQuery("SELECT COUNT").WithArgs(anySQLArgs{}).WillReturnRows(pgxmock.NewRows([]string{"total"}).AddRow("invalid"))
 	if _, err := m.Summary(t.Context()); err == nil {
 		t.Fatal("accepted malformed SQL result")
 	}
-	mock.ExpectQuery("SELECT COUNT").WillReturnRows(sqlmock.NewRows([]string{"total", "memberships", "unique_members", "empty_groups", "groups", "with_permissions", "without_permissions"}).AddRow(int64(3), int64(1), int64(1), int64(1), `invalid`, int64(2), int64(1)))
+	mock.ExpectQuery("SELECT COUNT").WithArgs(anySQLArgs{}).WillReturnRows(pgxmock.NewRows([]string{"total", "memberships", "unique_members", "empty_groups", "groups", "with_permissions", "without_permissions"}).AddRow(int64(3), int64(1), int64(1), int64(1), `invalid`, int64(2), int64(1)))
 	if _, err := m.Summary(t.Context()); err == nil {
 		t.Fatal("accepted invalid group JSON")
 	}
@@ -69,12 +70,12 @@ func TestManagementSummaryHTTP(t *testing.T) {
 		request("/summary?"+q, http.StatusBadRequest)
 	}
 	request("/summary?q=%zz", http.StatusBadRequest)
-	mock.ExpectQuery("SELECT COUNT").WillReturnRows(sqlmock.NewRows([]string{"total", "memberships", "unique_members", "empty_groups", "groups", "with_permissions", "without_permissions"}).AddRow(int64(0), int64(0), int64(0), int64(0), `[]`, int64(0), int64(0)))
+	mock.ExpectQuery("SELECT COUNT").WithArgs(anySQLArgs{}).WillReturnRows(pgxmock.NewRows([]string{"total", "memberships", "unique_members", "empty_groups", "groups", "with_permissions", "without_permissions"}).AddRow(int64(0), int64(0), int64(0), int64(0), `[]`, int64(0), int64(0)))
 	body := request("/summary", http.StatusOK)
 	if !strings.Contains(body, `"total":0`) || !strings.Contains(body, `"groups":[]`) || !strings.Contains(body, `"trend":[]`) {
 		t.Fatal(body)
 	}
-	mock.ExpectQuery("SELECT COUNT").WillReturnError(sqlmock.ErrCancelled)
+	mock.ExpectQuery("SELECT COUNT").WithArgs(anySQLArgs{}).WillReturnError(pgconn.ErrConnClosed)
 	request("/summary", http.StatusInternalServerError)
 }
 
@@ -91,12 +92,12 @@ func TestGroupRelationFilters(t *testing.T) {
 		}
 	}
 	for _, value := range []bool{true, false} {
-		mock.ExpectQuery("SELECT COUNT.*EXISTS.*t_action.*EXISTS.*t_user_user_group_relation").WithArgs(value, value).WillReturnRows(sqlmock.NewRows([]string{"total"}).AddRow(0))
+		mock.ExpectQuery("SELECT COUNT.*EXISTS.*t_action.*EXISTS.*t_user_user_group_relation").WithArgs(value, value).WillReturnRows(pgxmock.NewRows([]string{"total"}).AddRow(0))
 		if _, err := m.List(t.Context(), ListUserGroupsInput{HasPermissions: &value, HasMembers: &value}); err != nil {
 			t.Fatal(err)
 		}
 	}
-	mock.ExpectQuery("SELECT COUNT.*EXISTS.*t_action.*EXISTS.*t_user_user_group_relation").WithArgs(true, false).WillReturnRows(sqlmock.NewRows([]string{"total"}).AddRow(0))
+	mock.ExpectQuery("SELECT COUNT.*EXISTS.*t_action.*EXISTS.*t_user_user_group_relation").WithArgs(true, false).WillReturnRows(pgxmock.NewRows([]string{"total"}).AddRow(0))
 	w := httptest.NewRecorder()
 	handler.ServeHTTP(w, httptest.NewRequest("GET", "/?has_permissions=true&has_members=false", nil))
 	if w.Code != 200 {
@@ -106,7 +107,7 @@ func TestGroupRelationFilters(t *testing.T) {
 
 func TestSelectedSummaryTotalOnly(t *testing.T) {
 	m, mock := newSummaryTestModule(t)
-	mock.ExpectQuery("^" + regexp.QuoteMeta("SELECT COUNT(*) FROM t_user_group") + "$").WillReturnRows(sqlmock.NewRows([]string{"total"}).AddRow(0))
+	mock.ExpectQuery("^" + regexp.QuoteMeta("SELECT COUNT(*) FROM t_user_group") + "$").WithArgs(anySQLArgs{}).WillReturnRows(pgxmock.NewRows([]string{"total"}).AddRow(0))
 	value, err := m.Summary(t.Context(), "total")
 	if err != nil {
 		t.Fatal(err)

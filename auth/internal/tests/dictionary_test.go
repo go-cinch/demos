@@ -111,7 +111,7 @@ func TestDictionaryCommittedWritesAndCacheTTL(t *testing.T) {
 		t.Fatalf("invalidation attempts: %d", cache.attempts)
 	}
 	var saved string
-	if err := store.DB.QueryRowContext(ctx, `SELECT value FROM t_dictionary WHERE id=$1`, value.ID).Scan(&saved); err != nil || saved != `[2]` {
+	if err := store.DB.QueryRow(ctx, `SELECT value FROM t_dictionary WHERE id=$1`, value.ID).Scan(&saved); err != nil || saved != `[2]` {
 		t.Fatalf("database: %s %v", saved, err)
 	}
 	read("1", `[1]`, http.StatusOK) // Accepted stale read until TTL expires.

@@ -1,7 +1,6 @@
 package action
 
 import (
-	"auth/internal/modules/localization"
 	"context"
 	"encoding/json"
 	"errors"
@@ -10,7 +9,9 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/DATA-DOG/go-sqlmock"
+	"auth/internal/modules/localization"
+	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/pashagolub/pgxmock/v5"
 
 	"auth/internal/common/authn"
 
@@ -43,7 +44,7 @@ func TestCatalogFieldSelectionAndEffectivePermissions(t *testing.T) {
 	if err != nil || value.ResourceCatalog.Resources == nil {
 		t.Fatal(value, err)
 	}
-	mock.ExpectQuery("SELECT id, word FROM t_action ORDER BY id").WillReturnRows(sqlmock.NewRows([]string{"id", "word"}).AddRow(4, "admin:read:system:user"))
+	mock.ExpectQuery("SELECT id, word FROM t_action ORDER BY id").WithArgs(anySQLArgs{}).WillReturnRows(pgxmock.NewRows([]string{"id", "word"}).AddRow(4, "admin:read:system:user"))
 	value, err = m.Catalog(t.Context(), report.Fields{"defined_actions"})
 	if err != nil || value.DefinedActions == nil {
 		t.Fatal(value, err)
@@ -64,8 +65,8 @@ func TestCatalogFieldSelectionAndEffectivePermissions(t *testing.T) {
 	if calls != policy.calls {
 		t.Fatal("invalid requests loaded permissions")
 	}
-	policy.failure = sqlmock.ErrCancelled
-	if _, err := m.Effective(t.Context(), "admin", report.Fields{"btn"}); !errors.Is(err, sqlmock.ErrCancelled) {
+	policy.failure = pgconn.ErrConnClosed
+	if _, err := m.Effective(t.Context(), "admin", report.Fields{"btn"}); !errors.Is(err, pgconn.ErrConnClosed) {
 		t.Fatal(err)
 	}
 	policy.allowed = false

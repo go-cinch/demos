@@ -170,6 +170,7 @@ type AuthTOTPConfig struct {
 }
 
 type AuthVerificationConfig struct {
+	EncryptionKey     string                          `koanf:"encryptionKey"`
 	EncryptionKeyFile string                          `koanf:"encryptionKeyFile"`
 	RateLimit         AuthVerificationRateLimitConfig `koanf:"rateLimit"`
 	SensitiveLifetime time.Duration                   `koanf:"sensitiveLifetime"`

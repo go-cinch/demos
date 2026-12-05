@@ -1,10 +1,7 @@
 package dictionary
 
 import (
-	"auth/internal/common/report"
-	"auth/internal/modules/localization"
 	"context"
-	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -15,10 +12,14 @@ import (
 	"sync"
 	"time"
 
+	"auth/internal/common/report"
+	"auth/internal/modules/localization"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
+
 	"auth/internal/common/apperror"
 	"auth/internal/common/pagination"
 	"auth/internal/infra/db"
-	"github.com/lib/pq"
 )
 
 const CacheTTL = 10 * time.Minute
@@ -131,7 +132,7 @@ func (m *Module) DictionaryValue(ctx context.Context, key string) (json.RawMessa
 		return json.RawMessage(value), nil
 	}
 	var raw []byte
-	if err := m.store.SQL(ctx).QueryRowContext(ctx, `SELECT value FROM t_dictionary WHERE dictionary_key = $1 AND enabled`, key).Scan(&raw); errors.Is(err, sql.ErrNoRows) {
+	if err := m.store.SQL(ctx).QueryRow(ctx, `SELECT value FROM t_dictionary WHERE dictionary_key = $1 AND enabled`, key).Scan(&raw); errors.Is(err, pgx.ErrNoRows) {
 		return nil, ErrNotFound
 	} else if err != nil {
 		return nil, fmt.Errorf("query dictionary value: %w", err)
@@ -281,8 +282,8 @@ func get(ctx context.Context, executor db.SQLExecutor, id int64) (*Dictionary, e
 	const query = `SELECT id, created_at, updated_at, dictionary_key, name, value, description, enabled FROM t_dictionary WHERE id = $1`
 	var value Dictionary
 	var createdAt, updatedAt int64
-	err := executor.QueryRowContext(ctx, query, id).Scan(&value.ID, &createdAt, &updatedAt, &value.Key, &value.Name, &value.Value, &value.Description, &value.Enabled)
-	if errors.Is(err, sql.ErrNoRows) {
+	err := executor.QueryRow(ctx, query, id).Scan(&value.ID, &createdAt, &updatedAt, &value.Key, &value.Name, &value.Value, &value.Description, &value.Enabled)
+	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, ErrNotFound
 	}
 	if err != nil {
@@ -316,7 +317,7 @@ func (m *Module) Create(ctx context.Context, input CreateDictionaryInput) (*Dict
 	err := m.store.MutationTx(ctx, func(ctx context.Context) error {
 		now := time.Now().UnixMilli()
 		var id int64
-		err := m.store.SQL(ctx).QueryRowContext(ctx, `INSERT INTO t_dictionary (created_at, updated_at, dictionary_key, name, value, description, enabled) VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7) RETURNING id`, now, now, input.Key, input.Name, string(input.Value), input.Description, enabled).Scan(&id)
+		err := m.store.SQL(ctx).QueryRow(ctx, `INSERT INTO t_dictionary (created_at, updated_at, dictionary_key, name, value, description, enabled) VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7) RETURNING id`, now, now, input.Key, input.Name, string(input.Value), input.Description, enabled).Scan(&id)
 		if err != nil {
 			return mapWriteError(err)
 		}
@@ -352,8 +353,8 @@ func (m *Module) Update(ctx context.Context, id int64, input UpdateDictionaryInp
 		// A concurrent update after the editor's preflight must not be overwritten.
 		if input.ExpectedValue != nil {
 			var matches bool
-			err := m.store.SQL(ctx).QueryRowContext(ctx, `SELECT value = $2::jsonb FROM t_dictionary WHERE id = $1 FOR UPDATE`, id, string(input.ExpectedValue)).Scan(&matches)
-			if errors.Is(err, sql.ErrNoRows) {
+			err := m.store.SQL(ctx).QueryRow(ctx, `SELECT value = $2::jsonb FROM t_dictionary WHERE id = $1 FOR UPDATE`, id, string(input.ExpectedValue)).Scan(&matches)
+			if errors.Is(err, pgx.ErrNoRows) {
 				return ErrNotFound
 			}
 			if err != nil {
@@ -388,14 +389,11 @@ func (m *Module) Update(ctx context.Context, id int64, input UpdateDictionaryInp
 		add("updated_at", time.Now().UnixMilli())
 		args = append(args, id)
 		query := "UPDATE t_dictionary SET " + strings.Join(sets, ", ") + " WHERE id = $" + strconv.Itoa(len(args))
-		result, err := m.store.SQL(ctx).ExecContext(ctx, query, args...)
+		result, err := m.store.SQL(ctx).Exec(ctx, query, args...)
 		if err != nil {
 			return mapWriteError(err)
 		}
-		count, err := result.RowsAffected()
-		if err != nil {
-			return err
-		}
+		count := result.RowsAffected()
 		if count == 0 {
 			return ErrNotFound
 		}
@@ -458,14 +456,11 @@ func (m *Module) Delete(ctx context.Context, ids ...int64) error {
 		if err := m.guardDictionaryMutation(ctx, ids, nil); err != nil {
 			return err
 		}
-		result, err := m.store.SQL(ctx).ExecContext(ctx, `DELETE FROM t_dictionary WHERE id = ANY($1)`, pq.Array(ids))
+		result, err := m.store.SQL(ctx).Exec(ctx, `DELETE FROM t_dictionary WHERE id = ANY($1)`, ids)
 		if err != nil {
 			return fmt.Errorf("delete dictionaries: %w", err)
 		}
-		count, err := result.RowsAffected()
-		if err != nil {
-			return fmt.Errorf("delete dictionaries result: %w", err)
-		}
+		count := result.RowsAffected()
 		if count == 0 {
 			return ErrNotFound
 		}
@@ -489,7 +484,7 @@ func (m *Module) List(ctx context.Context, input ListDictionariesInput) (*ListDi
 		return value, nil
 	}
 	where, args := filters(input)
-	if err := m.store.SQL(ctx).QueryRowContext(ctx, "SELECT COUNT(*) FROM t_dictionary"+where, args...).Scan(&value.Total); err != nil {
+	if err := m.store.SQL(ctx).QueryRow(ctx, "SELECT COUNT(*) FROM t_dictionary"+where, args...).Scan(&value.Total); err != nil {
 		return nil, fmt.Errorf("count dictionaries: %w", err)
 	}
 	offset := int64(page-1) * int64(size)
@@ -504,7 +499,7 @@ func (m *Module) List(ctx context.Context, input ListDictionariesInput) (*ListDi
 	}
 	args = append(args, size, offset)
 	query := "SELECT id, created_at, updated_at, dictionary_key, name, value, description, enabled FROM t_dictionary" + where + " ORDER BY id DESC LIMIT $" + strconv.Itoa(len(args)-1) + " OFFSET $" + strconv.Itoa(len(args))
-	rows, err := m.store.SQL(ctx).QueryContext(ctx, query, args...)
+	rows, err := m.store.SQL(ctx).Query(ctx, query, args...)
 	if err != nil {
 		return nil, fmt.Errorf("list dictionaries: %w", err)
 	}
@@ -596,7 +591,7 @@ func normalizeIDs(ids []int64) ([]int64, error) {
 }
 
 func mapWriteError(err error) error {
-	var pqErr *pq.Error
+	var pqErr *pgconn.PgError
 	if errors.As(err, &pqErr) && pqErr.Code == "23505" {
 		return ErrConflict
 	}
@@ -612,8 +607,8 @@ var (
 func (m *Module) requiredValue(ctx context.Context, key string) ([]byte, error) {
 	var raw []byte
 	var enabled bool
-	err := m.store.SQL(ctx).QueryRowContext(ctx, `SELECT value, enabled FROM t_dictionary WHERE dictionary_key = $1`, key).Scan(&raw, &enabled)
-	if errors.Is(err, sql.ErrNoRows) {
+	err := m.store.SQL(ctx).QueryRow(ctx, `SELECT value, enabled FROM t_dictionary WHERE dictionary_key = $1`, key).Scan(&raw, &enabled)
+	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, fmt.Errorf("%s: %w", key, ErrRequiredMissing)
 	}
 	if err != nil {

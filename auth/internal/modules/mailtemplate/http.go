@@ -22,6 +22,7 @@ func (*Module) Idempotent() bool { return true }
 
 func (m *Module) HTTP() http.Handler {
 	r := chi.NewRouter()
+	server.RecordHTTP(r, m)
 	r.Get("/", m.list)
 	r.Post("/", m.create)
 	r.Get("/{id}", m.get)
@@ -82,7 +83,6 @@ func (m *Module) version(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) create(w http.ResponseWriter, r *http.Request) {
-
 	var input CreateInput
 	if err := server.DecodeJSON(w, r, &input, server.BodyBusiness); err != nil {
 		server.WriteError(w, r, http.StatusBadRequest, err)
@@ -147,7 +147,6 @@ func (m *Module) remove(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) list(w http.ResponseWriter, r *http.Request) {
-
 	query, err := url.ParseQuery(r.URL.RawQuery)
 	if err != nil {
 		server.WriteError(w, r, http.StatusBadRequest, apperror.InvalidQuery)

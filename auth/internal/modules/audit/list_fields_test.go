@@ -1,14 +1,14 @@
 package audit
 
 import (
-	"auth/internal/common/config"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"regexp"
 	"testing"
 
-	"github.com/DATA-DOG/go-sqlmock"
+	"auth/internal/common/config"
+	"github.com/pashagolub/pgxmock/v5"
 
 	"auth/internal/common/pagination"
 	"auth/internal/common/report"
@@ -16,16 +16,16 @@ import (
 )
 
 func TestListFieldProjection(t *testing.T) {
-	database, mock, err := sqlmock.New()
+	mock, err := pgxmock.NewPool()
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer database.Close()
+	defer mock.Close()
 	// Nil association modules make accidental enrichment fail immediately.
-	m := &Module{settings: config.DefaultAudit(), store: &db.Store{DB: database}, limits: pagination.Limits{MaxP: 10000, MaxS: 10000}}
+	m := &Module{settings: config.DefaultAudit(), store: &db.Store{DB: mock}, limits: pagination.Limits{MaxP: 10000, MaxS: 10000}}
 	input := Filter{Fields: report.Fields{"username"}, Kind: "login"}
-	mock.ExpectQuery("SELECT COUNT.*FROM t_audit_event").WillReturnRows(sqlmock.NewRows([]string{"total"}).AddRow(1))
-	mock.ExpectQuery(regexp.QuoteMeta("SELECT username FROM t_audit_event")).WillReturnRows(sqlmock.NewRows([]string{"username"}).AddRow(""))
+	mock.ExpectQuery("SELECT COUNT.*FROM t_audit_event").WithArgs(anySQLArgs{}).WillReturnRows(pgxmock.NewRows([]string{"total"}).AddRow(1))
+	mock.ExpectQuery(regexp.QuoteMeta("SELECT username FROM t_audit_event")).WithArgs(anySQLArgs{}).WillReturnRows(pgxmock.NewRows([]string{"username"}).AddRow(""))
 	value, err := m.List(t.Context(), input)
 	if err != nil {
 		t.Fatal(err)
@@ -59,8 +59,8 @@ func TestListFieldProjection(t *testing.T) {
 	}
 	// An empty selected page retains the normal pagination envelope.
 	input.Fields = report.Fields{"username"}
-	mock.ExpectQuery("SELECT COUNT.*FROM t_audit_event").WillReturnRows(sqlmock.NewRows([]string{"total"}).AddRow(0))
-	mock.ExpectQuery(regexp.QuoteMeta("SELECT username FROM t_audit_event")).WillReturnRows(sqlmock.NewRows([]string{"username"}))
+	mock.ExpectQuery("SELECT COUNT.*FROM t_audit_event").WithArgs(anySQLArgs{}).WillReturnRows(pgxmock.NewRows([]string{"total"}).AddRow(0))
+	mock.ExpectQuery(regexp.QuoteMeta("SELECT username FROM t_audit_event")).WithArgs(anySQLArgs{}).WillReturnRows(pgxmock.NewRows([]string{"username"}))
 	value, err = m.List(t.Context(), input)
 	if err != nil {
 		t.Fatal(err)

@@ -1,7 +1,6 @@
 package auth
 
 import (
-	"database/sql"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -13,8 +12,9 @@ import (
 	"auth/internal/common/apperror"
 	"auth/internal/common/auditctx"
 	"auth/internal/common/authn"
-	"github.com/DATA-DOG/go-sqlmock"
 	"github.com/go-jose/go-jose/v4"
+	"github.com/jackc/pgx/v5"
+	"github.com/pashagolub/pgxmock/v5"
 )
 
 func TestTOTPLoginFailureRetainsTicketAuditIdentity(t *testing.T) {
@@ -109,7 +109,7 @@ func TestTOTPHTTPBoundary(t *testing.T) {
 		t.Fatal(err)
 	}
 	body, _ := json.Marshal(EncryptedLoginInput{ChallengeID: challenge.ChallengeID, Credential: credential})
-	mock.ExpectQuery("SELECT password FROM").WillReturnRows(sqlmock.NewRows([]string{"password"}).AddRow(passwordHash(t, "pass")))
+	mock.ExpectQuery("SELECT password FROM").WithArgs(anySQLArgs{}).WillReturnRows(pgxmock.NewRows([]string{"password"}).AddRow(passwordHash(t, "pass")))
 	expectTOTPBound(mock, false)
 	response = call("POST", "/totp/setup", string(body))
 	if response.Code != 200 {
@@ -174,7 +174,7 @@ func TestTOTPTestHTTPDoesNotRequestSensitiveVerification(t *testing.T) {
 	code, _ := totpCode(secret, step)
 	expectVerificationLock(mock, 1)
 	expectTOTPFactor(t, m, mock, secret, -1)
-	mock.ExpectExec("UPDATE t_user_totp SET last_used_step").WithArgs(step, sqlmock.AnyArg(), identity.UserID).WillReturnResult(sqlmock.NewResult(0, 1))
+	mock.ExpectExec("UPDATE t_user_totp SET last_used_step").WithArgs(step, pgxmock.AnyArg(), identity.UserID).WillReturnResult(pgxmock.NewResult("EXEC", 1))
 	mock.ExpectCommit()
 	out := call(`{"verification_code":"` + code + `"}`)
 	if out.Code != 200 {
@@ -238,10 +238,10 @@ func TestTOTPErrorResponses(t *testing.T) {
 
 const resetTOTPGrant = `{"bindings":[{"resource_key":"admin:system:user","operation":"update","feature_keys":["admin:system:user:reset-totp"]}],"ui":[],"endpoints":[]}`
 
-func expectResetPermission(mock sqlmock.Sqlmock, rows *sqlmock.Rows) {
+func expectResetPermission(mock pgxmock.PgxPoolIface, rows *pgxmock.Rows) {
 	mock.ExpectBegin()
-	mock.ExpectExec("SELECT pg_advisory_xact_lock").WillReturnResult(sqlmock.NewResult(0, 1))
-	mock.ExpectQuery("WITH assigned AS").WillReturnRows(rows)
+	mock.ExpectExec("SELECT pg_advisory_xact_lock").WithArgs(anySQLArgs{}).WillReturnResult(pgxmock.NewResult("EXEC", 1))
+	mock.ExpectQuery("WITH assigned AS").WithArgs(anySQLArgs{}).WillReturnRows(rows)
 }
 
 func TestTOTPResetButtonPermissionAndCredentialInvalidation(t *testing.T) {
@@ -250,7 +250,7 @@ func TestTOTPResetButtonPermissionAndCredentialInvalidation(t *testing.T) {
 		{"admin:read:system:user", userReadPermissionConfig},
 		{"admin:update:system:user", userEditPermissionConfig},
 	} {
-		mock.ExpectQuery("WITH assigned AS").WillReturnRows(permissionRows().AddRow(grant.word, grant.config))
+		mock.ExpectQuery("WITH assigned AS").WithArgs(anySQLArgs{}).WillReturnRows(permissionRows().AddRow(grant.word, grant.config))
 		if allowed, err := m.AuthorizeHTTP(ctx, "POST", "/totp/reset/7"); err != nil || allowed {
 			t.Fatal(grant.word, allowed, err)
 		}
@@ -261,14 +261,14 @@ func TestTOTPResetButtonPermissionAndCredentialInvalidation(t *testing.T) {
 		}
 	}
 
-	mock.ExpectQuery("WITH assigned AS").WillReturnRows(permissionRows().AddRow("admin:update:system:user", resetTOTPGrant))
+	mock.ExpectQuery("WITH assigned AS").WithArgs(anySQLArgs{}).WillReturnRows(permissionRows().AddRow("admin:update:system:user", resetTOTPGrant))
 	if allowed, err := m.AuthorizeHTTP(ctx, "POST", "/totp/reset/7"); err != nil || !allowed {
 		t.Fatal(allowed, err)
 	}
 	expectResetPermission(mock, permissionRows().AddRow("admin:update:system:user", resetTOTPGrant))
-	mock.ExpectQuery("UPDATE t_user SET credential_version").WithArgs(sqlmock.AnyArg(), int64(7)).WillReturnRows(sqlmock.NewRows([]string{"id"}).AddRow(7))
-	mock.ExpectExec("DELETE FROM t_user_recovery_code").WithArgs(int64(7)).WillReturnResult(sqlmock.NewResult(0, 10))
-	mock.ExpectExec("DELETE FROM t_user_totp").WithArgs(int64(7)).WillReturnResult(sqlmock.NewResult(0, 1))
+	mock.ExpectQuery("UPDATE t_user SET credential_version").WithArgs(pgxmock.AnyArg(), int64(7)).WillReturnRows(pgxmock.NewRows([]string{"id"}).AddRow(7))
+	mock.ExpectExec("DELETE FROM t_user_recovery_code").WithArgs(int64(7)).WillReturnResult(pgxmock.NewResult("EXEC", 10))
+	mock.ExpectExec("DELETE FROM t_user_totp").WithArgs(int64(7)).WillReturnResult(pgxmock.NewResult("EXEC", 1))
 	mock.ExpectCommit()
 	if err := m.ResetUserTOTP(ctx, 7); err != nil {
 		t.Fatal(err)
@@ -293,7 +293,7 @@ func TestTOTPSetupCredentialPurposeAndUserBinding(t *testing.T) {
 func TestTOTPResetMissingUser(t *testing.T) {
 	m, mock, ctx, _, _ := newVerificationTest(t)
 	expectResetPermission(mock, permissionRows().AddRow("admin:update:system:user", resetTOTPGrant))
-	mock.ExpectQuery("UPDATE t_user SET credential_version").WillReturnError(sql.ErrNoRows)
+	mock.ExpectQuery("UPDATE t_user SET credential_version").WithArgs(anySQLArgs{}).WillReturnError(pgx.ErrNoRows)
 	mock.ExpectRollback()
 	if err := m.ResetUserTOTP(ctx, 999999); !errors.Is(err, ErrTOTPUserNotFound) {
 		t.Fatal(err)
@@ -307,14 +307,14 @@ func TestTOTPHTTPPasswordFreeSetupRequiresLoginGrant(t *testing.T) {
 		totpTestHTTP(m).ServeHTTP(out, httptest.NewRequest("POST", "/totp/setup", strings.NewReader(body)).WithContext(ctx))
 		return out
 	}
-	mock.ExpectQuery("SELECT password FROM").WillReturnRows(sqlmock.NewRows([]string{"password"}).AddRow(passwordHash(t, "pass")))
+	mock.ExpectQuery("SELECT password FROM").WithArgs(anySQLArgs{}).WillReturnRows(pgxmock.NewRows([]string{"password"}).AddRow(passwordHash(t, "pass")))
 	if out := call(`{}`); out.Code != 400 {
 		t.Fatal("missing password accepted without login grant", out.Code)
 	}
 	if err := m.grantTOTPEnrollment(ctx, identity, identity.SessionID); err != nil {
 		t.Fatal(err)
 	}
-	mock.ExpectQuery("SELECT password FROM").WillReturnRows(sqlmock.NewRows([]string{"password"}).AddRow(passwordHash(t, "pass")))
+	mock.ExpectQuery("SELECT password FROM").WithArgs(anySQLArgs{}).WillReturnRows(pgxmock.NewRows([]string{"password"}).AddRow(passwordHash(t, "pass")))
 	expectTOTPBound(mock, false)
 	if out := call(`{}`); out.Code != 200 || !strings.Contains(out.Body.String(), "otpauth://") || out.Header().Get("Cache-Control") != "no-store" {
 		t.Fatal("login enrollment failed", out.Code)
@@ -338,7 +338,7 @@ func TestTOTPConfirmPasswordResetHeaderOnly(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	mock.ExpectQuery("SELECT username, code, status, credential_version, login_count").WillReturnRows(sqlmock.NewRows([]string{"username", "code", "status", "credential_version", "login_count"}).AddRow(identity.Username, identity.Code, userStatusActive, identity.CredentialVersion, int64(0)))
+	mock.ExpectQuery("SELECT username, code, status, credential_version, login_count").WithArgs(anySQLArgs{}).WillReturnRows(pgxmock.NewRows([]string{"username", "code", "status", "credential_version", "login_count"}).AddRow(identity.Username, identity.Code, userStatusActive, identity.CredentialVersion, int64(0)))
 	request := httptest.NewRequest("POST", "/totp/setup", nil)
 	request.Header.Set("Authorization", "Bearer "+token)
 	request, err = manager.AuthenticateRequest(request)
@@ -346,7 +346,7 @@ func TestTOTPConfirmPasswordResetHeaderOnly(t *testing.T) {
 		t.Fatal(err)
 	}
 	ctx := request.Context()
-	mock.ExpectQuery("SELECT password FROM").WillReturnRows(sqlmock.NewRows([]string{"password"}).AddRow(passwordHash(t, "pass")))
+	mock.ExpectQuery("SELECT password FROM").WithArgs(anySQLArgs{}).WillReturnRows(pgxmock.NewRows([]string{"password"}).AddRow(passwordHash(t, "pass")))
 	expectTOTPBound(mock, false)
 	setup, err := m.BeginTOTPEnrollment(ctx, "pass")
 	if err != nil {
@@ -358,12 +358,12 @@ func TestTOTPConfirmPasswordResetHeaderOnly(t *testing.T) {
 	}
 	expectVerificationLock(mock, 1)
 	expectTOTPBound(mock, false)
-	mock.ExpectExec("INSERT INTO t_user_totp").WillReturnResult(sqlmock.NewResult(1, 1))
-	mock.ExpectExec("DELETE FROM t_user_recovery_code").WillReturnResult(sqlmock.NewResult(0, 0))
+	mock.ExpectExec("INSERT INTO t_user_totp").WithArgs(anySQLArgs{}).WillReturnResult(pgxmock.NewResult("EXEC", 1))
+	mock.ExpectExec("DELETE FROM t_user_recovery_code").WithArgs(anySQLArgs{}).WillReturnResult(pgxmock.NewResult("EXEC", 0))
 	for range 10 {
-		mock.ExpectExec("INSERT INTO t_user_recovery_code").WillReturnResult(sqlmock.NewResult(1, 1))
+		mock.ExpectExec("INSERT INTO t_user_recovery_code").WithArgs(anySQLArgs{}).WillReturnResult(pgxmock.NewResult("EXEC", 1))
 	}
-	mock.ExpectExec("UPDATE t_user SET credential_version").WillReturnResult(sqlmock.NewResult(0, 1))
+	mock.ExpectExec("UPDATE t_user SET credential_version").WithArgs(anySQLArgs{}).WillReturnResult(pgxmock.NewResult("EXEC", 1))
 	mock.ExpectCommit()
 	body, _ := json.Marshal(TOTPVerificationInput{VerificationCode: code})
 	out := httptest.NewRecorder()

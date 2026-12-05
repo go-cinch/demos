@@ -27,6 +27,7 @@ func RequestBodyLimits(limits config.HTTPBodyLimitsConfig) func(http.Handler) ht
 		})
 	}
 }
+
 func requestBodyLimit(r *http.Request, category BodyLimit) int64 {
 	limits, ok := r.Context().Value(bodyLimitsKey{}).(config.HTTPBodyLimitsConfig)
 	if !ok {

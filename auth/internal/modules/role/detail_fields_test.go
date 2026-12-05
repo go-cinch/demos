@@ -1,20 +1,22 @@
 package role
 
 import (
-	"auth/internal/common/report"
-	"database/sql"
 	"encoding/json"
 	"errors"
-	"github.com/DATA-DOG/go-sqlmock"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"auth/internal/common/report"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/pashagolub/pgxmock/v5"
 )
 
 func TestDetailSelectionSkipsAssociations(t *testing.T) {
 	m, mock := newTestModule(t)
-	mock.ExpectQuery("SELECT id FROM t_role WHERE id").WithArgs(int64(7)).WillReturnRows(sqlmock.NewRows([]string{"id"}).AddRow(7))
+	mock.ExpectQuery("SELECT id FROM t_role WHERE id").WithArgs(int64(7)).WillReturnRows(pgxmock.NewRows([]string{"id"}).AddRow(7))
 	value, err := m.GetSelected(t.Context(), 7, report.Fields{"id"})
 	if err != nil {
 		t.Fatal(err)
@@ -31,11 +33,11 @@ func TestDetailSelectionSkipsAssociations(t *testing.T) {
 	if _, err := m.GetSelected(t.Context(), 0, report.Fields{"id"}); !errors.Is(err, ErrInvalid) {
 		t.Fatal(err)
 	}
-	mock.ExpectQuery("SELECT id FROM t_role WHERE id").WillReturnError(sql.ErrNoRows)
+	mock.ExpectQuery("SELECT id FROM t_role WHERE id").WithArgs(anySQLArgs{}).WillReturnError(pgx.ErrNoRows)
 	if _, err := m.GetSelected(t.Context(), 7, report.Fields{"id"}); !errors.Is(err, ErrNotFound) {
 		t.Fatal(err)
 	}
-	mock.ExpectQuery("SELECT id FROM t_role WHERE id").WillReturnError(sqlmock.ErrCancelled)
+	mock.ExpectQuery("SELECT id FROM t_role WHERE id").WithArgs(anySQLArgs{}).WillReturnError(pgconn.ErrConnClosed)
 	if _, err := m.GetSelected(t.Context(), 7, report.Fields{"id"}); err == nil || errors.Is(err, ErrNotFound) {
 		t.Fatal(err)
 	}
@@ -53,7 +55,7 @@ func TestDetailHTTPSelectorsBeforeSQL(t *testing.T) {
 			t.Fatal(q, w.Code, w.Body.String())
 		}
 	}
-	mock.ExpectQuery("SELECT id FROM t_role WHERE id").WithArgs(int64(7)).WillReturnRows(sqlmock.NewRows([]string{"id"}).AddRow(7))
+	mock.ExpectQuery("SELECT id FROM t_role WHERE id").WithArgs(int64(7)).WillReturnRows(pgxmock.NewRows([]string{"id"}).AddRow(7))
 	w := httptest.NewRecorder()
 	handler.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/7?f=id", nil))
 	if w.Code != 200 || strings.TrimSpace(w.Body.String()) != `{"id":7}` {

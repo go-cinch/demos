@@ -9,7 +9,7 @@ import (
 	"testing"
 
 	"auth/internal/modules/action"
-	"github.com/DATA-DOG/go-sqlmock"
+	"github.com/pashagolub/pgxmock/v5"
 )
 
 const groupA = "admin:system:a"
@@ -76,8 +76,8 @@ func TestGroupCatalogWritesPreserveTranslationsOrderAndExtensions(t *testing.T) 
 			m, cache, mock := newTestModule(t)
 			groups := &groupReconciliation{empty: true}
 			m.SetPermissionGroups(groups)
-			mock.ExpectQuery("SELECT id, value FROM t_dictionary").WithArgs(LocalizationKey).WillReturnRows(sqlmock.NewRows([]string{"id", "value"}).AddRow(3, tc.before))
-			mock.ExpectExec("UPDATE t_dictionary SET value").WithArgs(int64(3), jsonDocumentArg(tc.after), sqlmock.AnyArg()).WillReturnResult(sqlmock.NewResult(0, 1))
+			mock.ExpectQuery("SELECT id, value FROM t_dictionary").WithArgs(LocalizationKey).WillReturnRows(pgxmock.NewRows([]string{"id", "value"}).AddRow(3, tc.before))
+			mock.ExpectExec("UPDATE t_dictionary SET value").WithArgs(int64(3), jsonDocumentArg(tc.after), pgxmock.AnyArg()).WillReturnResult(pgxmock.NewResult("EXEC", 1))
 			var id int64
 			var err error
 			if tc.order != nil {
@@ -119,7 +119,7 @@ func TestGroupCatalogRejectsStaleWritesAndNonemptyDeletion(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			m, _, mock := newTestModule(t)
 			m.SetPermissionGroups(&groupReconciliation{})
-			mock.ExpectQuery("SELECT id, value FROM t_dictionary").WithArgs(LocalizationKey).WillReturnRows(sqlmock.NewRows([]string{"id", "value"}).AddRow(3, raw))
+			mock.ExpectQuery("SELECT id, value FROM t_dictionary").WithArgs(LocalizationKey).WillReturnRows(pgxmock.NewRows([]string{"id", "value"}).AddRow(3, raw))
 			var err error
 			if tc.order != nil {
 				_, err = m.WriteActionGroupOrder(t.Context(), *tc.order)

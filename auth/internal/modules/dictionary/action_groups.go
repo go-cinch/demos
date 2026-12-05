@@ -3,7 +3,6 @@ package dictionary
 import (
 	"bytes"
 	"context"
-	"database/sql"
 	"encoding/json"
 	"errors"
 	"maps"
@@ -13,6 +12,7 @@ import (
 
 	"auth/internal/modules/action"
 	"auth/internal/modules/localization"
+	"github.com/jackc/pgx/v5"
 )
 
 // The action module holds the permission mutation lock and owns the transaction.
@@ -21,8 +21,8 @@ func (m *Module) editGroupDocument(ctx context.Context, renames map[string]strin
 	var id int64
 	var raw []byte
 	executor := m.store.SQL(ctx)
-	if err := executor.QueryRowContext(ctx, "SELECT id, value FROM t_dictionary WHERE dictionary_key = $1 AND enabled FOR UPDATE", LocalizationKey).Scan(&id, &raw); err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
+	if err := executor.QueryRow(ctx, "SELECT id, value FROM t_dictionary WHERE dictionary_key = $1 AND enabled FOR UPDATE", LocalizationKey).Scan(&id, &raw); err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
 			return 0, action.ErrGroupConflict
 		}
 		return 0, err
@@ -54,7 +54,7 @@ func (m *Module) editGroupDocument(ctx context.Context, renames map[string]strin
 		}
 		return 0, err
 	}
-	_, err = executor.ExecContext(ctx, "UPDATE t_dictionary SET value = $2::jsonb, updated_at = $3 WHERE id = $1", id, string(next), time.Now().UnixMilli())
+	_, err = executor.Exec(ctx, "UPDATE t_dictionary SET value = $2::jsonb, updated_at = $3 WHERE id = $1", id, string(next), time.Now().UnixMilli())
 	return id, err
 }
 

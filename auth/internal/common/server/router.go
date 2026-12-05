@@ -106,7 +106,7 @@ func NewRouter(cfg *config.Config, authenticator *authn.Manager, idempotencyKeys
 			if !isPublicModule(module) {
 				next = authenticationMiddleware(authenticator, permissionAuthorizer, permissionEndpoint, pattern, module, next)
 			}
-			return next
+			return wrapRecordedMount(pattern, module, next)
 		}
 		if _, configured := module.(modules.ConfigurableHTTPModule); configured && pattern == "/" {
 			if len(moduleRoutes) == 0 {
@@ -128,6 +128,7 @@ func NewRouter(cfg *config.Config, authenticator *authn.Manager, idempotencyKeys
 	}
 	return r, nil
 }
+
 func isPublicModule(module modules.Module) bool {
 	public, ok := module.(modules.PublicHTTPModule)
 	return ok && public.Public()

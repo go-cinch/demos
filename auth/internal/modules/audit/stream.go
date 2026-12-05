@@ -10,8 +10,10 @@ import (
 	"time"
 
 	"auth/internal/common/auditctx"
+	"auth/internal/common/tracing"
 	"auth/internal/infra/rds"
 	"github.com/redis/go-redis/v9"
+	"go.opentelemetry.io/otel/attribute"
 )
 
 const streamGroup = "audit-writers"
@@ -48,11 +50,28 @@ func decodeDelivery(fields map[string]any) (auditctx.Event, string, error) {
 	return event, id, nil
 }
 
-func (m *Module) persistDelivery(ctx context.Context, fields map[string]any) error {
+func (m *Module) persistDelivery(ctx context.Context, fields map[string]any) (err error) {
 	event, id, err := decodeDelivery(fields)
 	if err != nil {
 		return err
 	}
+	attrs := make([]attribute.KeyValue, 0, 4)
+	attrs = append(attrs,
+		attribute.String("messaging.system", "redis_stream"),
+		attribute.String("messaging.destination.name", m.settings.Stream),
+		attribute.String("audit.kind", event.Kind),
+	)
+	if event.TraceID != "" {
+		attrs = append(attrs, attribute.String("audit.trace_id", event.TraceID))
+	}
+	ctx, endTrace := tracing.StartConsumer(ctx, "audit.persist_delivery", attrs...)
+	defer func() {
+		if ctx.Err() != nil {
+			endTrace(nil)
+			return
+		}
+		endTrace(err)
+	}()
 	const retries = 3
 	for attempt := 0; attempt <= retries; attempt++ {
 		if attempt > 0 && !waitStream(ctx, (100*time.Millisecond)<<(attempt-1)) {

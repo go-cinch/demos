@@ -50,7 +50,7 @@ func (a *Application) initializeAuth(ctx context.Context, cfg *config.Config) er
 		cfg.Auth.Captcha.Point.Width,
 		cfg.Auth.Captcha.Point.Height,
 		cfg.Auth.Captcha.Point.Tolerance,
-		cfg.Auth.Testing.SkipPointCaptchaAnswer,
+		cfg.TestingAllowed() && cfg.Auth.Testing.SkipPointCaptchaAnswer,
 	)
 	if err != nil {
 		return fmt.Errorf("initialize point captcha: %w", err)
@@ -90,7 +90,7 @@ func (a *Application) initializeAuth(ctx context.Context, cfg *config.Config) er
 	var verificationState authmodule.VerificationStateStore
 	verificationState = authmodule.NewRedisVerificationStore(a.rds)
 	verification, err := authmodule.NewVerification(a.db, verificationState, authmodule.VerificationConfig{
-		TOTPEnabled: cfg.Auth.TOTP.Enabled, TOTPDebug: cfg.Auth.Testing.TOTPCode, EmailEnabled: cfg.Email.Enabled,
+		TOTPEnabled: cfg.Auth.TOTP.Enabled, TOTPDebug: cfg.TestingAllowed() && cfg.Auth.Testing.TOTPCode, EmailEnabled: cfg.Email.Enabled,
 		TOTPEnrollmentOptional: !cfg.Auth.TOTP.RequireBinding,
 		LoginTicketTTL:         cfg.Auth.MFA.LoginTicketTTL,
 		TOTPPeriod:             cfg.Auth.TOTP.Period, TOTPEnrollmentTTL: cfg.Auth.TOTP.EnrollmentTTL,
@@ -98,8 +98,9 @@ func (a *Application) initializeAuth(ctx context.Context, cfg *config.Config) er
 		RateLimitWindow:       cfg.Auth.Verification.RateLimit.Window,
 		RateLimitMaxAttempts:  int64(cfg.Auth.Verification.RateLimit.MaxAttempts),
 		TOTPAccountNamePrefix: cfg.Auth.TOTP.AccountNamePrefix,
-		Issuer:                cfg.Auth.Session.Jwt.Issuer, SigningKey: cfg.Auth.Session.Jwt.Key,
-		EncryptionKeyFile: cfg.Auth.Verification.EncryptionKeyFile,
+		Issuer:                cfg.Auth.Session.Jwt.Issuer,
+		EncryptionKey:         cfg.Auth.Verification.EncryptionKey,
+		EncryptionKeyFile:     cfg.Auth.Verification.EncryptionKeyFile,
 	})
 	if err != nil {
 		return fmt.Errorf("initialize verification: %w", err)
@@ -125,7 +126,7 @@ func (a *Application) initializeEmail(cfg *config.Config) error {
 	if err != nil {
 		return fmt.Errorf("initialize email delivery: %w", err)
 	}
-	queueEnabled := cfg.Server.Env == "dev" && cfg.Email.Enabled && cfg.Auth.Testing.EmailQueueEndpoint
+	queueEnabled := cfg.TestingAllowed() && cfg.Email.Enabled && cfg.Auth.Testing.EmailQueueEndpoint
 	var queueToken string
 	if queueEnabled {
 		queueToken = cfg.Auth.Testing.EmailQueueToken
@@ -149,7 +150,7 @@ func (a *Application) initializeEmail(cfg *config.Config) error {
 		}, AuditURL: cfg.Auth.Email.AuditURL,
 		TestingQueueEndpoint: queueEnabled,
 		TestingQueueToken:    queueToken,
-		Debug:                cfg.Auth.Testing.EmailCode, AlertTiers: tiers, SensitiveLifetime: cfg.Auth.Verification.SensitiveLifetime,
+		Debug:                cfg.TestingAllowed() && cfg.Auth.Testing.EmailCode, AlertTiers: tiers, SensitiveLifetime: cfg.Auth.Verification.SensitiveLifetime,
 		RequireBinding: cfg.Auth.Email.RequireBinding, CodeTTL: cfg.Auth.Email.CodeTTL,
 		ResendInterval: cfg.Auth.Email.ResendInterval, MaxAttempts: cfg.Auth.Email.MaxAttempts,
 		SendLimit: cfg.Auth.Email.SendLimit,
@@ -167,6 +168,6 @@ func sliderCaptchaFromConfig(cfg *config.Config, store authmodule.PointCaptchaSt
 	return authmodule.NewSliderCaptcha(store, authmodule.SliderCaptchaConfig{
 		TTL:             cfg.Auth.Captcha.Slider.TTL,
 		MinimumDuration: cfg.Auth.Captcha.Slider.MinimumDuration,
-		SkipDuration:    cfg.Auth.Testing.SkipSliderCaptchaDuration,
+		SkipDuration:    cfg.TestingAllowed() && cfg.Auth.Testing.SkipSliderCaptchaDuration,
 	})
 }

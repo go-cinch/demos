@@ -19,7 +19,6 @@ type SensitiveEmailRequest struct {
 }
 
 func (m *Module) sendSensitiveCode(w http.ResponseWriter, r *http.Request) {
-
 	w.Header().Set("Cache-Control", "no-store")
 	identity, ok := authn.FromContext(r.Context())
 	if !ok {
@@ -145,11 +144,12 @@ func (m *Module) emailCodeStatus(w http.ResponseWriter, r *http.Request, purpose
 func (m *Module) loginEmailCodeStatus(w http.ResponseWriter, r *http.Request) {
 	m.emailCodeStatus(w, r, "login")
 }
+
 func (m *Module) bindEmailCodeStatus(w http.ResponseWriter, r *http.Request) {
 	m.emailCodeStatus(w, r, "bind")
 }
-func (m *Module) sendLoginEmailCode(w http.ResponseWriter, r *http.Request) {
 
+func (m *Module) sendLoginEmailCode(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	if m.emailCodes == nil {
 		writeEmailError(w, r, ErrEmailUnavailable, nil)
@@ -173,7 +173,6 @@ func (m *Module) sendLoginEmailCode(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) sendBindEmailCode(w http.ResponseWriter, r *http.Request) {
-
 	w.Header().Set("Cache-Control", "no-store")
 	if m.emailCodes == nil {
 		writeEmailError(w, r, ErrEmailUnavailable, nil)
@@ -197,7 +196,6 @@ func (m *Module) sendBindEmailCode(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) bindEmail(w http.ResponseWriter, r *http.Request) {
-
 	w.Header().Set("Cache-Control", "no-store")
 	identity, ok := authn.FromContext(r.Context())
 	if !ok {
@@ -224,7 +222,6 @@ func (m *Module) bindEmail(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) unlinkStatus(w http.ResponseWriter, r *http.Request) {
-
 	w.Header().Set("Cache-Control", "no-store")
 	identity, ok := authn.FromContext(r.Context())
 	if !ok {
@@ -244,7 +241,6 @@ func (m *Module) unlinkStatus(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) requestUnlink(w http.ResponseWriter, r *http.Request) {
-
 	w.Header().Set("Cache-Control", "no-store")
 	identity, ok := authn.FromContext(r.Context())
 	if !ok {
@@ -279,7 +275,6 @@ func (m *Module) requestUnlink(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) verifyUnlink(w http.ResponseWriter, r *http.Request) {
-
 	w.Header().Set("Cache-Control", "no-store")
 	identity, ok := authn.FromContext(r.Context())
 	if !ok {
@@ -307,7 +302,6 @@ func (m *Module) verifyUnlink(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) confirmUnlink(w http.ResponseWriter, r *http.Request) {
-
 	w.Header().Set("Cache-Control", "no-store")
 	var input EmailUnlinkConfirmation
 	if err := server.DecodeJSON(w, r, &input, server.BodyAuth); err != nil {

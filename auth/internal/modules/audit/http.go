@@ -27,6 +27,7 @@ func (*Module) Name() string { return "/audit" }
 
 func (m *Module) HTTP() http.Handler {
 	r := chi.NewRouter()
+	server.RecordHTTP(r, m)
 	r.Get("/login", m.list)
 	r.Get("/login/summary", m.summary)
 	r.Get("/login/option", m.options)
@@ -110,7 +111,6 @@ func replyError(w http.ResponseWriter, r *http.Request, err error) {
 }
 
 func (m *Module) list(w http.ResponseWriter, r *http.Request) {
-
 	query, err := url.ParseQuery(r.URL.RawQuery)
 	if err != nil {
 		replyError(w, r, ErrFilter)
@@ -135,7 +135,6 @@ func (m *Module) list(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) summary(w http.ResponseWriter, r *http.Request) {
-
 	query, err := url.ParseQuery(r.URL.RawQuery)
 	if err != nil {
 		replyError(w, r, ErrFilter)
@@ -160,7 +159,6 @@ func (m *Module) summary(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) options(w http.ResponseWriter, r *http.Request) {
-
 	f, err := parse(r, m.settings)
 	if err != nil {
 		replyError(w, r, err)
@@ -209,7 +207,6 @@ func csvSafe(value string) string {
 }
 
 func (m *Module) export(w http.ResponseWriter, r *http.Request) {
-
 	f, err := parse(r, m.settings)
 	if err != nil {
 		replyError(w, r, err)

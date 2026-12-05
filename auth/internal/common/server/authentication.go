@@ -21,8 +21,8 @@ func authenticationMiddleware(authenticator *authn.Manager, authorizer modules.H
 	})
 }
 
-// authenticateHTTPRequest preserves the same guard order for both routers:
-// identity, scope, audit actor, permissions, then the business security policy.
+// authenticateHTTPRequest enforces the guard order: identity, scope, audit
+// actor, permissions, then the business security policy.
 // The caller runs idempotency and business handlers only after these checks.
 func authenticateHTTPRequest(w http.ResponseWriter, r *http.Request, authenticator *authn.Manager, authorizer modules.HTTPPermissionAuthorizer, permissionEndpoint, modulePath string, module modules.Module) (*http.Request, bool) {
 	if anonymous, ok := module.(modules.AnonymousHTTPModule); ok && anonymous.AllowAnonymousHTTP(r) {

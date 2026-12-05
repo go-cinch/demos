@@ -32,7 +32,7 @@ func TestPublishedEmailDeliveryUsesLatestSnapshot(t *testing.T) {
 	module := mailtemplate.New(store, limits)
 	ctx := t.Context()
 	var id int64
-	if err := store.DB.QueryRowContext(ctx, `SELECT id FROM t_mail_template WHERE template_id='auth.sign_in_code'`).Scan(&id); err != nil {
+	if err := store.DB.QueryRow(ctx, `SELECT id FROM t_mail_template WHERE template_id='auth.sign_in_code'`).Scan(&id); err != nil {
 		t.Fatal(err)
 	}
 	values := map[string]string{"account": "<owner>", "code": "765432", "expires_at": "2030-01-01T00:00:00Z"}
@@ -101,7 +101,7 @@ func testAuthEmailLanguageThroughRiver(t *testing.T, metadata string) {
 	if strings.Contains(metadata, "en-US") {
 		language = "en-US"
 	}
-	if _, err := store.DB.ExecContext(ctx, `UPDATE t_user SET metadata=$1::jsonb WHERE id=1`, metadata); err != nil {
+	if _, err := store.DB.Exec(ctx, `UPDATE t_user SET metadata=$1::jsonb WHERE id=1`, metadata); err != nil {
 		t.Fatal(err)
 	}
 	sink := &templateDeliverySink{language: language}
@@ -111,7 +111,7 @@ func testAuthEmailLanguageThroughRiver(t *testing.T, metadata string) {
 	}
 	purposes := []string{"login", "bind", "sensitive", "totp_reset", "unlink", "unlink_notice", "email_linked", "totp_bound", "totp_rebound", "sensitive_notice"}
 	for _, purpose := range purposes {
-		_, err = store.DB.ExecContext(ctx, `INSERT INTO t_auth_email_code(verification_id,client_ip,purpose,identifier,user_id,recipient,credential_version,code_hash,expired_at,delivery_attempts,notice_detail) VALUES($1,'',$2,'',1,'sink@example.test',1,'',$3,0,'3 sensitive operations within 5m')`, "template-"+purpose, purpose, time.Now().Add(time.Minute).UnixMilli())
+		_, err = store.DB.Exec(ctx, `INSERT INTO t_auth_email_code(verification_id,client_ip,purpose,identifier,user_id,recipient,credential_version,code_hash,expired_at,delivery_attempts,notice_detail) VALUES($1,'',$2,'',1,'sink@example.test',1,'',$3,0,'3 sensitive operations within 5m')`, "template-"+purpose, purpose, time.Now().Add(time.Minute).UnixMilli())
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -124,7 +124,7 @@ func testAuthEmailLanguageThroughRiver(t *testing.T, metadata string) {
 	defer stop()
 	for deadline := time.Now().Add(10 * time.Second); time.Now().Before(deadline); {
 		var count int
-		if err = store.DB.QueryRowContext(ctx, `SELECT count(*) FROM t_auth_email_code WHERE verification_id LIKE 'template-%' AND delivered`).Scan(&count); err != nil {
+		if err = store.DB.QueryRow(ctx, `SELECT count(*) FROM t_auth_email_code WHERE verification_id LIKE 'template-%' AND delivered`).Scan(&count); err != nil {
 			t.Fatal(err)
 		}
 		if count == len(purposes) {
@@ -139,7 +139,7 @@ func testAuthEmailLanguageThroughRiver(t *testing.T, metadata string) {
 // seal in the insertion transaction; this helper is never available to the app.
 func sealFixtureEmails(t *testing.T, store *db.Store) {
 	t.Helper()
-	rows, err := store.DB.QueryContext(t.Context(), `SELECT t.verification_id,COALESCE(t.user_id,0),t.recipient,t.purpose,t.created_at,t.expired_at,t.notice_detail,u.username,COALESCE(u.metadata->>'language','') FROM t_auth_email_code t JOIN t_user u ON u.id=t.user_id WHERE t.verification_id LIKE 'template-%'`)
+	rows, err := store.DB.Query(t.Context(), `SELECT t.verification_id,COALESCE(t.user_id,0),t.recipient,t.purpose,t.created_at,t.expired_at,t.notice_detail,u.username,COALESCE(u.metadata->>'language','') FROM t_auth_email_code t JOIN t_user u ON u.id=t.user_id WHERE t.verification_id LIKE 'template-%'`)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -164,7 +164,7 @@ func sealFixtureEmails(t *testing.T, store *db.Store) {
 		t.Fatal(err)
 	}
 	for _, f := range fixtures {
-		if _, err = store.DB.ExecContext(t.Context(), `UPDATE t_auth_email_code SET delivery_account=$2,delivery_language=$3,delivery_mac=$4 WHERE verification_id=$1`, f.id, f.account, f.language, f.signature); err != nil {
+		if _, err = store.DB.Exec(t.Context(), `UPDATE t_auth_email_code SET delivery_account=$2,delivery_language=$3,delivery_mac=$4 WHERE verification_id=$1`, f.id, f.account, f.language, f.signature); err != nil {
 			t.Fatal(err)
 		}
 	}

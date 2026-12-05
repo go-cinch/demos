@@ -49,7 +49,7 @@ func TestAuditStreamDelivery(t *testing.T) {
 	var count int
 	rows := func() int {
 		t.Helper()
-		if err := store.DB.QueryRowContext(ctx, "SELECT count(*) FROM t_audit_event").Scan(&count); err != nil {
+		if err := store.DB.QueryRow(ctx, "SELECT count(*) FROM t_audit_event").Scan(&count); err != nil {
 			t.Fatal(err)
 		}
 		return count
@@ -78,7 +78,7 @@ func TestAuditStreamDelivery(t *testing.T) {
 		t.Fatal(err)
 	}
 	// A valid login plus an invalid operation tests rollback of the *first* insert.
-	_, err = store.DB.ExecContext(ctx, "ALTER TABLE t_audit_event ADD CONSTRAINT ck_test_operation CHECK (operation <> 'test_poison')")
+	_, err = store.DB.Exec(ctx, "ALTER TABLE t_audit_event ADD CONSTRAINT ck_test_operation CHECK (operation <> 'test_poison')")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -116,12 +116,12 @@ func TestAuditStreamDelivery(t *testing.T) {
 		t.Fatalf("want one login, its paired operation, and the independent operation; got %d", count)
 	}
 	var kinds, operations, deliveries int
-	if err := store.DB.QueryRowContext(ctx, `SELECT COUNT(DISTINCT kind), COUNT(DISTINCT operation), COUNT(DISTINCT delivery_id)
+	if err := store.DB.QueryRow(ctx, `SELECT COUNT(DISTINCT kind), COUNT(DISTINCT operation), COUNT(DISTINCT delivery_id)
 		FROM t_audit_event WHERE username='audited-account'`).Scan(&kinds, &operations, &deliveries); err != nil || kinds != 2 || operations != 3 || deliveries != 2 {
 		t.Fatalf("audit identities: %d/%d/%d: %v", kinds, operations, deliveries, err)
 	}
 	// Replay the dead letter with its original delivery identity after fixing the cause.
-	if _, err := store.DB.ExecContext(ctx, "ALTER TABLE t_audit_event DROP CONSTRAINT ck_test_operation"); err != nil {
+	if _, err := store.DB.Exec(ctx, "ALTER TABLE t_audit_event DROP CONSTRAINT ck_test_operation"); err != nil {
 		t.Fatal(err)
 	}
 	if err := client.Eval(ctx, `local entry = redis.call('XRANGE',KEYS[2],'-','+','COUNT',1)

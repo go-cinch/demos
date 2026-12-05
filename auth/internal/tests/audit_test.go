@@ -27,6 +27,7 @@ import (
 	"auth/internal/modules/role"
 	"auth/internal/modules/user"
 	"auth/internal/modules/usergroup"
+	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/go-chi/chi/v5"
 )
@@ -179,17 +180,17 @@ func TestAuditReadExportPermissions(t *testing.T) {
 	store := permissionDatabase(t)
 	localizer := testLocalization(t, store)
 	_ = localizer
-	if _, err := store.DB.ExecContext(t.Context(), `UPDATE t_action SET config=JSONB_SET(config,'{bindings,0,feature_keys}',(config #> '{bindings,0,feature_keys}') - 'admin:audit:login:export-report') WHERE word='admin:read:audit:login'`); err != nil {
+	if _, err := store.DB.Exec(t.Context(), `UPDATE t_action SET config=JSONB_SET(config,'{bindings,0,feature_keys}',(config #> '{bindings,0,feature_keys}') - 'admin:audit:login:export-report') WHERE word='admin:read:audit:login'`); err != nil {
 		t.Fatal(err)
 	}
 
 	limits, _ := pagination.New(100, 100)
-	_, err := store.DB.ExecContext(t.Context(), `UPDATE t_user SET role_id=NULL, action=(SELECT code FROM t_action WHERE word='admin:read:audit:login'),login_count=1 WHERE id=2`)
+	_, err := store.DB.Exec(t.Context(), `UPDATE t_user SET role_id=NULL, action=(SELECT code FROM t_action WHERE word='admin:read:audit:login'),login_count=1 WHERE id=2`)
 	if err != nil {
 		t.Fatal(err)
 	}
 	identity := authn.Identity{Methods: authn.Methods{Primary: authn.Password}}
-	if err := store.DB.QueryRowContext(t.Context(), `SELECT id,username,code,credential_version FROM t_user WHERE id=2`).Scan(&identity.UserID, &identity.Username, &identity.Code, &identity.CredentialVersion); err != nil {
+	if err := store.DB.QueryRow(t.Context(), `SELECT id,username,code,credential_version FROM t_user WHERE id=2`).Scan(&identity.UserID, &identity.Username, &identity.Code, &identity.CredentialVersion); err != nil {
 		t.Fatal(err)
 	}
 	memorySessions := auth.NewMemorySessionStore()
@@ -288,25 +289,25 @@ func TestAuditEpochStorageAndActorConstraint(t *testing.T) {
 	store := permissionDatabase(t)
 	localizer := testLocalization(t, store)
 	_ = localizer
-	conn, err := store.DB.Conn(t.Context())
+	conn, err := store.DB.(*pgxpool.Pool).Acquire(t.Context())
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer conn.Close()
+	defer conn.Release()
 	for _, zone := range []string{"Asia/Shanghai", "America/New_York"} {
-		if _, err := conn.ExecContext(t.Context(), `SELECT set_config('TimeZone',$1,false)`, zone); err != nil {
+		if _, err := conn.Exec(t.Context(), `SELECT set_config('TimeZone',$1,false)`, zone); err != nil {
 			t.Fatal(err)
 		}
 		before := time.Now().UnixMilli()
 		var created, occurred, databaseNow int64
-		if err := conn.QueryRowContext(t.Context(), `INSERT INTO t_audit_event(occurred_at,kind,module,method,path,status,duration_ms) VALUES ($1,'operation','user','PATCH','/user/1',200,0) RETURNING created_at,occurred_at,FLOOR(EXTRACT(EPOCH FROM statement_timestamp()) * 1000)::bigint`, before).Scan(&created, &occurred, &databaseNow); err != nil {
+		if err := conn.QueryRow(t.Context(), `INSERT INTO t_audit_event(occurred_at,kind,module,method,path,status,duration_ms) VALUES ($1,'operation','user','PATCH','/user/1',200,0) RETURNING created_at,occurred_at,FLOOR(EXTRACT(EPOCH FROM statement_timestamp()) * 1000)::bigint`, before).Scan(&created, &occurred, &databaseNow); err != nil {
 			t.Fatal(err)
 		}
 		if occurred != before || created != databaseNow {
 			t.Fatalf("%s: timestamps depend on zone: %d %d", zone, created, occurred)
 		}
 	}
-	if _, err := conn.ExecContext(t.Context(), `INSERT INTO t_audit_event(occurred_at,kind,user_id,module,method,path,status,duration_ms) VALUES (1,'login',-1,'auth','POST','/pub/login',401,0)`); err == nil {
+	if _, err := conn.Exec(t.Context(), `INSERT INTO t_audit_event(occurred_at,kind,user_id,module,method,path,status,duration_ms) VALUES (1,'login',-1,'auth','POST','/pub/login',401,0)`); err == nil {
 		t.Fatal("negative actor accepted")
 	}
 	limits, _ := pagination.New(100, 100)
@@ -341,7 +342,7 @@ func TestAuditPayloadPersistenceAndHistory(t *testing.T) {
 	if err != nil || !strings.Contains(string(detail.RequestParams), "[redacted]") || !strings.Contains(string(detail.ResponseParams), "safe") {
 		t.Fatal(detail, err)
 	}
-	if _, err := store.DB.ExecContext(t.Context(), `DELETE FROM t_user WHERE id=2`); err != nil {
+	if _, err := store.DB.Exec(t.Context(), `DELETE FROM t_user WHERE id=2`); err != nil {
 		t.Fatal(err)
 	}
 	detail, err = m.Get(t.Context(), "operation", item.ID)
@@ -383,7 +384,7 @@ func TestAuditHeaderPersistenceAndHistory(t *testing.T) {
 		}
 	}
 	var legacyID int64
-	if err := store.DB.QueryRowContext(t.Context(), `INSERT INTO t_audit_event(occurred_at,kind,module,method,path,status,duration_ms) VALUES ($1,'login','auth','POST','/pub/login',200,0) RETURNING id`, at).Scan(&legacyID); err != nil {
+	if err := store.DB.QueryRow(t.Context(), `INSERT INTO t_audit_event(occurred_at,kind,module,method,path,status,duration_ms) VALUES ($1,'login','auth','POST','/pub/login',200,0) RETURNING id`, at).Scan(&legacyID); err != nil {
 		t.Fatal(err)
 	}
 	legacy, err := m.Get(t.Context(), "login", legacyID)
@@ -513,7 +514,7 @@ func TestLoginHistorySurvivesActorDeletion(t *testing.T) {
 		return rows
 	}
 	originalCSV := csvSnapshot()
-	if _, err := store.DB.ExecContext(t.Context(), "DELETE FROM t_user WHERE id=2"); err != nil {
+	if _, err := store.DB.Exec(t.Context(), "DELETE FROM t_user WHERE id=2"); err != nil {
 		t.Fatal(err)
 	}
 	for i, row := range csvSnapshot() {
@@ -577,7 +578,7 @@ func TestAuditCreatedResourceIDsWithOmittedResponse(t *testing.T) {
 	}
 	identity := authn.Identity{Methods: authn.Methods{Primary: authn.Password}}
 	// Keep the actor distinct from the newly allocated IDs in every resource table.
-	if err := store.DB.QueryRowContext(t.Context(), `INSERT INTO t_user (id, username, code, password, status, action)
+	if err := store.DB.QueryRow(t.Context(), `INSERT INTO t_user (id, username, code, password, status, action)
 		SELECT 9001, 'audit_creator', 'AUDITUSR', 'unused', 1, STRING_AGG(code, ',') FROM t_action
 		WHERE word IN ('admin:create:system:user','admin:create:system:role','admin:create:system:action',
 			'admin:create:system:user-group','admin:create:system:dictionary','admin:create:system:msg')

@@ -1,14 +1,15 @@
 package auth
 
 import (
-	"auth/internal/common/apperror"
-	"auth/internal/common/authn"
-	"auth/internal/common/server"
 	"errors"
-	"github.com/go-chi/chi/v5"
 	"log/slog"
 	"net/http"
 	"strconv"
+
+	"auth/internal/common/apperror"
+	"auth/internal/common/authn"
+	"auth/internal/common/server"
+	"github.com/go-chi/chi/v5"
 )
 
 // Empty input uses only the server-side grant from a successful password login.
@@ -47,7 +48,6 @@ func writeVerificationError(w http.ResponseWriter, r *http.Request, err error) {
 }
 
 func (m *Module) totpStatus(w http.ResponseWriter, r *http.Request) {
-
 	w.Header().Set("Cache-Control", "no-store")
 	result, err := m.TOTPStatus(r.Context())
 	if err != nil {
@@ -58,7 +58,6 @@ func (m *Module) totpStatus(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) totpChallenge(w http.ResponseWriter, r *http.Request) {
-
 	w.Header().Set("Cache-Control", "no-store")
 	if !m.totpEnabled() {
 		writeVerificationError(w, r, ErrVerificationUnavailable)
@@ -74,7 +73,6 @@ func (m *Module) totpChallenge(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) totpSetup(w http.ResponseWriter, r *http.Request) {
-
 	var input TOTPSetupInput
 	w.Header().Set("Cache-Control", "no-store")
 	if err := server.DecodeJSON(w, r, &input, server.BodyAuth); err != nil {
@@ -100,7 +98,6 @@ func (m *Module) totpSetup(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) totpConfirm(w http.ResponseWriter, r *http.Request) {
-
 	var input TOTPVerificationInput
 	w.Header().Set("Cache-Control", "no-store")
 	if err := server.DecodeJSON(w, r, &input, server.BodyAuth); err != nil {
@@ -117,7 +114,6 @@ func (m *Module) totpConfirm(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) totpTest(w http.ResponseWriter, r *http.Request) {
-
 	var input TOTPVerificationInput
 	w.Header().Set("Cache-Control", "no-store")
 	if err := server.DecodeJSON(w, r, &input, server.BodyAuth); err != nil {
@@ -151,7 +147,6 @@ func (m *Module) totpTest(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) totpReset(w http.ResponseWriter, r *http.Request) {
-
 	id, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
 	if err != nil || id <= 0 {
 		writeVerificationError(w, r, ErrInvalid)

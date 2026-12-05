@@ -2,7 +2,6 @@ package tests
 
 import (
 	"context"
-	"database/sql"
 	"errors"
 	"net/http/httptest"
 	"strings"
@@ -17,6 +16,7 @@ import (
 	"auth/internal/modules/dictionary"
 	"auth/internal/modules/role"
 	"auth/internal/modules/user"
+	"github.com/jackc/pgx/v5/pgtype"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -46,7 +46,7 @@ func TestFirstLoginPasswordReset(t *testing.T) {
 	ctx := t.Context()
 	exec := func(query string, args ...any) {
 		t.Helper()
-		if _, err := store.DB.ExecContext(ctx, query, args...); err != nil {
+		if _, err := store.DB.Exec(ctx, query, args...); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -116,8 +116,8 @@ func TestFirstLoginPasswordReset(t *testing.T) {
 	state := func(count, version int64, logged bool) {
 		t.Helper()
 		var gotCount, gotVersion int64
-		var last sql.NullInt64
-		if err := store.DB.QueryRowContext(ctx, `SELECT login_count,credential_version,last_logged_in_at FROM t_user WHERE id=101`).Scan(&gotCount, &gotVersion, &last); err != nil {
+		var last pgtype.Int8
+		if err := store.DB.QueryRow(ctx, `SELECT login_count,credential_version,last_logged_in_at FROM t_user WHERE id=101`).Scan(&gotCount, &gotVersion, &last); err != nil {
 			t.Fatal(err)
 		}
 		if gotCount != count || gotVersion != version || last.Valid != logged {
@@ -260,7 +260,7 @@ func TestFirstLoginPasswordReset(t *testing.T) {
 	}
 	state(0, 3, true)
 	var storedHash string
-	if err := store.DB.QueryRowContext(ctx, `SELECT password FROM t_user WHERE id=101`).Scan(&storedHash); err != nil {
+	if err := store.DB.QueryRow(ctx, `SELECT password FROM t_user WHERE id=101`).Scan(&storedHash); err != nil {
 		t.Fatal(err)
 	}
 	if bcrypt.CompareHashAndPassword([]byte(storedHash), []byte(adminPassword)) != nil {

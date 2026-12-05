@@ -26,6 +26,7 @@ func (*Module) Idempotent() bool { return true }
 
 func (m *Module) HTTP() http.Handler {
 	r := chi.NewRouter()
+	server.RecordHTTP(r, m)
 	r.Get("/", m.list)
 	r.Get("/summary", m.summary)
 	r.Get("/group", m.listGroups)
@@ -41,7 +42,6 @@ func (m *Module) HTTP() http.Handler {
 }
 
 func (m *Module) listGroups(w http.ResponseWriter, r *http.Request) {
-
 	query, err := url.ParseQuery(r.URL.RawQuery)
 	if err != nil {
 		server.WriteError(w, r, http.StatusBadRequest, apperror.InvalidQuery)
@@ -65,7 +65,6 @@ func (m *Module) listGroups(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) get(w http.ResponseWriter, r *http.Request) {
-
 	id, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
 
 	if err != nil {
@@ -100,7 +99,6 @@ func (m *Module) get(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) create(w http.ResponseWriter, r *http.Request) {
-
 	var input CreateActionInput
 	if err := server.DecodeJSON(w, r, &input, server.BodyBusiness); err != nil {
 		server.WriteError(w, r, http.StatusBadRequest, apperror.InvalidBody)
@@ -125,7 +123,6 @@ func (m *Module) create(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) update(w http.ResponseWriter, r *http.Request) {
-
 	id, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
 
 	if err != nil {
@@ -159,7 +156,6 @@ func (m *Module) update(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) delete(w http.ResponseWriter, r *http.Request) {
-
 	parts := strings.Split(chi.URLParam(r, "id"), ",")
 
 	if len(parts) > 100 {
@@ -197,7 +193,6 @@ func (m *Module) delete(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) list(w http.ResponseWriter, r *http.Request) {
-
 	query, err := url.ParseQuery(r.URL.RawQuery)
 	if err != nil {
 		server.WriteError(w, r, http.StatusBadRequest, apperror.InvalidQuery)
@@ -283,7 +278,6 @@ func (m *Module) list(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) summary(w http.ResponseWriter, r *http.Request) {
-
 	query, err := url.ParseQuery(r.URL.RawQuery)
 	if err != nil {
 		server.WriteError(w, r, http.StatusBadRequest, apperror.InvalidQuery)
@@ -310,7 +304,6 @@ func (m *Module) summary(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) catalog(w http.ResponseWriter, r *http.Request) {
-
 	query, err := url.ParseQuery(r.URL.RawQuery)
 	if err != nil {
 		server.WriteError(w, r, http.StatusBadRequest, apperror.InvalidQuery)
@@ -337,7 +330,6 @@ func (m *Module) catalog(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) effective(w http.ResponseWriter, r *http.Request) {
-
 	query, err := url.ParseQuery(r.URL.RawQuery)
 	if err != nil || len(query["scope"]) != 1 {
 		server.WriteError(w, r, http.StatusBadRequest, apperror.InvalidQuery)
@@ -369,7 +361,6 @@ func (m *Module) effective(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) updateGroup(w http.ResponseWriter, r *http.Request) {
-
 	var input GroupChange
 	if err := server.DecodeJSON(w, r, &input, server.BodyBusiness); err != nil {
 		server.WriteError(w, r, http.StatusBadRequest, err)
@@ -379,7 +370,6 @@ func (m *Module) updateGroup(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) reorderGroups(w http.ResponseWriter, r *http.Request) {
-
 	var input GroupOrder
 	if err := server.DecodeJSON(w, r, &input, server.BodyBusiness); err != nil {
 		server.WriteError(w, r, http.StatusBadRequest, err)

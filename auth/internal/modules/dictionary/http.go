@@ -27,6 +27,7 @@ func (*Module) Idempotent() bool { return true }
 
 func (m *Module) HTTP() http.Handler {
 	r := chi.NewRouter()
+	server.RecordHTTP(r, m)
 	r.Get("/", m.list)
 	r.Get("/summary", m.summary)
 	r.Get("/{id}", m.get)
@@ -65,7 +66,6 @@ func (m *Module) get(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) create(w http.ResponseWriter, r *http.Request) {
-
 	var input CreateDictionaryInput
 	if err := server.DecodeJSON(w, r, &input, server.BodyDictionary); err != nil {
 		server.WriteError(w, r, http.StatusBadRequest, err)
@@ -127,7 +127,6 @@ func (m *Module) update(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) publishCatalog(w http.ResponseWriter, r *http.Request) {
-
 	var input PublishCatalogInput
 	if err := server.DecodeJSON(w, r, &input, server.BodyDictionary); err != nil {
 		server.WriteError(w, r, http.StatusBadRequest, err)
@@ -190,7 +189,6 @@ func (m *Module) delete(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) list(w http.ResponseWriter, r *http.Request) {
-
 	query, err := url.ParseQuery(r.URL.RawQuery)
 	if err != nil {
 		server.WriteError(w, r, http.StatusBadRequest, apperror.InvalidQuery)
@@ -250,7 +248,6 @@ func (m *Module) list(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) summary(w http.ResponseWriter, r *http.Request) {
-
 	query, err := url.ParseQuery(r.URL.RawQuery)
 	if err != nil {
 		server.WriteError(w, r, http.StatusBadRequest, apperror.InvalidQuery)

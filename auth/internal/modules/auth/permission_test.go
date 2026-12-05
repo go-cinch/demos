@@ -1,13 +1,15 @@
 package auth
 
 import (
-	"auth/internal/modules/localization"
 	"encoding/json"
 	"errors"
-	"github.com/DATA-DOG/go-sqlmock"
 	"net/http"
 	"strings"
 	"testing"
+
+	"auth/internal/modules/localization"
+	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/pashagolub/pgxmock/v5"
 
 	"auth/internal/common/config"
 	"auth/internal/common/report"
@@ -18,7 +20,7 @@ import (
 	"github.com/go-chi/chi/v5"
 )
 
-func permissionRows() *sqlmock.Rows { return sqlmock.NewRows([]string{"word", "config"}) }
+func permissionRows() *pgxmock.Rows { return pgxmock.NewRows([]string{"word", "config"}) }
 
 func installAuthCatalog(t *testing.T, localizer *localization.Module) {
 	t.Helper()
@@ -110,11 +112,11 @@ func TestPermissions(t *testing.T) {
 			expected := mock.ExpectQuery("WITH assigned AS").WithArgs(int64(3), "admin")
 			switch kind {
 			case "query":
-				expected.WillReturnError(sqlmock.ErrCancelled)
+				expected.WillReturnError(pgconn.ErrConnClosed)
 			case "scan":
 				expected.WillReturnRows(permissionRows().AddRow(nil, "{}"))
 			case "row":
-				expected.WillReturnRows(permissionRows().AddRow("admin:read:system:user", userReadPermissionConfig).RowError(0, sqlmock.ErrCancelled))
+				expected.WillReturnRows(permissionRows().AddRow("admin:read:system:user", userReadPermissionConfig).RowError(0, pgconn.ErrConnClosed))
 			case "invalid-config":
 				expected.WillReturnRows(permissionRows().AddRow("admin:read:system:user", `{"bindings":[{"resource_key":"admin:system:user","operation":"read","feature_keys":["admin:system:user:missing"]}],"ui":[],"endpoints":[]}`))
 			}

@@ -17,7 +17,7 @@ GRPC_ADDR ?= $(if $(SERVICE_GRPC_ADDR),$(SERVICE_GRPC_ADDR),$(shell awk '$$1 == 
 GRPCUI_PORT ?= 8090
 GRPC_SERVICE ?= auth
 
-.PHONY: config api gen tidy fmt lint test build run clean proto grpcui debug-grpc
+.PHONY: config codegen api docs gen tidy fmt lint test build run clean proto grpcui debug-grpc
 
 config:
 	go run -mod=mod ./internal/cmd/configgen -config-dir ./conf -output ./internal/common/config/config.gen.go
@@ -25,9 +25,23 @@ config:
 proto:
 	go run -mod=mod ./internal/cmd/protogen
 
+codegen: config proto
+	go run ./internal/cmd/modulegen -modules-dir ./internal/modules -app-file ./internal/app/app.go -go-mod ./go.mod -output ./internal/app/modules.gen.go
+
 api: proto
 	go run ./internal/cmd/modulegen -modules-dir ./internal/modules -app-file ./internal/app/app.go -go-mod ./go.mod -output ./internal/app/modules.gen.go
-	go run ./internal/cmd/docsgen -source ./internal -config-dir ./conf -output ./internal/docs/openapi.yaml -title "$(APP) API"
+	$(MAKE) docs
+
+docs:
+	@set -eu; \
+	tmpdir=$$(mktemp -d); \
+	trap 'rm -rf "$$tmpdir"' EXIT; \
+	if [ ! -f ./internal/docs/openapi.yaml ]; then printf 'openapi: 3.0.3\ninfo:\n  title: %s\n  version: 1.0.0\npaths: {}\n' "$(APP) API" > ./internal/docs/openapi.yaml; fi; \
+	env -u SERVICE_AUTH_PATH DOCS_RECORD_DIR="$$tmpdir" go test -mod=mod -tags=docsrecord -count=1 -run '^TestRecordAllRegisteredRoutes$$' ./internal/app; \
+	if [ "$${DOCS_SKIP_TRAFFIC:-false}" != "true" ]; then \
+		env -u SERVICE_AUTH_PATH DOCS_RECORD_DIR="$$tmpdir" go test -mod=mod -tags=docsrecord -count=1 ./internal/modules/... ./internal/common/server/...; \
+	fi; \
+	go run -mod=mod ./internal/cmd/testdocs -input-dir "$$tmpdir" -source ./internal -config-dir ./conf -output ./internal/docs/openapi.yaml -title "$(APP) API"
 
 gen: config
 	$(MAKE) api
@@ -38,19 +52,19 @@ tidy:
 fmt:
 	gofmt -w .
 
-lint: gen
+lint: codegen
 	go vet ./...
 	@test -z "$$(gofmt -l .)" || (gofmt -l . && exit 1)
 
-test: gen
+test: codegen
 	go test -race -coverprofile=coverage.out ./...
 	awk -f ./scripts/check-coverage.awk coverage.out
 
-build: gen
+build: codegen
 	mkdir -p bin
 	go build -trimpath -ldflags "$(LDFLAGS)" -o ./bin/$(APP) ./cmd/server
 
-run: gen
+run: codegen
 	go run ./cmd/server -c ./conf
 
 # Install the pinned project-local grpcui unless an executable is explicitly supplied.

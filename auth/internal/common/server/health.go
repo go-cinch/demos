@@ -27,7 +27,7 @@ func (*Health) Name() string {
 func (*Health) Public() bool { return true }
 
 func (h *Health) HTTP() http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	return wrapRecordedHealth(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet {
 			WriteError(w, r, http.StatusMethodNotAllowed, apperror.MethodNotAllowed)
 			return
@@ -49,5 +49,5 @@ func (h *Health) HTTP() http.Handler {
 			return
 		}
 		WriteOK(w)
-	})
+	}))
 }

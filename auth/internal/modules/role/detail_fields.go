@@ -1,11 +1,12 @@
 package role
 
 import (
-	"auth/internal/common/report"
 	"context"
-	"database/sql"
 	"errors"
 	"fmt"
+
+	"auth/internal/common/report"
+	"github.com/jackc/pgx/v5"
 )
 
 func (m *Module) GetSelected(ctx context.Context, id int64, fields report.Fields) (*Role, error) {
@@ -20,8 +21,8 @@ func (m *Module) GetSelected(ctx context.Context, id int64, fields report.Fields
 	}
 	var value Role
 	projection := listProjection(&value, fields)
-	err := m.store.SQL(ctx).QueryRowContext(ctx, projection.SQL("t_role")+" WHERE id = $1", id).Scan(projection.Targets...)
-	if errors.Is(err, sql.ErrNoRows) {
+	err := m.store.SQL(ctx).QueryRow(ctx, projection.SQL("t_role")+" WHERE id = $1", id).Scan(projection.Targets...)
+	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, ErrNotFound
 	}
 	if err != nil {

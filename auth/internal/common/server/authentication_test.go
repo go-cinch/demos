@@ -97,6 +97,7 @@ func (m *guardOrderModule) handle(w http.ResponseWriter, _ *http.Request) {
 	*m.events = append(*m.events, "handler")
 	w.WriteHeader(http.StatusNoContent)
 }
+
 func (m *guardOrderModule) HTTP() http.Handler {
 	r := chi.NewRouter()
 	r.Post("/", m.handle)

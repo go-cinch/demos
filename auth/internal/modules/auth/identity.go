@@ -2,12 +2,12 @@ package auth
 
 import (
 	"context"
-	"database/sql"
 	"errors"
 	"fmt"
 
 	"auth/internal/common/authn"
 	"auth/internal/infra/db"
+	"github.com/jackc/pgx/v5"
 )
 
 type IdentityValidator struct {
@@ -56,10 +56,10 @@ func currentCredentialIdentity(ctx context.Context, store *db.Store, identity au
 	current := identity
 	var status int16
 	var loginCount int64
-	err := store.SQL(ctx).QueryRowContext(ctx, query, identity.UserID, identity.Code).Scan(
+	err := store.SQL(ctx).QueryRow(ctx, query, identity.UserID, identity.Code).Scan(
 		&current.Username, &current.Code, &status, &current.CredentialVersion, &loginCount,
 	)
-	if errors.Is(err, sql.ErrNoRows) {
+	if errors.Is(err, pgx.ErrNoRows) {
 		return authn.Identity{}, 0, ErrUnauthorized
 	}
 	if err != nil {

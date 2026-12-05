@@ -3,13 +3,13 @@ package auth
 import (
 	"bytes"
 	"context"
-	"database/sql"
 	"encoding/json"
 	"errors"
 	"io"
 	"strings"
 
 	"auth/internal/common/authn"
+	"github.com/jackc/pgx/v5"
 )
 
 const sensitiveCredentialType = "sensitive+jwe"
@@ -40,8 +40,8 @@ func (m *Module) sensitiveEmail(ctx context.Context, identity authn.Identity, lo
 		query += " FOR NO KEY UPDATE"
 	}
 	var email string
-	err := m.store.SQL(ctx).QueryRowContext(ctx, query, identity.UserID, identity.CredentialVersion, userStatusActive).Scan(&email)
-	if errors.Is(err, sql.ErrNoRows) {
+	err := m.store.SQL(ctx).QueryRow(ctx, query, identity.UserID, identity.CredentialVersion, userStatusActive).Scan(&email)
+	if errors.Is(err, pgx.ErrNoRows) {
 		return "", ErrUnauthorized
 	}
 	return email, err
