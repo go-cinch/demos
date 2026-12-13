@@ -16,6 +16,7 @@ import (
 	emailmodule "auth/internal/modules/email"
 	"auth/internal/modules/localization"
 	mailtemplatemodule "auth/internal/modules/mailtemplate"
+	metadatamodule "auth/internal/modules/metadata"
 	msgmodule "auth/internal/modules/msg"
 	rolemodule "auth/internal/modules/role"
 	usermodule "auth/internal/modules/user"
@@ -31,13 +32,13 @@ import (
 
 // Application keeps direct dependency fields for modulegen's type-based wiring.
 type Application struct {
-	authPath                    string
-	passwordResetOptional       bool
-	adminPasswordResetOptional  bool
-	onboardingVisibility        authmodule.OnboardingVisibility
-	auditSettings               config.AuditConfig
-	pagination                  pagination.Limits
-	localizationRefreshInterval time.Duration
+	authPath                   string
+	passwordResetOptional      bool
+	adminPasswordResetOptional bool
+	onboardingVisibility       authmodule.OnboardingVisibility
+	auditSettings              config.AuditConfig
+	pagination                 pagination.Limits
+	metadataRefreshInterval    time.Duration
 
 	authenticator   *authn.Manager
 	idempotencyKeys idempotency.Store
@@ -56,6 +57,7 @@ type Application struct {
 	dictionaryModule   *dictionarymodule.Module
 	emailModule        *emailmodule.Module
 	mailTemplateModule *mailtemplatemodule.Module
+	metadataModule     *metadatamodule.Module
 	msgModule          *msgmodule.Module
 	roleModule         *rolemodule.Module
 	userModule         *usermodule.Module
@@ -99,13 +101,13 @@ func New(ctx context.Context, confPath string) (*Application, error) {
 		return nil, err
 	}
 	application := &Application{
-		passwordResetOptional:       !cfg.Auth.Password.Reset.Required,
-		adminPasswordResetOptional:  !cfg.Auth.Password.Reset.RequiredAfterAdminReset,
-		onboardingVisibility:        authmodule.OnboardingVisibility{TOTP: cfg.Auth.TOTP.HideOnboarding, PasswordReset: cfg.Auth.Password.Reset.HideOnboarding, Email: cfg.Auth.Email.HideOnboarding},
-		auditSettings:               cfg.Audit,
-		authPath:                    authPath,
-		pagination:                  limits,
-		localizationRefreshInterval: cfg.Dictionary.LocalizationRefreshInterval,
+		passwordResetOptional:      !cfg.Auth.Password.Reset.Required,
+		adminPasswordResetOptional: !cfg.Auth.Password.Reset.RequiredAfterAdminReset,
+		onboardingVisibility:       authmodule.OnboardingVisibility{TOTP: cfg.Auth.TOTP.HideOnboarding, PasswordReset: cfg.Auth.Password.Reset.HideOnboarding, Email: cfg.Auth.Email.HideOnboarding},
+		auditSettings:              cfg.Audit,
+		authPath:                   authPath,
+		pagination:                 limits,
+		metadataRefreshInterval:    cfg.Metadata.RefreshInterval,
 	}
 	initialized := false
 	defer func() {
@@ -120,7 +122,13 @@ func New(ctx context.Context, confPath string) (*Application, error) {
 		return nil, err
 	}
 	application.wireBusinessModules()
+	if err := application.auditModule.EnsurePartitions(ctx); err != nil {
+		return nil, fmt.Errorf("initialize audit partitions: %w", err)
+	}
 	application.authModule.SetRegistrationEnabled(cfg.Auth.Registration.Enabled)
+	application.authModule.SetMsgBroadcastExpiryDays(cfg.Msg.BroadcastExpiryDays)
+	application.msgModule.SetBroadcastExpiryDays(cfg.Msg.BroadcastExpiryDays)
+	application.msgModule.SetRetention(cfg.Msg.ExpiredRetentionDays, cfg.Msg.WithdrawnRetentionDays)
 
 	httpModules, grpcModules := application.generatedModules()
 	if err := application.configureTransports(cfg, httpModules, grpcModules); err != nil {

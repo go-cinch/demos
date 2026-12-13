@@ -434,27 +434,62 @@ func readRSAPrivateKey(path string) (*rsa.PrivateKey, error) {
 	return privateKey, nil
 }
 
+const defaultMemoryChallengeCapacity = 10000
+
+var ErrChallengeCapacityExceeded = errors.New("credential challenge store capacity exceeded")
+
 type memoryChallenge struct {
 	keyID     string
 	expiredAt time.Time
 }
 
 type memoryChallengeStore struct {
-	mu     sync.Mutex
-	values map[string]memoryChallenge
+	mu          sync.Mutex
+	values      map[string]memoryChallenge
+	capacity    int
+	nextCleanup time.Time
+	now         func() time.Time
 }
 
 func NewMemoryChallengeStore() ChallengeStore {
-	return &memoryChallengeStore{values: make(map[string]memoryChallenge)}
+	return &memoryChallengeStore{values: make(map[string]memoryChallenge), capacity: defaultMemoryChallengeCapacity, now: time.Now}
 }
 
-func (s *memoryChallengeStore) Put(_ context.Context, id, keyID string, ttl time.Duration) error {
-	now := time.Now()
-	s.mu.Lock()
-	defer s.mu.Unlock()
+func (s *memoryChallengeStore) clock() time.Time {
+	if s.now != nil {
+		return s.now()
+	}
+	return time.Now()
+}
+
+func (s *memoryChallengeStore) sweepExpiredLocked(now time.Time, ttl time.Duration) {
 	for currentID, challenge := range s.values {
 		if !challenge.expiredAt.After(now) {
 			delete(s.values, currentID)
+		}
+	}
+	interval := min(ttl, time.Minute)
+	if interval <= 0 {
+		interval = time.Minute
+	}
+	s.nextCleanup = now.Add(interval)
+}
+
+func (s *memoryChallengeStore) Put(_ context.Context, id, keyID string, ttl time.Duration) error {
+	now := s.clock()
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.nextCleanup.IsZero() || !now.Before(s.nextCleanup) {
+		s.sweepExpiredLocked(now, ttl)
+	}
+	capacity := s.capacity
+	if capacity <= 0 {
+		capacity = defaultMemoryChallengeCapacity
+	}
+	if _, exists := s.values[id]; !exists && len(s.values) >= capacity {
+		s.sweepExpiredLocked(now, ttl)
+		if len(s.values) >= capacity {
+			return ErrChallengeCapacityExceeded
 		}
 	}
 	s.values[id] = memoryChallenge{keyID: keyID, expiredAt: now.Add(ttl)}
@@ -462,11 +497,12 @@ func (s *memoryChallengeStore) Put(_ context.Context, id, keyID string, ttl time
 }
 
 func (s *memoryChallengeStore) Take(_ context.Context, id string) (string, error) {
+	now := s.clock()
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	challenge, ok := s.values[id]
 	delete(s.values, id)
-	if !ok || !challenge.expiredAt.After(time.Now()) {
+	if !ok || !challenge.expiredAt.After(now) {
 		return "", ErrChallengeNotFound
 	}
 	return challenge.keyID, nil
@@ -568,7 +604,7 @@ func (c *Credentials) OpenEmailBind(ctx context.Context, userID int64, input Enc
 		return payload, ErrInvalidCredential
 	}
 	if err := c.consumeChallenge(ctx, input.ChallengeID, "email-bind+jwe", userID, ErrInvalidCredential); err != nil {
-		return payload, err
+		return payload, ErrInvalidCredential
 	}
 	return payload, nil
 }

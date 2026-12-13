@@ -3,7 +3,6 @@ package auth
 import (
 	"context"
 	"errors"
-	"strings"
 
 	"auth/internal/common/authn"
 	"github.com/jackc/pgx/v5"
@@ -12,7 +11,7 @@ import (
 // Both password and email-code login resolve aliases identically. Never choose a
 // candidate by trying its password; an ambiguous legacy alias fails closed.
 func (m *Module) resolveLoginUsername(ctx context.Context, identifier string) (string, error) {
-	identifier = strings.TrimSpace(identifier)
+	identifier = normalizeUsername(identifier)
 	if m.emailCodes == nil {
 		return identifier, nil
 	}
@@ -99,7 +98,7 @@ func (m *Module) SendLoginEmailCode(ctx context.Context, input EmailCodeInput, i
 	if m.emailCodes == nil {
 		return nil, nil, ErrEmailUnavailable
 	}
-	input.Username = strings.TrimSpace(input.Username)
+	input.Username = normalizeUsername(input.Username)
 	if _, err := normalizeEmail(input.Username); err != nil {
 		return nil, nil, err
 	}

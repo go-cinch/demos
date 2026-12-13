@@ -1,23 +1,22 @@
 package app
 
 import (
-	"context"
-	"net/http"
-	"testing"
-	"time"
-
 	"auth/internal/common/pagination"
-	"auth/internal/infra/db"
-	"auth/internal/modules/dictionary"
+	"auth/internal/infra/db/dbtest"
 	"auth/internal/modules/localization"
+	"auth/internal/modules/metadata"
 	"auth/internal/modules/msg"
-	"github.com/pashagolub/pgxmock/v5"
+	"context"
 	"go.opentelemetry.io/otel"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	"go.opentelemetry.io/otel/sdk/trace/tracetest"
+	"net/http"
+	"testing"
+	"time"
 )
 
 func TestRunStopsMessageExpiryWorker(t *testing.T) {
+	store := dbtest.Open(t)
 	recorder := tracetest.NewSpanRecorder()
 	provider := sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(recorder))
 	previous := otel.GetTracerProvider()
@@ -26,21 +25,25 @@ func TestRunStopsMessageExpiryWorker(t *testing.T) {
 		otel.SetTracerProvider(previous)
 		_ = provider.Shutdown(context.Background())
 	})
-	mock, err := pgxmock.NewPool()
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer mock.Close()
-	mock.ExpectQuery("SELECT user_id FROM t_user_msg_status.*LIMIT 100").WillReturnRows(pgxmock.NewRows([]string{"user_id"}))
 	limits, _ := pagination.New(100, 100)
-	application := &Application{server: &http.Server{Addr: "127.0.0.1:0", Handler: http.NotFoundHandler()}, msgModule: msg.New(&db.Store{DB: mock}, limits)}
+	application := &Application{server: &http.Server{Addr: "127.0.0.1:0", Handler: http.NotFoundHandler()}, msgModule: msg.New(store, limits)}
 	ctx, cancel := context.WithCancel(t.Context())
 	defer cancel()
 	done := make(chan error, 1)
 	go func() { done <- application.Run(ctx) }()
-	deadline := time.Now().Add(time.Second)
-	for mock.ExpectationsWereMet() != nil && time.Now().Before(deadline) {
-		time.Sleep(time.Millisecond)
+	deadline := time.Now().Add(2 * time.Second)
+	for time.Now().Before(deadline) {
+		var saw bool
+		for _, span := range recorder.Ended() {
+			if span.Name() == "message_expire_status" {
+				saw = true
+				break
+			}
+		}
+		if saw {
+			break
+		}
+		time.Sleep(5 * time.Millisecond)
 	}
 	cancel()
 	select {
@@ -48,11 +51,8 @@ func TestRunStopsMessageExpiryWorker(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-	case <-time.After(time.Second):
+	case <-time.After(2 * time.Second):
 		t.Fatal("expiry worker did not stop")
-	}
-	if err := mock.ExpectationsWereMet(); err != nil {
-		t.Fatal(err)
 	}
 	var sawWorkerSpan bool
 	for _, span := range recorder.Ended() {
@@ -66,8 +66,9 @@ func TestRunStopsMessageExpiryWorker(t *testing.T) {
 }
 
 func TestRunLocalizationRefreshInterval(t *testing.T) {
-	for _, interval := range []time.Duration{0, 10 * time.Millisecond} {
+	for _, interval := range []time.Duration{0, 15 * time.Millisecond} {
 		t.Run(interval.String(), func(t *testing.T) {
+			store := dbtest.Open(t)
 			recorder := tracetest.NewSpanRecorder()
 			provider := sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(recorder))
 			previous := otel.GetTracerProvider()
@@ -76,54 +77,44 @@ func TestRunLocalizationRefreshInterval(t *testing.T) {
 				otel.SetTracerProvider(previous)
 				_ = provider.Shutdown(context.Background())
 			})
-			queried := make(chan struct{}, 2)
-			mock, err := pgxmock.NewPool(pgxmock.QueryMatcherOption(pgxmock.QueryMatcherFunc(func(expected, actual string) error {
-				if err := pgxmock.QueryMatcherRegexp.Match(expected, actual); err != nil {
-					return err
-				}
-				queried <- struct{}{}
-				return nil
-			})))
+			loc := localization.New()
+			module, err := metadata.New(store, loc)
 			if err != nil {
 				t.Fatal(err)
 			}
-			defer mock.Close()
-			limits, err := pagination.New(10000, 10000)
-			if err != nil {
-				t.Fatal(err)
-			}
-			module, err := dictionary.New(&db.Store{DB: mock}, dictionary.NewMemoryValueCache(), dictionary.CacheTTL, limits, localization.New())
-			if err != nil {
-				t.Fatal(err)
-			}
-			mock.ExpectQuery("SELECT value FROM t_dictionary").WithArgs(dictionary.LocalizationKey).WillReturnRows(pgxmock.NewRows([]string{"value"}))
 			if err := module.LoadLocalization(t.Context()); err != nil {
 				t.Fatal(err)
 			}
-			<-queried
-			mock.ExpectQuery("SELECT value FROM t_dictionary").WithArgs(dictionary.LocalizationKey).WillReturnRows(pgxmock.NewRows([]string{"value"}))
+			// Mutate t_system_metadata directly in SQL to verify polling picks up out-of-band updates.
+			dbtest.Exec(t, store, `UPDATE t_system_metadata SET default_locale='en-US', revision=revision+1 WHERE id=1`)
 			application := &Application{
-				server:                      &http.Server{Addr: "127.0.0.1:0", Handler: http.NotFoundHandler()},
-				dictionaryModule:            module,
-				localizationRefreshInterval: interval,
+				server:                  &http.Server{Addr: "127.0.0.1:0", Handler: http.NotFoundHandler()},
+				metadataModule:          module,
+				metadataRefreshInterval: interval,
 			}
 			ctx, cancel := context.WithCancel(t.Context())
 			defer cancel()
 			done := make(chan error, 1)
 			go func() { done <- application.Run(ctx) }()
 			if interval > 0 {
-				select {
-				case <-queried:
-				case <-time.After(2 * time.Second):
+				deadline := time.Now().Add(2 * time.Second)
+				for time.Now().Before(deadline) {
+					if loc.DefaultLocale() == "en-US" {
+						break
+					}
+					time.Sleep(10 * time.Millisecond)
+				}
+				if loc.DefaultLocale() != "en-US" {
 					cancel()
 					<-done
-					t.Fatal("configured interval did not trigger a refresh")
+					t.Fatalf("configured interval did not refresh default locale, got %q", loc.DefaultLocale())
 				}
 			} else {
-				select {
-				case <-queried:
-					t.Error("zero interval must disable polling")
-				case <-time.After(30 * time.Millisecond):
+				time.Sleep(50 * time.Millisecond)
+				if loc.DefaultLocale() == "en-US" {
+					cancel()
+					<-done
+					t.Fatal("zero interval must disable polling")
 				}
 			}
 			cancel()
@@ -131,9 +122,6 @@ func TestRunLocalizationRefreshInterval(t *testing.T) {
 				t.Fatal(err)
 			}
 			if interval > 0 {
-				if err := mock.ExpectationsWereMet(); err != nil {
-					t.Fatal(err)
-				}
 				var sawRefreshSpan bool
 				for _, span := range recorder.Ended() {
 					if span.Name() == "refresh_localization" {

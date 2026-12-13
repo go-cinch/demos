@@ -152,7 +152,7 @@ func TestRunLogsShutdownFailure(t *testing.T) {
 }
 
 func TestGRPCLifecycle(t *testing.T) {
-	server, err := rpc.NewServer(&config.Config{})
+	server, err := rpc.NewServer(&config.Config{}, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -176,7 +176,7 @@ func TestGRPCLifecycle(t *testing.T) {
 	}
 	httpAddr := httpProbe.Addr().String()
 	httpProbe.Close()
-	server, err = rpc.NewServer(&config.Config{})
+	server, err = rpc.NewServer(&config.Config{}, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

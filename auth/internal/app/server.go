@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"time"
 
 	"auth/internal/common/config"
 	"auth/internal/common/rpc"
@@ -12,11 +13,6 @@ import (
 	"auth/internal/modules"
 )
 
-func (a *Application) NewRouter(cfg *config.Config) (http.Handler, error) {
-	mounted, _ := a.generatedModules()
-	return a.newRouter(cfg, mounted)
-}
-
 func (a *Application) newRouter(cfg *config.Config, mounted []modules.HTTPModule) (http.Handler, error) {
 	healthChecks := make([]server.HealthCheck, 0, 2)
 
@@ -24,7 +20,7 @@ func (a *Application) newRouter(cfg *config.Config, mounted []modules.HTTPModule
 	healthChecks = append(healthChecks, func(ctx context.Context) error {
 		return a.rds.Ping(ctx).Err()
 	})
-	mounted = append([]modules.Module{server.NewHealth(healthChecks...)}, mounted...)
+	mounted = append([]modules.HTTPModule{server.NewHealth(healthChecks...)}, mounted...)
 	if cfg.HTTP.Docs.Enabled {
 		documentation, err := docs.New(cfg.HTTP.Docs.Servers, a.pagination)
 		if err != nil {
@@ -42,11 +38,23 @@ func (a *Application) configureTransports(cfg *config.Config, httpModules []modu
 		if err != nil {
 			return fmt.Errorf("initialize http router: %w", err)
 		}
-		a.server = &http.Server{Addr: cfg.HTTP.Addr, Handler: handler, ReadHeaderTimeout: cfg.HTTP.ReadHeaderTimeout, IdleTimeout: cfg.HTTP.IdleTimeout}
+		var readTimeout, writeTimeout time.Duration
+		if cfg.HTTP.Timeout > 0 {
+			readTimeout = cfg.HTTP.ReadHeaderTimeout + cfg.HTTP.Timeout
+			writeTimeout = cfg.HTTP.Timeout + 5*time.Second
+		}
+		a.server = &http.Server{
+			Addr:              cfg.HTTP.Addr,
+			Handler:           handler,
+			ReadHeaderTimeout: cfg.HTTP.ReadHeaderTimeout,
+			ReadTimeout:       readTimeout,
+			WriteTimeout:      writeTimeout,
+			IdleTimeout:       cfg.HTTP.IdleTimeout,
+		}
 	}
 	if len(grpcModules) > 0 {
 		var err error
-		a.grpcServer, err = rpc.NewServer(cfg, grpcModules...)
+		a.grpcServer, err = rpc.NewServer(cfg, a.authenticator, a.authModule, grpcModules...)
 		if err != nil {
 			return fmt.Errorf("initialize grpc server: %w", err)
 		}

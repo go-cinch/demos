@@ -9,6 +9,7 @@ import (
 )
 
 func TestTOTPRedisRateLimitWindowAndVersion(t *testing.T) {
+	t.Parallel()
 	client := sessionRedisClient(t)
 	state := auth.NewRedisVerificationStore(client)
 	ctx := t.Context()

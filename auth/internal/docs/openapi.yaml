@@ -17,10 +17,6 @@ paths:
       operationId: getAction
       parameters:
         - in: query
-          name: button
-          schema:
-            type: string
-        - in: query
           name: code
           schema:
             type: string
@@ -33,15 +29,7 @@ paths:
           schema:
             type: string
         - in: query
-          name: group_exact
-          schema:
-            type: string
-        - in: query
           name: groups_exact
-          schema:
-            type: string
-        - in: query
-          name: menu
           schema:
             type: string
         - in: query
@@ -61,14 +49,10 @@ paths:
           schema:
             type: string
         - in: query
-          name: resource
-          schema:
-            type: string
-        - in: query
           name: s
           schema:
             default: 1
-            description: Values outside 1..10000 return an empty list.
+            description: Values outside 1..1000 return an empty list.
             format: int32
             type: integer
             x-pagination: s
@@ -94,8 +78,6 @@ paths:
                   items:
                     items:
                       properties:
-                        button:
-                          type: string
                         code:
                           type: string
                         config:
@@ -131,15 +113,7 @@ paths:
                               items:
                                 type: string
                               type: array
-                            operation:
-                              type: string
                             permission_scope:
-                              type: string
-                            permission_scopes:
-                              items:
-                                type: string
-                              type: array
-                            resource_key:
                               type: string
                             resource_keys:
                               items:
@@ -172,16 +146,15 @@ paths:
                         id:
                           format: int64
                           type: integer
-                        menu:
-                          type: string
+                        manageable:
+                          nullable: true
+                          type: boolean
                         name:
                           type: string
                         names:
                           additionalProperties:
                             type: string
                           type: object
-                        resource:
-                          type: string
                         scope:
                           type: string
                         updated_at:
@@ -255,7 +228,6 @@ paths:
                           feature_keys:
                             items:
                               type: string
-                            nullable: true
                             type: array
                           operation:
                             type: string
@@ -281,15 +253,7 @@ paths:
                       items:
                         type: string
                       type: array
-                    operation:
-                      type: string
                     permission_scope:
-                      type: string
-                    permission_scopes:
-                      items:
-                        type: string
-                      type: array
-                    resource_key:
                       type: string
                     resource_keys:
                       items:
@@ -331,8 +295,6 @@ paths:
               schema:
                 nullable: true
                 properties:
-                  button:
-                    type: string
                   code:
                     type: string
                   config:
@@ -343,7 +305,6 @@ paths:
                             feature_keys:
                               items:
                                 type: string
-                              nullable: true
                               type: array
                             operation:
                               type: string
@@ -368,17 +329,8 @@ paths:
                       feature_keys:
                         items:
                           type: string
-                        nullable: true
                         type: array
-                      operation:
-                        type: string
                       permission_scope:
-                        type: string
-                      permission_scopes:
-                        items:
-                          type: string
-                        type: array
-                      resource_key:
                         type: string
                       resource_keys:
                         items:
@@ -411,21 +363,15 @@ paths:
                   id:
                     format: int64
                     type: integer
-                  menu:
-                    type: string
+                  manageable:
+                    nullable: true
+                    type: boolean
                   name:
                     type: string
                   names:
                     additionalProperties:
                       type: string
-                    properties:
-                      en-US:
-                        type: string
-                      zh-CN:
-                        type: string
                     type: object
-                  resource:
-                    type: string
                   scope:
                     type: string
                   updated_at:
@@ -487,6 +433,33 @@ paths:
                           type: string
                       type: object
                     type: array
+                  enabled_scopes:
+                    items:
+                      type: string
+                    type: array
+                  grantable:
+                    nullable: true
+                    properties:
+                      bindings:
+                        items:
+                          properties:
+                            feature_keys:
+                              items:
+                                type: string
+                              type: array
+                            operation:
+                              type: string
+                            resource_key:
+                              type: string
+                          type: object
+                        type: array
+                      catalog_admin_scopes:
+                        items:
+                          type: string
+                        type: array
+                      super:
+                        type: boolean
+                    type: object
                   operations:
                     items:
                       type: string
@@ -517,67 +490,7 @@ paths:
                                     type: string
                                 type: object
                               type: array
-                            permission_resource:
-                              type: string
                           type: object
-                        properties:
-                          admin:system:user:detail:
-                            properties:
-                              btn:
-                                items:
-                                  type: string
-                                type: array
-                              grpc:
-                                items: {}
-                                type: array
-                              http:
-                                items:
-                                  properties:
-                                    method:
-                                      type: string
-                                    path:
-                                      type: string
-                                  type: object
-                                type: array
-                            type: object
-                          admin:system:user:edit:
-                            properties:
-                              btn:
-                                items:
-                                  type: string
-                                type: array
-                              grpc:
-                                items: {}
-                                type: array
-                              http:
-                                items:
-                                  properties:
-                                    method:
-                                      type: string
-                                    path:
-                                      type: string
-                                  type: object
-                                type: array
-                            type: object
-                          admin:system:user:query:
-                            properties:
-                              btn:
-                                items:
-                                  type: string
-                                type: array
-                              grpc:
-                                items: {}
-                                type: array
-                              http:
-                                items:
-                                  properties:
-                                    method:
-                                      type: string
-                                    path:
-                                      type: string
-                                  type: object
-                                type: array
-                            type: object
                         type: object
                       resources:
                         additionalProperties:
@@ -638,67 +551,6 @@ paths:
                               format: int64
                               type: integer
                           type: object
-                        properties:
-                          admin:demo:record:
-                            properties:
-                              kind:
-                                type: string
-                              operations:
-                                properties:
-                                  read:
-                                    properties:
-                                      button_keys:
-                                        items: {}
-                                        type: array
-                                      entry_keys:
-                                        items: {}
-                                        type: array
-                                    type: object
-                                type: object
-                              sort:
-                                format: int64
-                                type: integer
-                            type: object
-                          admin:system:user:
-                            properties:
-                              entries:
-                                properties:
-                                  admin:menu:system:user:
-                                    properties:
-                                      path:
-                                        type: string
-                                    type: object
-                                type: object
-                              kind:
-                                type: string
-                              operations:
-                                properties:
-                                  read:
-                                    properties:
-                                      button_keys:
-                                        items:
-                                          type: string
-                                        type: array
-                                      entry_keys:
-                                        items:
-                                          type: string
-                                        type: array
-                                    type: object
-                                  update:
-                                    properties:
-                                      button_keys:
-                                        items:
-                                          type: string
-                                        type: array
-                                      entry_keys:
-                                        items: {}
-                                        type: array
-                                    type: object
-                                type: object
-                              sort:
-                                format: int64
-                                type: integer
-                            type: object
                         type: object
                     type: object
                   scopes:
@@ -802,7 +654,7 @@ paths:
       operationId: getActionGroup
       parameters:
         - in: query
-          name: keyword
+          name: q
           schema:
             type: string
         - in: header
@@ -875,8 +727,6 @@ paths:
                   type: string
                 original_word:
                   type: string
-                value:
-                  type: object
                 word:
                   type: string
               type: object
@@ -942,8 +792,6 @@ paths:
                   items:
                     type: string
                   type: array
-                group_defaults:
-                  type: object
                 order:
                   items:
                     type: string
@@ -1005,16 +853,6 @@ paths:
                     additionalProperties:
                       format: int64
                       type: integer
-                    properties:
-                      button:
-                        format: int64
-                        type: integer
-                      menu:
-                        format: int64
-                        type: integer
-                      resource:
-                        format: int64
-                        type: integer
                     type: object
                   groups:
                     items:
@@ -1078,8 +916,7 @@ paths:
           name: id
           required: true
           schema:
-            format: int64
-            type: integer
+            type: string
         - in: header
           name: X-Auth-Scope
           schema:
@@ -1152,8 +989,6 @@ paths:
               schema:
                 nullable: true
                 properties:
-                  button:
-                    type: string
                   code:
                     type: string
                   config:
@@ -1164,7 +999,6 @@ paths:
                             feature_keys:
                               items:
                                 type: string
-                              nullable: true
                               type: array
                             operation:
                               type: string
@@ -1189,17 +1023,8 @@ paths:
                       feature_keys:
                         items:
                           type: string
-                        nullable: true
                         type: array
-                      operation:
-                        type: string
                       permission_scope:
-                        type: string
-                      permission_scopes:
-                        items:
-                          type: string
-                        type: array
-                      resource_key:
                         type: string
                       resource_keys:
                         items:
@@ -1232,21 +1057,15 @@ paths:
                   id:
                     format: int64
                     type: integer
-                  menu:
-                    type: string
+                  manageable:
+                    nullable: true
+                    type: boolean
                   name:
                     type: string
                   names:
                     additionalProperties:
                       type: string
-                    properties:
-                      en-US:
-                        type: string
-                      zh-CN:
-                        type: string
                     type: object
-                  resource:
-                    type: string
                   scope:
                     type: string
                   updated_at:
@@ -1343,15 +1162,7 @@ paths:
                       items:
                         type: string
                       type: array
-                    operation:
-                      type: string
                     permission_scope:
-                      type: string
-                    permission_scopes:
-                      items:
-                        type: string
-                      type: array
-                    resource_key:
                       type: string
                     resource_keys:
                       items:
@@ -1395,8 +1206,6 @@ paths:
               schema:
                 nullable: true
                 properties:
-                  button:
-                    type: string
                   code:
                     type: string
                   config:
@@ -1407,7 +1216,6 @@ paths:
                             feature_keys:
                               items:
                                 type: string
-                              nullable: true
                               type: array
                             operation:
                               type: string
@@ -1432,17 +1240,8 @@ paths:
                       feature_keys:
                         items:
                           type: string
-                        nullable: true
                         type: array
-                      operation:
-                        type: string
                       permission_scope:
-                        type: string
-                      permission_scopes:
-                        items:
-                          type: string
-                        type: array
-                      resource_key:
                         type: string
                       resource_keys:
                         items:
@@ -1475,21 +1274,15 @@ paths:
                   id:
                     format: int64
                     type: integer
-                  menu:
-                    type: string
+                  manageable:
+                    nullable: true
+                    type: boolean
                   name:
                     type: string
                   names:
                     additionalProperties:
                       type: string
-                    properties:
-                      en-US:
-                        type: string
-                      zh-CN:
-                        type: string
                     type: object
-                  resource:
-                    type: string
                   scope:
                     type: string
                   updated_at:
@@ -1578,7 +1371,7 @@ paths:
           name: s
           schema:
             default: 1
-            description: Values outside 1..10000 return an empty list.
+            description: Values outside 1..1000 return an empty list.
             format: int32
             type: integer
             x-pagination: s
@@ -1628,8 +1421,7 @@ paths:
                           type: integer
                         error_code:
                           type: string
-                        header:
-                          nullable: true
+                        header: {}
                         id:
                           format: int64
                           type: integer
@@ -1650,14 +1442,12 @@ paths:
                           type: string
                         path:
                           type: string
-                        request_params:
-                          nullable: true
+                        request_params: {}
                         resource_id:
                           type: string
                         resource_type:
                           type: string
-                        response_params:
-                          nullable: true
+                        response_params: {}
                         status:
                           format: int64
                           type: integer
@@ -1735,11 +1525,7 @@ paths:
                     type: integer
                   error_code:
                     type: string
-                  header:
-                    properties:
-                      x-test:
-                        type: string
-                    type: object
+                  header: {}
                   id:
                     format: int64
                     type: integer
@@ -1760,22 +1546,12 @@ paths:
                     type: string
                   path:
                     type: string
-                  request_params:
-                    properties:
-                      input:
-                        format: int64
-                        type: integer
-                    type: object
+                  request_params: {}
                   resource_id:
                     type: string
                   resource_type:
                     type: string
-                  response_params:
-                    properties:
-                      output:
-                        format: int64
-                        type: integer
-                    type: object
+                  response_params: {}
                   status:
                     format: int64
                     type: integer
@@ -1801,12 +1577,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Bad Request
-        "404":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: Not Found
         "500":
           content:
             application/json:
@@ -1864,7 +1634,7 @@ paths:
           name: s
           schema:
             default: 1
-            description: Values outside 1..10000 return an empty list.
+            description: Values outside 1..1000 return an empty list.
             format: int32
             type: integer
             x-pagination: s
@@ -1910,12 +1680,6 @@ paths:
             Content-Disposition:
               schema:
                 type: string
-        "400":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: Bad Request
         "500":
           content:
             application/json:
@@ -1973,7 +1737,7 @@ paths:
           name: s
           schema:
             default: 1
-            description: Values outside 1..10000 return an empty list.
+            description: Values outside 1..1000 return an empty list.
             format: int32
             type: integer
             x-pagination: s
@@ -2017,12 +1781,6 @@ paths:
                   type: string
                 type: array
           description: OK
-        "400":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: Bad Request
         "500":
           content:
             application/json:
@@ -2084,7 +1842,7 @@ paths:
           name: s
           schema:
             default: 1
-            description: Values outside 1..10000 return an empty list.
+            description: Values outside 1..1000 return an empty list.
             format: int32
             type: integer
             x-pagination: s
@@ -2260,12 +2018,6 @@ paths:
                     type: integer
                 type: object
           description: OK
-        "400":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: Bad Request
         "500":
           content:
             application/json:
@@ -2327,7 +2079,7 @@ paths:
           name: s
           schema:
             default: 1
-            description: Values outside 1..10000 return an empty list.
+            description: Values outside 1..1000 return an empty list.
             format: int32
             type: integer
             x-pagination: s
@@ -2377,8 +2129,7 @@ paths:
                           type: integer
                         error_code:
                           type: string
-                        header:
-                          nullable: true
+                        header: {}
                         id:
                           format: int64
                           type: integer
@@ -2399,14 +2150,12 @@ paths:
                           type: string
                         path:
                           type: string
-                        request_params:
-                          nullable: true
+                        request_params: {}
                         resource_id:
                           type: string
                         resource_type:
                           type: string
-                        response_params:
-                          nullable: true
+                        response_params: {}
                         status:
                           format: int64
                           type: integer
@@ -2484,11 +2233,7 @@ paths:
                     type: integer
                   error_code:
                     type: string
-                  header:
-                    properties:
-                      x-test:
-                        type: string
-                    type: object
+                  header: {}
                   id:
                     format: int64
                     type: integer
@@ -2509,22 +2254,12 @@ paths:
                     type: string
                   path:
                     type: string
-                  request_params:
-                    properties:
-                      input:
-                        format: int64
-                        type: integer
-                    type: object
+                  request_params: {}
                   resource_id:
                     type: string
                   resource_type:
                     type: string
-                  response_params:
-                    properties:
-                      output:
-                        format: int64
-                        type: integer
-                    type: object
+                  response_params: {}
                   status:
                     format: int64
                     type: integer
@@ -2550,12 +2285,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Bad Request
-        "404":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: Not Found
         "500":
           content:
             application/json:
@@ -2613,7 +2342,7 @@ paths:
           name: s
           schema:
             default: 1
-            description: Values outside 1..10000 return an empty list.
+            description: Values outside 1..1000 return an empty list.
             format: int32
             type: integer
             x-pagination: s
@@ -2659,12 +2388,6 @@ paths:
             Content-Disposition:
               schema:
                 type: string
-        "400":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: Bad Request
         "500":
           content:
             application/json:
@@ -2722,7 +2445,7 @@ paths:
           name: s
           schema:
             default: 1
-            description: Values outside 1..10000 return an empty list.
+            description: Values outside 1..1000 return an empty list.
             format: int32
             type: integer
             x-pagination: s
@@ -2766,12 +2489,6 @@ paths:
                   type: string
                 type: array
           description: OK
-        "400":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: Bad Request
         "500":
           content:
             application/json:
@@ -2833,7 +2550,7 @@ paths:
           name: s
           schema:
             default: 1
-            description: Values outside 1..10000 return an empty list.
+            description: Values outside 1..1000 return an empty list.
             format: int32
             type: integer
             x-pagination: s
@@ -3009,12 +2726,6 @@ paths:
                     type: integer
                 type: object
           description: OK
-        "400":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: Bad Request
         "500":
           content:
             application/json:
@@ -3024,6 +2735,348 @@ paths:
       security:
         - bearerAuth: []
       summary: GET /audit/operation/summary
+      tags:
+        - Audit
+  /audit/self/login:
+    get:
+      operationId: getAuditSelfLogin
+      parameters:
+        - in: query
+          name: f
+          schema:
+            type: string
+        - in: query
+          name: from
+          schema:
+            format: int64
+            type: integer
+        - in: query
+          name: hour
+          schema:
+            format: int32
+            type: integer
+        - in: query
+          name: ip
+          schema:
+            type: string
+        - in: query
+          name: module
+          schema:
+            type: string
+        - in: query
+          name: p
+          schema:
+            default: 1
+            description: Values outside 1..10000 return an empty list.
+            format: int32
+            type: integer
+            x-pagination: p
+        - in: query
+          name: path
+          schema:
+            type: string
+        - in: query
+          name: q
+          schema:
+            type: string
+        - in: query
+          name: result
+          schema:
+            type: string
+        - in: query
+          name: s
+          schema:
+            default: 1
+            description: Values outside 1..1000 return an empty list.
+            format: int32
+            type: integer
+            x-pagination: s
+        - in: query
+          name: sort
+          schema:
+            type: string
+        - in: query
+          name: time_zone
+          schema:
+            type: string
+        - in: query
+          name: to
+          schema:
+            format: int64
+            type: integer
+        - in: query
+          name: weekday
+          schema:
+            format: int32
+            type: integer
+        - in: header
+          name: X-Auth-Scope
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                nullable: true
+                properties:
+                  items:
+                    items:
+                      properties:
+                        duration_ms:
+                          format: int64
+                          type: integer
+                        error_code:
+                          type: string
+                        header: {}
+                        id:
+                          format: int64
+                          type: integer
+                        ip:
+                          type: string
+                        kind:
+                          type: string
+                        method:
+                          type: string
+                        module:
+                          type: string
+                        occurred_at:
+                          format: int64
+                          type: integer
+                        operation:
+                          type: string
+                        outcome:
+                          type: string
+                        path:
+                          type: string
+                        request_params: {}
+                        resource_id:
+                          type: string
+                        resource_type:
+                          type: string
+                        response_params: {}
+                        status:
+                          format: int64
+                          type: integer
+                        step_up_fingerprint:
+                          type: string
+                        step_up_verified_at:
+                          format: int64
+                          type: integer
+                        trace_id:
+                          type: string
+                        user_agent:
+                          type: string
+                        user_id:
+                          format: int64
+                          type: integer
+                        username:
+                          type: string
+                      type: object
+                    type: array
+                  p:
+                    format: int32
+                    type: integer
+                  s:
+                    format: int32
+                    type: integer
+                  t:
+                    format: int64
+                    type: integer
+                type: object
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Unauthorized
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Internal Server Error
+      security:
+        - bearerAuth: []
+      summary: GET /audit/self/login
+      tags:
+        - Audit
+  /audit/self/operation:
+    get:
+      operationId: getAuditSelfOperation
+      parameters:
+        - in: query
+          name: f
+          schema:
+            type: string
+        - in: query
+          name: from
+          schema:
+            format: int64
+            type: integer
+        - in: query
+          name: hour
+          schema:
+            format: int32
+            type: integer
+        - in: query
+          name: ip
+          schema:
+            type: string
+        - in: query
+          name: module
+          schema:
+            type: string
+        - in: query
+          name: p
+          schema:
+            default: 1
+            description: Values outside 1..10000 return an empty list.
+            format: int32
+            type: integer
+            x-pagination: p
+        - in: query
+          name: path
+          schema:
+            type: string
+        - in: query
+          name: q
+          schema:
+            type: string
+        - in: query
+          name: result
+          schema:
+            type: string
+        - in: query
+          name: s
+          schema:
+            default: 1
+            description: Values outside 1..1000 return an empty list.
+            format: int32
+            type: integer
+            x-pagination: s
+        - in: query
+          name: sort
+          schema:
+            type: string
+        - in: query
+          name: time_zone
+          schema:
+            type: string
+        - in: query
+          name: to
+          schema:
+            format: int64
+            type: integer
+        - in: query
+          name: weekday
+          schema:
+            format: int32
+            type: integer
+        - in: header
+          name: X-Auth-Scope
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                nullable: true
+                properties:
+                  items:
+                    items:
+                      properties:
+                        duration_ms:
+                          format: int64
+                          type: integer
+                        error_code:
+                          type: string
+                        header: {}
+                        id:
+                          format: int64
+                          type: integer
+                        ip:
+                          type: string
+                        kind:
+                          type: string
+                        method:
+                          type: string
+                        module:
+                          type: string
+                        occurred_at:
+                          format: int64
+                          type: integer
+                        operation:
+                          type: string
+                        outcome:
+                          type: string
+                        path:
+                          type: string
+                        request_params: {}
+                        resource_id:
+                          type: string
+                        resource_type:
+                          type: string
+                        response_params: {}
+                        status:
+                          format: int64
+                          type: integer
+                        step_up_fingerprint:
+                          type: string
+                        step_up_verified_at:
+                          format: int64
+                          type: integer
+                        trace_id:
+                          type: string
+                        user_agent:
+                          type: string
+                        user_id:
+                          format: int64
+                          type: integer
+                        username:
+                          type: string
+                      type: object
+                    type: array
+                  p:
+                    format: int32
+                    type: integer
+                  s:
+                    format: int32
+                    type: integer
+                  t:
+                    format: int64
+                    type: integer
+                type: object
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Unauthorized
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Internal Server Error
+      security:
+        - bearerAuth: []
+      summary: GET /audit/self/operation
       tags:
         - Audit
   /captcha:
@@ -3243,10 +3296,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Bad Request
-          headers:
-            Cache-Control:
-              schema:
-                type: string
         "401":
           content:
             application/json:
@@ -3259,13 +3308,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Forbidden
-          headers:
-            Cache-Control:
-              schema:
-                type: string
-            X-Verification-Required:
-              schema:
-                type: string
         "409":
           content:
             application/json:
@@ -3290,10 +3332,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Service Unavailable
-          headers:
-            Cache-Control:
-              schema:
-                type: string
       security:
         - bearerAuth: []
       summary: POST /challenge
@@ -3341,41 +3379,8 @@ paths:
           content:
             application/json:
               schema:
-                properties:
-                  captcha:
-                    nullable: true
-                    properties:
-                      captcha_id:
-                        type: string
-                      captcha_image:
-                        type: string
-                      expired_at:
-                        format: int64
-                        type: integer
-                      height:
-                        format: int64
-                        type: integer
-                      hint_text:
-                        type: string
-                      target_count:
-                        format: int64
-                        type: integer
-                      width:
-                        format: int64
-                        type: integer
-                    type: object
-                  captcha_required:
-                    type: boolean
-                  error_code:
-                    type: string
-                  msg:
-                    type: string
-                type: object
+                $ref: "#/components/schemas/ErrorResponse"
           description: Bad Request
-          headers:
-            Cache-Control:
-              schema:
-                type: string
         "401":
           content:
             application/json:
@@ -3417,10 +3422,6 @@ paths:
                     type: string
                 type: object
           description: Forbidden
-          headers:
-            Cache-Control:
-              schema:
-                type: string
         "500":
           content:
             application/json:
@@ -3464,7 +3465,7 @@ paths:
           name: s
           schema:
             default: 1
-            description: Values outside 1..10000 return an empty list.
+            description: Values outside 1..1000 return an empty list.
             format: int32
             type: integer
             x-pagination: s
@@ -3496,6 +3497,9 @@ paths:
                           type: string
                         name:
                           type: string
+                        revision:
+                          format: int32
+                          type: integer
                         updated_at:
                           format: int64
                           type: integer
@@ -3567,105 +3571,6 @@ paths:
                   type: string
                 name:
                   type: string
-                value:
-                  items:
-                    format: int64
-                    type: integer
-                  type: array
-              type: object
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                nullable: true
-                properties:
-                  created_at:
-                    format: int64
-                    type: integer
-                  description:
-                    type: string
-                  enabled:
-                    type: boolean
-                  id:
-                    format: int64
-                    type: integer
-                  key:
-                    type: string
-                  name:
-                    type: string
-                  updated_at:
-                    format: int64
-                    type: integer
-                  value:
-                    items:
-                      format: int64
-                      type: integer
-                    type: array
-                type: object
-          description: OK
-        "400":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: Bad Request
-        "403":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: Forbidden
-        "500":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: Internal Server Error
-      security:
-        - bearerAuth: []
-      summary: POST /dictionary
-      tags:
-        - Dictionary
-  /dictionary/catalog:
-    patch:
-      operationId: patchDictionaryCatalog
-      parameters:
-        - in: header
-          name: X-Auth-Scope
-          schema:
-            type: string
-        - in: header
-          name: X-Step-Up-Challenge
-          schema:
-            type: string
-        - in: header
-          name: X-Step-Up-Credential
-          schema:
-            type: string
-        - in: header
-          name: X-TOTP-Code
-          schema:
-            type: string
-      requestBody:
-        content:
-          application/json:
-            schema:
-              properties:
-                expected_value: {}
-                feature_renames:
-                  additionalProperties:
-                    type: string
-                  type: object
-                group_renames:
-                  additionalProperties:
-                    type: string
-                  type: object
-                resource_renames:
-                  additionalProperties:
-                    type: string
-                  type: object
                 value: {}
               type: object
         required: true
@@ -3690,6 +3595,9 @@ paths:
                     type: string
                   name:
                     type: string
+                  revision:
+                    format: int32
+                    type: integer
                   updated_at:
                     format: int64
                     type: integer
@@ -3702,24 +3610,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Bad Request
-        "403":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: Forbidden
-        "404":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: Not Found
-        "409":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: Conflict
         "500":
           content:
             application/json:
@@ -3728,7 +3618,7 @@ paths:
           description: Internal Server Error
       security:
         - bearerAuth: []
-      summary: PATCH /dictionary/catalog
+      summary: POST /dictionary
       tags:
         - Dictionary
   /dictionary/summary:
@@ -3754,13 +3644,6 @@ paths:
                     additionalProperties:
                       format: int64
                       type: integer
-                    properties:
-                      disabled:
-                        format: int64
-                        type: integer
-                      enabled:
-                        format: int64
-                        type: integer
                     type: object
                   groups:
                     items:
@@ -3850,12 +3733,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Bad Request
-        "403":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: Forbidden
         "404":
           content:
             application/json:
@@ -3907,14 +3784,13 @@ paths:
                     type: string
                   name:
                     type: string
+                  revision:
+                    format: int32
+                    type: integer
                   updated_at:
                     format: int64
                     type: integer
-                  value:
-                    items:
-                      format: int64
-                      type: integer
-                    type: array
+                  value: {}
                 type: object
           description: OK
           headers:
@@ -3980,36 +3856,17 @@ paths:
                 enabled:
                   nullable: true
                   type: boolean
-                expected_value:
+                expected_revision:
+                  format: int32
                   nullable: true
-                  type: object
-                feature_renames:
-                  additionalProperties:
-                    type: string
-                  type: object
-                group_renames:
-                  additionalProperties:
-                    type: string
-                  type: object
+                  type: integer
                 key:
                   nullable: true
                   type: string
                 name:
                   nullable: true
                   type: string
-                resource_renames:
-                  additionalProperties:
-                    type: string
-                  type: object
-                value:
-                  nullable: true
-                  oneOf:
-                    - items: {}
-                      type: array
-                    - properties:
-                        new:
-                          type: boolean
-                      type: object
+                value: {}
               type: object
         required: true
       responses:
@@ -4033,15 +3890,13 @@ paths:
                     type: string
                   name:
                     type: string
+                  revision:
+                    format: int32
+                    type: integer
                   updated_at:
                     format: int64
                     type: integer
-                  value:
-                    items:
-                      format: int64
-                      type: integer
-                    nullable: true
-                    type: array
+                  value: {}
                 type: object
           description: OK
         "400":
@@ -4050,12 +3905,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Bad Request
-        "403":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: Forbidden
         "404":
           content:
             application/json:
@@ -4137,28 +3986,8 @@ paths:
           content:
             application/json:
               schema:
-                properties:
-                  error_code:
-                    type: string
-                  expired_at:
-                    format: int64
-                    type: integer
-                  msg:
-                    type: string
-                  retry_at:
-                    format: int64
-                    type: integer
-                  server_time:
-                    format: int64
-                    type: integer
-                  verification_id:
-                    type: string
-                type: object
+                $ref: "#/components/schemas/ErrorResponse"
           description: Bad Request
-          headers:
-            Cache-Control:
-              schema:
-                type: string
         "401":
           content:
             application/json:
@@ -4192,6 +4021,272 @@ paths:
       security:
         - bearerAuth: []
       summary: POST /email/bind
+      tags:
+        - Auth
+  /email/change:
+    post:
+      operationId: postEmailChange
+      parameters:
+        - in: header
+          name: X-Auth-Scope
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                challenge_id:
+                  type: string
+                credential:
+                  type: string
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                nullable: true
+                properties:
+                  access_token:
+                    type: string
+                  expired_at:
+                    format: int64
+                    type: integer
+                  refresh_token:
+                    type: string
+                type: object
+          description: OK
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            Retry-After:
+              schema:
+                type: string
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Forbidden
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Too Many Requests
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Service Unavailable
+      security:
+        - bearerAuth: []
+      summary: POST /email/change
+      tags:
+        - Auth
+  /email/change/code:
+    post:
+      operationId: postEmailChangeCode
+      parameters:
+        - in: header
+          name: X-Auth-Scope
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                browser_uuid:
+                  type: string
+                change_token:
+                  type: string
+                email:
+                  type: string
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                nullable: true
+                properties:
+                  expired_at:
+                    format: int64
+                    type: integer
+                  retry_at:
+                    format: int64
+                    type: integer
+                  server_time:
+                    format: int64
+                    type: integer
+                  verification_id:
+                    type: string
+                type: object
+          description: OK
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            Retry-After:
+              schema:
+                type: string
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Forbidden
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Too Many Requests
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Service Unavailable
+      security:
+        - bearerAuth: []
+      summary: POST /email/change/code
+      tags:
+        - Auth
+  /email/change/verify:
+    post:
+      operationId: postEmailChangeVerify
+      parameters:
+        - in: header
+          name: X-Auth-Scope
+          schema:
+            type: string
+        - in: header
+          name: X-Step-Up-Challenge
+          schema:
+            type: string
+        - in: header
+          name: X-Step-Up-Credential
+          schema:
+            type: string
+        - in: header
+          name: X-TOTP-Code
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              nullable: true
+              properties:
+                challenge_id:
+                  type: string
+                credential:
+                  type: string
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                nullable: true
+                properties:
+                  change_token:
+                    type: string
+                  expired_at:
+                    format: int64
+                    type: integer
+                type: object
+          description: OK
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            Retry-After:
+              schema:
+                type: string
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Forbidden
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Too Many Requests
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Service Unavailable
+      security:
+        - bearerAuth: []
+      summary: POST /email/change/verify
       tags:
         - Auth
   /email/code:
@@ -4263,68 +4358,18 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Bad Request
-          headers:
-            Cache-Control:
-              schema:
-                type: string
         "401":
           content:
             application/json:
               schema:
-                properties:
-                  error_code:
-                    type: string
-                  expired_at:
-                    format: int64
-                    type: integer
-                  msg:
-                    type: string
-                  retry_at:
-                    format: int64
-                    type: integer
-                  server_time:
-                    format: int64
-                    type: integer
-                  verification_id:
-                    type: string
-                type: object
+                $ref: "#/components/schemas/ErrorResponse"
           description: Unauthorized
-          headers:
-            Cache-Control:
-              schema:
-                type: string
         "403":
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Forbidden
-        "409":
-          content:
-            application/json:
-              schema:
-                properties:
-                  error_code:
-                    type: string
-                  expired_at:
-                    format: int64
-                    type: integer
-                  msg:
-                    type: string
-                  retry_at:
-                    format: int64
-                    type: integer
-                  server_time:
-                    format: int64
-                    type: integer
-                  verification_id:
-                    type: string
-                type: object
-          description: Conflict
-          headers:
-            Cache-Control:
-              schema:
-                type: string
         "429":
           content:
             application/json:
@@ -4346,110 +4391,6 @@ paths:
       security:
         - bearerAuth: []
       summary: POST /email/code
-      tags:
-        - Auth
-  /email/code/status:
-    get:
-      operationId: getEmailCodeStatus
-      parameters:
-        - in: query
-          name: browser_uuid
-          schema:
-            type: string
-        - in: query
-          name: email
-          schema:
-            type: string
-        - in: header
-          name: X-Auth-Scope
-          schema:
-            type: string
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                nullable: true
-                properties:
-                  expired_at:
-                    format: int64
-                    type: integer
-                  retry_at:
-                    format: int64
-                    type: integer
-                  server_time:
-                    format: int64
-                    type: integer
-                  verification_id:
-                    type: string
-                type: object
-          description: OK
-          headers:
-            Cache-Control:
-              schema:
-                type: string
-            Retry-After:
-              schema:
-                type: string
-        "400":
-          content:
-            application/json:
-              schema:
-                properties:
-                  error_code:
-                    type: string
-                  expired_at:
-                    format: int64
-                    type: integer
-                  msg:
-                    type: string
-                  retry_at:
-                    format: int64
-                    type: integer
-                  server_time:
-                    format: int64
-                    type: integer
-                  verification_id:
-                    type: string
-                type: object
-          description: Bad Request
-          headers:
-            Cache-Control:
-              schema:
-                type: string
-        "401":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: Unauthorized
-        "403":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: Forbidden
-        "429":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: Too Many Requests
-        "500":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: Internal Server Error
-        "503":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: Service Unavailable
-      security:
-        - bearerAuth: []
-      summary: GET /email/code/status
       tags:
         - Auth
   /email/sensitive-code:
@@ -4575,54 +4516,14 @@ paths:
           content:
             application/json:
               schema:
-                properties:
-                  error_code:
-                    type: string
-                  expired_at:
-                    format: int64
-                    type: integer
-                  msg:
-                    type: string
-                  retry_at:
-                    format: int64
-                    type: integer
-                  server_time:
-                    format: int64
-                    type: integer
-                  verification_id:
-                    type: string
-                type: object
+                $ref: "#/components/schemas/ErrorResponse"
           description: Bad Request
-          headers:
-            Cache-Control:
-              schema:
-                type: string
         "401":
           content:
             application/json:
               schema:
-                properties:
-                  error_code:
-                    type: string
-                  expired_at:
-                    format: int64
-                    type: integer
-                  msg:
-                    type: string
-                  retry_at:
-                    format: int64
-                    type: integer
-                  server_time:
-                    format: int64
-                    type: integer
-                  verification_id:
-                    type: string
-                type: object
+                $ref: "#/components/schemas/ErrorResponse"
           description: Unauthorized
-          headers:
-            Cache-Control:
-              schema:
-                type: string
         "403":
           content:
             application/json:
@@ -4674,19 +4575,7 @@ paths:
           content:
             application/json:
               schema:
-                properties:
-                  expired_at:
-                    format: int64
-                    type: integer
-                  retry_at:
-                    format: int64
-                    type: integer
-                  server_time:
-                    format: int64
-                    type: integer
-                  verification_id:
-                    type: string
-                type: object
+                type: string
           description: OK
           headers:
             Cache-Control:
@@ -4701,68 +4590,18 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Bad Request
-          headers:
-            Cache-Control:
-              schema:
-                type: string
         "401":
           content:
             application/json:
               schema:
-                properties:
-                  error_code:
-                    type: string
-                  expired_at:
-                    format: int64
-                    type: integer
-                  msg:
-                    type: string
-                  retry_at:
-                    format: int64
-                    type: integer
-                  server_time:
-                    format: int64
-                    type: integer
-                  verification_id:
-                    type: string
-                type: object
+                $ref: "#/components/schemas/ErrorResponse"
           description: Unauthorized
-          headers:
-            Cache-Control:
-              schema:
-                type: string
         "403":
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Forbidden
-        "409":
-          content:
-            application/json:
-              schema:
-                properties:
-                  error_code:
-                    type: string
-                  expired_at:
-                    format: int64
-                    type: integer
-                  msg:
-                    type: string
-                  retry_at:
-                    format: int64
-                    type: integer
-                  server_time:
-                    format: int64
-                    type: integer
-                  verification_id:
-                    type: string
-                type: object
-          description: Conflict
-          headers:
-            Cache-Control:
-              schema:
-                type: string
         "429":
           content:
             application/json:
@@ -4779,117 +4618,11 @@ paths:
           content:
             application/json:
               schema:
-                properties:
-                  error_code:
-                    type: string
-                  expired_at:
-                    format: int64
-                    type: integer
-                  msg:
-                    type: string
-                  retry_at:
-                    format: int64
-                    type: integer
-                  server_time:
-                    format: int64
-                    type: integer
-                  verification_id:
-                    type: string
-                type: object
+                $ref: "#/components/schemas/ErrorResponse"
           description: Service Unavailable
-          headers:
-            Cache-Control:
-              schema:
-                type: string
       security:
         - bearerAuth: []
       summary: POST /email/unbind/request
-      tags:
-        - Auth
-  /email/unbind/status:
-    get:
-      operationId: getEmailUnbindStatus
-      parameters:
-        - in: query
-          name: browser_uuid
-          schema:
-            type: string
-        - in: header
-          name: X-Auth-Scope
-          schema:
-            type: string
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                nullable: true
-                properties:
-                  bound:
-                    type: boolean
-                  can_send:
-                    type: boolean
-                  expired_at:
-                    format: int64
-                    type: integer
-                  fallback:
-                    type: string
-                  retry_at:
-                    format: int64
-                    type: integer
-                  server_time:
-                    format: int64
-                    type: integer
-                  verification_id:
-                    type: string
-                type: object
-          description: OK
-          headers:
-            Cache-Control:
-              schema:
-                type: string
-            Retry-After:
-              schema:
-                type: string
-        "400":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: Bad Request
-        "401":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: Unauthorized
-        "403":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: Forbidden
-        "429":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: Too Many Requests
-        "500":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: Internal Server Error
-        "503":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: Service Unavailable
-      security:
-        - bearerAuth: []
-      summary: GET /email/unbind/status
       tags:
         - Auth
   /healthz:
@@ -4955,6 +4688,9 @@ paths:
                         type: string
                       password_reset_skipped:
                         type: boolean
+                      security_frozen_until:
+                        format: int64
+                        type: integer
                       timezone:
                         type: string
                       totp_enrollment_skipped:
@@ -4994,10 +4730,6 @@ paths:
                         type: array
                       permission_scope:
                         type: string
-                      permission_scopes:
-                        items:
-                          type: string
-                        type: array
                       profile_actions:
                         items:
                           type: string
@@ -5042,26 +4774,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Bad Request
-          headers:
-            Cache-Control:
-              schema:
-                type: string
         "401":
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Unauthorized
-        "403":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: Forbidden
-          headers:
-            Cache-Control:
-              schema:
-                type: string
         "500":
           content:
             application/json:
@@ -5100,15 +4818,6 @@ paths:
                     totp_enrollment_skipped:
                       type: boolean
                     ui_preferences:
-                      properties:
-                        vben_pc:
-                          properties:
-                            theme:
-                              properties:
-                                radius:
-                                  type: string
-                              type: object
-                          type: object
                       type: object
                   type: object
               type: object
@@ -5121,17 +4830,6 @@ paths:
                 nullable: true
                 properties:
                   ui_preferences:
-                    properties:
-                      vben_pc:
-                        properties:
-                          theme:
-                            properties:
-                              mode:
-                                type: string
-                              radius:
-                                type: string
-                            type: object
-                        type: object
                     type: object
                 type: object
           description: OK
@@ -5149,45 +4847,13 @@ paths:
           content:
             application/json:
               schema:
-                properties:
-                  error_code:
-                    type: string
-                  expired_at:
-                    format: int64
-                    type: integer
-                  msg:
-                    type: string
-                  retry_at:
-                    format: int64
-                    type: integer
-                  server_time:
-                    format: int64
-                    type: integer
-                  verification_id:
-                    type: string
-                type: object
+                $ref: "#/components/schemas/ErrorResponse"
           description: Unauthorized
         "403":
           content:
             application/json:
               schema:
-                properties:
-                  error_code:
-                    type: string
-                  expired_at:
-                    format: int64
-                    type: integer
-                  msg:
-                    type: string
-                  retry_at:
-                    format: int64
-                    type: integer
-                  server_time:
-                    format: int64
-                    type: integer
-                  verification_id:
-                    type: string
-                type: object
+                $ref: "#/components/schemas/ErrorResponse"
           description: Forbidden
         "429":
           content:
@@ -5210,47 +4876,6 @@ paths:
       security:
         - bearerAuth: []
       summary: PATCH /info
-      tags:
-        - Auth
-  /logout:
-    post:
-      operationId: postLogout
-      parameters:
-        - in: header
-          name: X-Auth-Scope
-          schema:
-            type: string
-      requestBody:
-        content:
-          application/json:
-            schema:
-              properties:
-                refresh_token:
-                  type: string
-              type: object
-        required: true
-      responses:
-        "200":
-          description: OK
-          headers:
-            Cache-Control:
-              schema:
-                type: string
-        "400":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: Bad Request
-        "500":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: Internal Server Error
-      security:
-        - bearerAuth: []
-      summary: POST /logout
       tags:
         - Auth
   /mail-template:
@@ -5277,7 +4902,7 @@ paths:
           name: s
           schema:
             default: 1
-            description: Values outside 1..10000 return an empty list.
+            description: Values outside 1..1000 return an empty list.
             format: int32
             type: integer
             x-pagination: s
@@ -5321,6 +4946,10 @@ paths:
                           type: integer
                         name:
                           type: string
+                        names:
+                          additionalProperties:
+                            type: string
+                          type: object
                         published_version:
                           format: int64
                           type: integer
@@ -5375,6 +5004,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Conflict
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Too Many Requests
         "500":
           content:
             application/json:
@@ -5424,35 +5059,11 @@ paths:
                       text:
                         type: string
                     type: object
-                  properties:
-                    en-US:
-                      properties:
-                        html:
-                          type: string
-                        preview_values:
-                          type: object
-                        subject:
-                          type: string
-                        text:
-                          type: string
-                      type: object
-                    zh-CN:
-                      properties:
-                        html:
-                          type: string
-                        preview_values:
-                          properties:
-                            code:
-                              type: string
-                          type: object
-                        subject:
-                          type: string
-                        text:
-                          type: string
-                      type: object
                   type: object
-                name:
-                  type: string
+                names:
+                  additionalProperties:
+                    type: string
+                  type: object
                 template_id:
                   type: string
               type: object
@@ -5479,32 +5090,6 @@ paths:
                         text:
                           type: string
                       type: object
-                    properties:
-                      en-US:
-                        properties:
-                          html:
-                            type: string
-                          preview_values:
-                            type: object
-                          subject:
-                            type: string
-                          text:
-                            type: string
-                        type: object
-                      zh-CN:
-                        properties:
-                          html:
-                            type: string
-                          preview_values:
-                            properties:
-                              code:
-                                type: string
-                            type: object
-                          subject:
-                            type: string
-                          text:
-                            type: string
-                        type: object
                     type: object
                   created_at:
                     format: int64
@@ -5516,6 +5101,10 @@ paths:
                     type: integer
                   name:
                     type: string
+                  names:
+                    additionalProperties:
+                      type: string
+                    type: object
                   published_version:
                     format: int64
                     type: integer
@@ -5559,6 +5148,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Conflict
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Too Many Requests
         "500":
           content:
             application/json:
@@ -5635,6 +5230,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Conflict
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Too Many Requests
         "500":
           content:
             application/json:
@@ -5687,32 +5288,6 @@ paths:
                         text:
                           type: string
                       type: object
-                    properties:
-                      en-US:
-                        properties:
-                          html:
-                            type: string
-                          preview_values:
-                            type: object
-                          subject:
-                            type: string
-                          text:
-                            type: string
-                        type: object
-                      zh-CN:
-                        properties:
-                          html:
-                            type: string
-                          preview_values:
-                            properties:
-                              code:
-                                type: string
-                            type: object
-                          subject:
-                            type: string
-                          text:
-                            type: string
-                        type: object
                     type: object
                   created_at:
                     format: int64
@@ -5724,6 +5299,10 @@ paths:
                     type: integer
                   name:
                     type: string
+                  names:
+                    additionalProperties:
+                      type: string
+                    type: object
                   published_version:
                     format: int64
                     type: integer
@@ -5767,6 +5346,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Conflict
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Too Many Requests
         "500":
           content:
             application/json:
@@ -5797,6 +5382,18 @@ paths:
           name: X-Auth-Scope
           schema:
             type: string
+        - in: header
+          name: X-Step-Up-Challenge
+          schema:
+            type: string
+        - in: header
+          name: X-Step-Up-Credential
+          schema:
+            type: string
+        - in: header
+          name: X-TOTP-Code
+          schema:
+            type: string
       requestBody:
         content:
           application/json:
@@ -5824,9 +5421,11 @@ paths:
                 discard_draft:
                   nullable: true
                   type: boolean
-                name:
+                names:
+                  additionalProperties:
+                    type: string
                   nullable: true
-                  type: string
+                  type: object
                 revision:
                   format: int64
                   type: integer
@@ -5857,32 +5456,6 @@ paths:
                         text:
                           type: string
                       type: object
-                    properties:
-                      en-US:
-                        properties:
-                          html:
-                            type: string
-                          preview_values:
-                            type: object
-                          subject:
-                            type: string
-                          text:
-                            type: string
-                        type: object
-                      zh-CN:
-                        properties:
-                          html:
-                            type: string
-                          preview_values:
-                            properties:
-                              code:
-                                type: string
-                            type: object
-                          subject:
-                            type: string
-                          text:
-                            type: string
-                        type: object
                     type: object
                   created_at:
                     format: int64
@@ -5894,6 +5467,10 @@ paths:
                     type: integer
                   name:
                     type: string
+                  names:
+                    additionalProperties:
+                      type: string
+                    type: object
                   published_version:
                     format: int64
                     type: integer
@@ -5937,6 +5514,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Conflict
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Too Many Requests
         "500":
           content:
             application/json:
@@ -6016,32 +5599,6 @@ paths:
                         text:
                           type: string
                       type: object
-                    properties:
-                      en-US:
-                        properties:
-                          html:
-                            type: string
-                          preview_values:
-                            type: object
-                          subject:
-                            type: string
-                          text:
-                            type: string
-                        type: object
-                      zh-CN:
-                        properties:
-                          html:
-                            type: string
-                          preview_values:
-                            properties:
-                              code:
-                                type: string
-                            type: object
-                          subject:
-                            type: string
-                          text:
-                            type: string
-                        type: object
                     type: object
                   created_at:
                     format: int64
@@ -6053,6 +5610,10 @@ paths:
                     type: integer
                   name:
                     type: string
+                  names:
+                    additionalProperties:
+                      type: string
+                    type: object
                   published_version:
                     format: int64
                     type: integer
@@ -6096,6 +5657,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Conflict
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Too Many Requests
         "500":
           content:
             application/json:
@@ -6155,9 +5722,6 @@ paths:
                     preview_values:
                       additionalProperties:
                         type: string
-                      properties:
-                        code:
-                          type: string
                       type: object
                     subject:
                       type: string
@@ -6169,9 +5733,6 @@ paths:
                 values:
                   additionalProperties:
                     type: string
-                  properties:
-                    code:
-                      type: string
                   type: object
               type: object
         required: true
@@ -6208,6 +5769,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Conflict
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Too Many Requests
         "500":
           content:
             application/json:
@@ -6271,6 +5838,10 @@ paths:
                       type: integer
                     name:
                       type: string
+                    names:
+                      additionalProperties:
+                        type: string
+                      type: object
                     published_by:
                       format: int64
                       type: integer
@@ -6310,6 +5881,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Conflict
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Too Many Requests
         "500":
           content:
             application/json:
@@ -6369,32 +5946,6 @@ paths:
                         text:
                           type: string
                       type: object
-                    properties:
-                      en-US:
-                        properties:
-                          html:
-                            type: string
-                          preview_values:
-                            type: object
-                          subject:
-                            type: string
-                          text:
-                            type: string
-                        type: object
-                      zh-CN:
-                        properties:
-                          html:
-                            type: string
-                          preview_values:
-                            properties:
-                              code:
-                                type: string
-                            type: object
-                          subject:
-                            type: string
-                          text:
-                            type: string
-                        type: object
                     type: object
                   created_at:
                     format: int64
@@ -6404,6 +5955,10 @@ paths:
                     type: integer
                   name:
                     type: string
+                  names:
+                    additionalProperties:
+                      type: string
+                    type: object
                   published_by:
                     format: int64
                     type: integer
@@ -6442,6 +5997,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Conflict
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Too Many Requests
         "500":
           content:
             application/json:
@@ -6459,6 +6020,507 @@ paths:
       summary: GET /mail-template/{id}/version/{version}
       tags:
         - Mailtemplate
+  /metadata:
+    get:
+      operationId: getMetadata
+      parameters:
+        - in: header
+          name: X-Auth-Scope
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                nullable: true
+                properties:
+                  revisions:
+                    properties:
+                      core:
+                        format: int32
+                        type: integer
+                      locales:
+                        additionalProperties:
+                          format: int32
+                          type: integer
+                        type: object
+                      scopes:
+                        additionalProperties:
+                          format: int32
+                          type: integer
+                        type: object
+                    type: object
+                  scope_access:
+                    nullable: true
+                    properties:
+                      all:
+                        type: boolean
+                      scopes:
+                        items:
+                          type: string
+                        type: array
+                    type: object
+                  updated_at:
+                    format: int64
+                    type: integer
+                  value:
+                    properties:
+                      default_locale:
+                        type: string
+                      group_defaults:
+                        additionalProperties:
+                          type: boolean
+                        type: object
+                      group_order:
+                        items:
+                          type: string
+                        type: array
+                      locales:
+                        items:
+                          properties:
+                            enabled:
+                              type: boolean
+                            name:
+                              type: string
+                            tag:
+                              type: string
+                          type: object
+                        type: array
+                      messages:
+                        type: object
+                      metadata: {}
+                      operations:
+                        items:
+                          type: string
+                        type: array
+                      resource_catalog:
+                        properties:
+                          buttons:
+                            additionalProperties:
+                              properties:
+                                btn:
+                                  items:
+                                    type: string
+                                  type: array
+                                entry_keys:
+                                  items:
+                                    type: string
+                                  type: array
+                                grpc:
+                                  items:
+                                    type: string
+                                  type: array
+                                http:
+                                  items:
+                                    properties:
+                                      method:
+                                        type: string
+                                      path:
+                                        type: string
+                                    type: object
+                                  type: array
+                              type: object
+                            type: object
+                          resources:
+                            additionalProperties:
+                              properties:
+                                child_order:
+                                  items:
+                                    properties:
+                                      key:
+                                        type: string
+                                      kind:
+                                        type: string
+                                    type: object
+                                  type: array
+                                entries:
+                                  additionalProperties:
+                                    properties:
+                                      parent_menu_key:
+                                        type: string
+                                      path:
+                                        type: string
+                                    type: object
+                                  type: object
+                                frontend_visible:
+                                  nullable: true
+                                  type: boolean
+                                kind:
+                                  type: string
+                                operations:
+                                  additionalProperties:
+                                    properties:
+                                      button_keys:
+                                        items:
+                                          type: string
+                                        type: array
+                                      entry_keys:
+                                        items:
+                                          type: string
+                                        type: array
+                                    type: object
+                                  type: object
+                                parent:
+                                  type: string
+                                permission_group:
+                                  type: string
+                                permission_scope:
+                                  type: string
+                                reference_operations:
+                                  additionalProperties:
+                                    items:
+                                      type: string
+                                    type: array
+                                  type: object
+                                references:
+                                  items:
+                                    type: string
+                                  type: array
+                                sort:
+                                  format: int64
+                                  type: integer
+                              type: object
+                            type: object
+                        type: object
+                      schema_version:
+                        format: int64
+                        type: integer
+                      scopes:
+                        items:
+                          properties:
+                            enabled:
+                              type: boolean
+                            key:
+                              type: string
+                          type: object
+                        type: array
+                    type: object
+                type: object
+          description: OK
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Not Found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Internal Server Error
+      security:
+        - bearerAuth: []
+      summary: GET /metadata
+      tags:
+        - Metadata
+    patch:
+      operationId: patchMetadata
+      parameters:
+        - in: header
+          name: X-Auth-Scope
+          schema:
+            type: string
+        - in: header
+          name: X-Step-Up-Challenge
+          schema:
+            type: string
+        - in: header
+          name: X-Step-Up-Credential
+          schema:
+            type: string
+        - in: header
+          name: X-TOTP-Code
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                default_locale:
+                  nullable: true
+                  type: string
+                expected_revisions:
+                  nullable: true
+                  properties:
+                    core:
+                      format: int32
+                      type: integer
+                    locales:
+                      additionalProperties:
+                        format: int32
+                        type: integer
+                      type: object
+                    scopes:
+                      additionalProperties:
+                        format: int32
+                        type: integer
+                      type: object
+                  type: object
+                feature_renames:
+                  additionalProperties:
+                    type: string
+                  type: object
+                group_defaults_patch:
+                  additionalProperties:
+                    nullable: true
+                    type: boolean
+                  type: object
+                group_order:
+                  items:
+                    type: string
+                  nullable: true
+                  type: array
+                group_renames:
+                  additionalProperties:
+                    type: string
+                  type: object
+                locales:
+                  items:
+                    properties:
+                      enabled:
+                        type: boolean
+                      name:
+                        type: string
+                      tag:
+                        type: string
+                    type: object
+                  nullable: true
+                  type: array
+                messages_patch:
+                  type: object
+                metadata_patch: {}
+                resource_catalog_patch:
+                  nullable: true
+                  properties:
+                    buttons:
+                      type: object
+                    resources:
+                      type: object
+                  type: object
+                resource_renames:
+                  additionalProperties:
+                    type: string
+                  type: object
+                scopes:
+                  items:
+                    properties:
+                      enabled:
+                        type: boolean
+                      key:
+                        type: string
+                    type: object
+                  nullable: true
+                  type: array
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                nullable: true
+                properties:
+                  revisions:
+                    properties:
+                      core:
+                        format: int32
+                        type: integer
+                      locales:
+                        additionalProperties:
+                          format: int32
+                          type: integer
+                        type: object
+                      scopes:
+                        additionalProperties:
+                          format: int32
+                          type: integer
+                        type: object
+                    type: object
+                  scope_access:
+                    nullable: true
+                    properties:
+                      all:
+                        type: boolean
+                      scopes:
+                        items:
+                          type: string
+                        type: array
+                    type: object
+                  updated_at:
+                    format: int64
+                    type: integer
+                  value:
+                    properties:
+                      default_locale:
+                        type: string
+                      group_defaults:
+                        additionalProperties:
+                          type: boolean
+                        type: object
+                      group_order:
+                        items:
+                          type: string
+                        type: array
+                      locales:
+                        items:
+                          properties:
+                            enabled:
+                              type: boolean
+                            name:
+                              type: string
+                            tag:
+                              type: string
+                          type: object
+                        type: array
+                      messages:
+                        type: object
+                      metadata: {}
+                      operations:
+                        items:
+                          type: string
+                        type: array
+                      resource_catalog:
+                        properties:
+                          buttons:
+                            additionalProperties:
+                              properties:
+                                btn:
+                                  items:
+                                    type: string
+                                  type: array
+                                entry_keys:
+                                  items:
+                                    type: string
+                                  type: array
+                                grpc:
+                                  items:
+                                    type: string
+                                  type: array
+                                http:
+                                  items:
+                                    properties:
+                                      method:
+                                        type: string
+                                      path:
+                                        type: string
+                                    type: object
+                                  type: array
+                              type: object
+                            type: object
+                          resources:
+                            additionalProperties:
+                              properties:
+                                child_order:
+                                  items:
+                                    properties:
+                                      key:
+                                        type: string
+                                      kind:
+                                        type: string
+                                    type: object
+                                  type: array
+                                entries:
+                                  additionalProperties:
+                                    properties:
+                                      parent_menu_key:
+                                        type: string
+                                      path:
+                                        type: string
+                                    type: object
+                                  type: object
+                                frontend_visible:
+                                  nullable: true
+                                  type: boolean
+                                kind:
+                                  type: string
+                                operations:
+                                  additionalProperties:
+                                    properties:
+                                      button_keys:
+                                        items:
+                                          type: string
+                                        type: array
+                                      entry_keys:
+                                        items:
+                                          type: string
+                                        type: array
+                                    type: object
+                                  type: object
+                                parent:
+                                  type: string
+                                permission_group:
+                                  type: string
+                                permission_scope:
+                                  type: string
+                                reference_operations:
+                                  additionalProperties:
+                                    items:
+                                      type: string
+                                    type: array
+                                  type: object
+                                references:
+                                  items:
+                                    type: string
+                                  type: array
+                                sort:
+                                  format: int64
+                                  type: integer
+                              type: object
+                            type: object
+                        type: object
+                      schema_version:
+                        format: int64
+                        type: integer
+                      scopes:
+                        items:
+                          properties:
+                            enabled:
+                              type: boolean
+                            key:
+                              type: string
+                          type: object
+                        type: array
+                    type: object
+                type: object
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Conflict
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Internal Server Error
+      security:
+        - bearerAuth: []
+      summary: PATCH /metadata
+      tags:
+        - Metadata
   /msg:
     post:
       operationId: postMsg
@@ -6553,6 +6615,10 @@ paths:
                   updated_at:
                     format: int64
                     type: integer
+                  withdrawn_at:
+                    format: int64
+                    nullable: true
+                    type: integer
                 type: object
           description: OK
         "400":
@@ -6623,7 +6689,7 @@ paths:
           name: s
           schema:
             default: 1
-            description: Values outside 1..10000 return an empty list.
+            description: Values outside 1..1000 return an empty list.
             format: int32
             type: integer
             x-pagination: s
@@ -6699,6 +6765,10 @@ paths:
                           type: string
                         updated_at:
                           format: int64
+                          type: integer
+                        withdrawn_at:
+                          format: int64
+                          nullable: true
                           type: integer
                       type: object
                     type: array
@@ -6915,6 +6985,10 @@ paths:
                   updated_at:
                     format: int64
                     type: integer
+                  withdrawn_at:
+                    format: int64
+                    nullable: true
+                    type: integer
                 type: object
           description: OK
         "400":
@@ -7080,7 +7154,7 @@ paths:
           name: s
           schema:
             default: 1
-            description: Values outside 1..10000 return an empty list.
+            description: Values outside 1..1000 return an empty list.
             format: int32
             type: integer
             x-pagination: s
@@ -7157,6 +7231,10 @@ paths:
                         updated_at:
                           format: int64
                           type: integer
+                        withdrawn_at:
+                          format: int64
+                          nullable: true
+                          type: integer
                       type: object
                     type: array
                   p:
@@ -7216,22 +7294,6 @@ paths:
                     additionalProperties:
                       format: int64
                       type: integer
-                    properties:
-                      all:
-                        format: int64
-                        type: integer
-                      latest_published_at:
-                        format: int64
-                        type: integer
-                      notice:
-                        format: int64
-                        type: integer
-                      system:
-                        format: int64
-                        type: integer
-                      targeted:
-                        format: int64
-                        type: integer
                     type: object
                   groups:
                     items:
@@ -7414,6 +7476,10 @@ paths:
                   updated_at:
                     format: int64
                     type: integer
+                  withdrawn_at:
+                    format: int64
+                    nullable: true
+                    type: integer
                 type: object
           description: OK
         "400":
@@ -7481,16 +7547,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Unauthorized
-        "403":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: Forbidden
-          headers:
-            Cache-Control:
-              schema:
-                type: string
         "404":
           content:
             application/json:
@@ -7522,10 +7578,6 @@ paths:
             type: string
         - in: header
           name: X-Original-Resource
-          schema:
-            type: string
-        - in: header
-          name: X-Original-URI
           schema:
             type: string
         - in: header
@@ -7569,10 +7621,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Forbidden
-          headers:
-            Cache-Control:
-              schema:
-                type: string
         "429":
           content:
             application/json:
@@ -7674,10 +7722,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Bad Request
-          headers:
-            Cache-Control:
-              schema:
-                type: string
         "401":
           content:
             application/json:
@@ -7779,10 +7823,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Bad Request
-          headers:
-            Cache-Control:
-              schema:
-                type: string
         "500":
           content:
             application/json:
@@ -7845,10 +7885,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Bad Request
-          headers:
-            Cache-Control:
-              schema:
-                type: string
         "500":
           content:
             application/json:
@@ -7856,6 +7892,179 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Internal Server Error
       summary: POST /pub/challenge
+      tags:
+        - Auth
+  /pub/email/recovery/confirm:
+    post:
+      operationId: postPubEmailRecoveryConfirm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                challenge_id:
+                  type: string
+                credential:
+                  type: string
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                nullable: true
+                properties:
+                  account:
+                    type: string
+                  frozen_until:
+                    format: int64
+                    type: integer
+                  restored_email:
+                    type: string
+                  totp_reset:
+                    type: boolean
+                type: object
+          description: OK
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            Retry-After:
+              schema:
+                type: string
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Forbidden
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Too Many Requests
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Service Unavailable
+      summary: POST /pub/email/recovery/confirm
+      tags:
+        - Auth
+  /pub/email/recovery/inspect:
+    post:
+      operationId: postPubEmailRecoveryInspect
+      parameters:
+        - in: query
+          name: ui
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                token:
+                  type: string
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                nullable: true
+                properties:
+                  account:
+                    type: string
+                  action:
+                    type: string
+                  current_email:
+                    type: string
+                  expired_at:
+                    format: int64
+                    type: integer
+                  freeze_duration_ms:
+                    format: int64
+                    type: integer
+                  language:
+                    type: string
+                  occurred_at:
+                    format: int64
+                    type: integer
+                  restore_email:
+                    type: string
+                  status:
+                    type: string
+                  ui_preferences:
+                    type: object
+                type: object
+          description: OK
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            Retry-After:
+              schema:
+                type: string
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Forbidden
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Too Many Requests
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Service Unavailable
+      summary: POST /pub/email/recovery/inspect
       tags:
         - Auth
   /pub/email/unbind:
@@ -7893,10 +8102,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Bad Request
-          headers:
-            Cache-Control:
-              schema:
-                type: string
         "401":
           content:
             application/json:
@@ -7909,32 +8114,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Forbidden
-        "409":
-          content:
-            application/json:
-              schema:
-                properties:
-                  error_code:
-                    type: string
-                  expired_at:
-                    format: int64
-                    type: integer
-                  msg:
-                    type: string
-                  retry_at:
-                    format: int64
-                    type: integer
-                  server_time:
-                    format: int64
-                    type: integer
-                  verification_id:
-                    type: string
-                type: object
-          description: Conflict
-          headers:
-            Cache-Control:
-              schema:
-                type: string
         "429":
           content:
             application/json:
@@ -7956,6 +8135,91 @@ paths:
       summary: POST /pub/email/unbind
       tags:
         - Auth
+  /pub/email/unbind/inspect:
+    post:
+      operationId: postPubEmailUnbindInspect
+      parameters:
+        - in: query
+          name: ui
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                token:
+                  type: string
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                nullable: true
+                properties:
+                  account:
+                    type: string
+                  email:
+                    type: string
+                  expired_at:
+                    format: int64
+                    type: integer
+                  language:
+                    type: string
+                  status:
+                    type: string
+                  ui_preferences:
+                    type: object
+                type: object
+          description: OK
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            Retry-After:
+              schema:
+                type: string
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Forbidden
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Too Many Requests
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Service Unavailable
+      summary: POST /pub/email/unbind/inspect
+      tags:
+        - Auth
   /pub/i18n:
     get:
       operationId: getPubI18n
@@ -7972,6 +8236,10 @@ paths:
                 properties:
                   default_locale:
                     type: string
+                  enabled_scopes:
+                    items:
+                      type: string
+                    type: array
                   group_order:
                     items:
                       type: string
@@ -7995,13 +8263,7 @@ paths:
                             type: string
                           type: object
                         frontend: {}
-                        shared: {}
                       type: object
-                    properties:
-                      en-US:
-                        type: object
-                      zh-CN:
-                        type: object
                     type: object
                   operations:
                     items:
@@ -8092,94 +8354,30 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Bad Request
-          headers:
-            Cache-Control:
-              schema:
-                type: string
-            X-Verification-Required:
-              schema:
-                type: string
         "401":
           content:
             application/json:
               schema:
-                properties:
-                  captcha:
-                    nullable: true
-                    properties:
-                      captcha_id:
-                        type: string
-                      captcha_image:
-                        type: string
-                      expired_at:
-                        format: int64
-                        type: integer
-                      height:
-                        format: int64
-                        type: integer
-                      hint_text:
-                        type: string
-                      target_count:
-                        format: int64
-                        type: integer
-                      width:
-                        format: int64
-                        type: integer
-                    type: object
-                  captcha_required:
-                    type: boolean
-                  error_code:
-                    type: string
-                  msg:
-                    type: string
-                type: object
+                $ref: "#/components/schemas/ErrorResponse"
           description: Unauthorized
-          headers:
-            Cache-Control:
-              schema:
-                type: string
         "403":
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Forbidden
-          headers:
-            Cache-Control:
-              schema:
-                type: string
-            X-Mfa-Expires-At:
-              schema:
-                type: string
-            X-Mfa-Ticket:
-              schema:
-                type: string
-            X-Verification-Required:
-              schema:
-                type: string
         "429":
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Too Many Requests
-          headers:
-            Cache-Control:
-              schema:
-                type: string
-            X-Verification-Required:
-              schema:
-                type: string
         "500":
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Internal Server Error
-          headers:
-            Cache-Control:
-              schema:
-                type: string
         "503":
           content:
             application/json:
@@ -8251,52 +8449,8 @@ paths:
           content:
             application/json:
               schema:
-                properties:
-                  captcha:
-                    nullable: true
-                    properties:
-                      captcha_id:
-                        type: string
-                      captcha_image:
-                        type: string
-                      expired_at:
-                        format: int64
-                        type: integer
-                      height:
-                        format: int64
-                        type: integer
-                      hint_text:
-                        type: string
-                      target_count:
-                        format: int64
-                        type: integer
-                      width:
-                        format: int64
-                        type: integer
-                    type: object
-                  captcha_required:
-                    type: boolean
-                  error_code:
-                    type: string
-                  expired_at:
-                    format: int64
-                    type: integer
-                  msg:
-                    type: string
-                  retry_at:
-                    format: int64
-                    type: integer
-                  server_time:
-                    format: int64
-                    type: integer
-                  verification_id:
-                    type: string
-                type: object
+                $ref: "#/components/schemas/ErrorResponse"
           description: Bad Request
-          headers:
-            Cache-Control:
-              schema:
-                type: string
         "401":
           content:
             application/json:
@@ -8313,31 +8467,8 @@ paths:
           content:
             application/json:
               schema:
-                properties:
-                  error_code:
-                    type: string
-                  expired_at:
-                    format: int64
-                    type: integer
-                  msg:
-                    type: string
-                  retry_at:
-                    format: int64
-                    type: integer
-                  server_time:
-                    format: int64
-                    type: integer
-                  verification_id:
-                    type: string
-                type: object
+                $ref: "#/components/schemas/ErrorResponse"
           description: Too Many Requests
-          headers:
-            Cache-Control:
-              schema:
-                type: string
-            Retry-After:
-              schema:
-                type: string
         "500":
           content:
             application/json:
@@ -8351,208 +8482,6 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Service Unavailable
       summary: POST /pub/login/email-code
-      tags:
-        - Auth
-  /pub/login/email-code/status:
-    get:
-      operationId: getPubLoginEmailCodeStatus
-      parameters:
-        - in: query
-          name: browser_uuid
-          schema:
-            type: string
-        - in: query
-          name: username
-          schema:
-            type: string
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                nullable: true
-                properties:
-                  expired_at:
-                    format: int64
-                    type: integer
-                  retry_at:
-                    format: int64
-                    type: integer
-                  server_time:
-                    format: int64
-                    type: integer
-                  verification_id:
-                    type: string
-                type: object
-          description: OK
-          headers:
-            Cache-Control:
-              schema:
-                type: string
-            Retry-After:
-              schema:
-                type: string
-        "400":
-          content:
-            application/json:
-              schema:
-                properties:
-                  error_code:
-                    type: string
-                  expired_at:
-                    format: int64
-                    type: integer
-                  msg:
-                    type: string
-                  retry_at:
-                    format: int64
-                    type: integer
-                  server_time:
-                    format: int64
-                    type: integer
-                  verification_id:
-                    type: string
-                type: object
-          description: Bad Request
-          headers:
-            Cache-Control:
-              schema:
-                type: string
-        "401":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: Unauthorized
-        "403":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: Forbidden
-        "429":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: Too Many Requests
-        "500":
-          content:
-            application/json:
-              schema:
-                properties:
-                  error_code:
-                    type: string
-                  expired_at:
-                    format: int64
-                    type: integer
-                  msg:
-                    type: string
-                  retry_at:
-                    format: int64
-                    type: integer
-                  server_time:
-                    format: int64
-                    type: integer
-                  verification_id:
-                    type: string
-                type: object
-          description: Internal Server Error
-          headers:
-            Cache-Control:
-              schema:
-                type: string
-        "503":
-          content:
-            application/json:
-              schema:
-                properties:
-                  error_code:
-                    type: string
-                  expired_at:
-                    format: int64
-                    type: integer
-                  msg:
-                    type: string
-                  retry_at:
-                    format: int64
-                    type: integer
-                  server_time:
-                    format: int64
-                    type: integer
-                  verification_id:
-                    type: string
-                type: object
-          description: Service Unavailable
-          headers:
-            Cache-Control:
-              schema:
-                type: string
-      summary: GET /pub/login/email-code/status
-      tags:
-        - Auth
-  /pub/login/verification:
-    get:
-      operationId: getPubLoginVerification
-      parameters:
-        - in: query
-          name: username
-          schema:
-            type: string
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                nullable: true
-                properties:
-                  captcha:
-                    nullable: true
-                    properties:
-                      captcha_id:
-                        type: string
-                      captcha_image:
-                        type: string
-                      expired_at:
-                        format: int64
-                        type: integer
-                      height:
-                        format: int64
-                        type: integer
-                      hint_text:
-                        type: string
-                      target_count:
-                        format: int64
-                        type: integer
-                      width:
-                        format: int64
-                        type: integer
-                    type: object
-                  captcha_required:
-                    type: boolean
-                type: object
-          description: OK
-          headers:
-            Cache-Control:
-              schema:
-                type: string
-        "400":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: Bad Request
-          headers:
-            Cache-Control:
-              schema:
-                type: string
-        "500":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: Internal Server Error
-      summary: GET /pub/login/verification
       tags:
         - Auth
   /pub/logout:
@@ -8580,10 +8509,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Bad Request
-          headers:
-            Cache-Control:
-              schema:
-                type: string
         "500":
           content:
             application/json:
@@ -8622,32 +8547,14 @@ paths:
                           type: string
                       type: object
                     type: array
+                  msg_broadcast_expiry_days:
+                    format: int64
+                    type: integer
                   registration_enabled:
                     type: boolean
                   totp_enabled:
                     type: boolean
                   ui_preferences:
-                    properties:
-                      art_pc:
-                        properties:
-                          theme:
-                            properties:
-                              mode:
-                                type: string
-                              radius:
-                                type: string
-                            type: object
-                        type: object
-                      vben_pc:
-                        properties:
-                          theme:
-                            properties:
-                              mode:
-                                type: string
-                              radius:
-                                type: string
-                            type: object
-                        type: object
                     type: object
                 type: object
           description: OK
@@ -8661,20 +8568,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Bad Request
-          headers:
-            Cache-Control:
-              schema:
-                type: string
         "500":
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Internal Server Error
-          headers:
-            Cache-Control:
-              schema:
-                type: string
       summary: GET /pub/opt
       tags:
         - Auth
@@ -8716,10 +8615,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Bad Request
-          headers:
-            Cache-Control:
-              schema:
-                type: string
         "401":
           content:
             application/json:
@@ -8756,36 +8651,7 @@ paths:
           content:
             application/json:
               schema:
-                properties:
-                  captcha:
-                    nullable: true
-                    properties:
-                      captcha_id:
-                        type: string
-                      captcha_image:
-                        type: string
-                      expired_at:
-                        format: int64
-                        type: integer
-                      height:
-                        format: int64
-                        type: integer
-                      hint_text:
-                        type: string
-                      target_count:
-                        format: int64
-                        type: integer
-                      width:
-                        format: int64
-                        type: integer
-                    type: object
-                  captcha_required:
-                    type: boolean
-                  error_code:
-                    type: string
-                  msg:
-                    type: string
-                type: object
+                $ref: "#/components/schemas/ErrorResponse"
           description: Bad Request
         "404":
           content:
@@ -8889,10 +8755,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Bad Request
-          headers:
-            Cache-Control:
-              schema:
-                type: string
         "401":
           content:
             application/json:
@@ -8986,10 +8848,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Bad Request
-          headers:
-            Cache-Control:
-              schema:
-                type: string
         "401":
           content:
             application/json:
@@ -9150,28 +9008,8 @@ paths:
           content:
             application/json:
               schema:
-                properties:
-                  error_code:
-                    type: string
-                  expired_at:
-                    format: int64
-                    type: integer
-                  msg:
-                    type: string
-                  retry_at:
-                    format: int64
-                    type: integer
-                  server_time:
-                    format: int64
-                    type: integer
-                  verification_id:
-                    type: string
-                type: object
+                $ref: "#/components/schemas/ErrorResponse"
           description: Bad Request
-          headers:
-            Cache-Control:
-              schema:
-                type: string
         "401":
           content:
             application/json:
@@ -9222,7 +9060,6 @@ paths:
                         name:
                           additionalProperties:
                             type: string
-                          nullable: true
                           type: object
                         region:
                           type: string
@@ -9245,10 +9082,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Internal Server Error
-          headers:
-            Cache-Control:
-              schema:
-                type: string
       summary: GET /pub/timezones
       tags:
         - Auth
@@ -9298,28 +9131,8 @@ paths:
           content:
             application/json:
               schema:
-                properties:
-                  error_code:
-                    type: string
-                  expired_at:
-                    format: int64
-                    type: integer
-                  msg:
-                    type: string
-                  retry_at:
-                    format: int64
-                    type: integer
-                  server_time:
-                    format: int64
-                    type: integer
-                  verification_id:
-                    type: string
-                type: object
+                $ref: "#/components/schemas/ErrorResponse"
           description: Bad Request
-          headers:
-            Cache-Control:
-              schema:
-                type: string
         "401":
           content:
             application/json:
@@ -9403,28 +9216,8 @@ paths:
           content:
             application/json:
               schema:
-                properties:
-                  error_code:
-                    type: string
-                  expired_at:
-                    format: int64
-                    type: integer
-                  msg:
-                    type: string
-                  retry_at:
-                    format: int64
-                    type: integer
-                  server_time:
-                    format: int64
-                    type: integer
-                  verification_id:
-                    type: string
-                type: object
+                $ref: "#/components/schemas/ErrorResponse"
           description: Bad Request
-          headers:
-            Cache-Control:
-              schema:
-                type: string
         "401":
           content:
             application/json:
@@ -9453,28 +9246,8 @@ paths:
           content:
             application/json:
               schema:
-                properties:
-                  error_code:
-                    type: string
-                  expired_at:
-                    format: int64
-                    type: integer
-                  msg:
-                    type: string
-                  retry_at:
-                    format: int64
-                    type: integer
-                  server_time:
-                    format: int64
-                    type: integer
-                  verification_id:
-                    type: string
-                type: object
+                $ref: "#/components/schemas/ErrorResponse"
           description: Service Unavailable
-          headers:
-            Cache-Control:
-              schema:
-                type: string
       summary: POST /pub/totp/reset/email-code
       tags:
         - Auth
@@ -9523,10 +9296,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Bad Request
-          headers:
-            Cache-Control:
-              schema:
-                type: string
         "401":
           content:
             application/json:
@@ -9569,10 +9338,6 @@ paths:
           schema:
             type: string
         - in: query
-          name: group_exact
-          schema:
-            type: string
-        - in: query
           name: groups_all
           schema:
             type: string
@@ -9600,7 +9365,7 @@ paths:
           name: s
           schema:
             default: 1
-            description: Values outside 1..10000 return an empty list.
+            description: Values outside 1..1000 return an empty list.
             format: int32
             type: integer
             x-pagination: s
@@ -9641,8 +9406,6 @@ paths:
                         actions:
                           items:
                             properties:
-                              button:
-                                type: string
                               code:
                                 type: string
                               created_at:
@@ -9653,11 +9416,7 @@ paths:
                               id:
                                 format: int64
                                 type: integer
-                              menu:
-                                type: string
                               name:
-                                type: string
-                              resource:
                                 type: string
                               updated_at:
                                 format: int64
@@ -9672,6 +9431,9 @@ paths:
                         id:
                           format: int64
                           type: integer
+                        manageable:
+                          nullable: true
+                          type: boolean
                         name:
                           type: string
                         updated_at:
@@ -9698,12 +9460,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Bad Request
-        "401":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: Unauthorized
         "500":
           content:
             application/json:
@@ -9793,8 +9549,6 @@ paths:
                   actions:
                     items:
                       properties:
-                        button:
-                          type: string
                         code:
                           type: string
                         created_at:
@@ -9805,11 +9559,7 @@ paths:
                         id:
                           format: int64
                           type: integer
-                        menu:
-                          type: string
                         name:
-                          type: string
-                        resource:
                           type: string
                         updated_at:
                           format: int64
@@ -9824,6 +9574,9 @@ paths:
                   id:
                     format: int64
                     type: integer
+                  manageable:
+                    nullable: true
+                    type: boolean
                   name:
                     type: string
                   updated_at:
@@ -9885,13 +9638,6 @@ paths:
                     additionalProperties:
                       format: int64
                       type: integer
-                    properties:
-                      with_permissions:
-                        format: int64
-                        type: integer
-                      without_permissions:
-                        format: int64
-                        type: integer
                     type: object
                   groups:
                     items:
@@ -9955,8 +9701,7 @@ paths:
           name: id
           required: true
           schema:
-            format: int64
-            type: integer
+            type: string
         - in: header
           name: X-Auth-Scope
           schema:
@@ -10048,8 +9793,6 @@ paths:
                   actions:
                     items:
                       properties:
-                        button:
-                          type: string
                         code:
                           type: string
                         created_at:
@@ -10060,11 +9803,7 @@ paths:
                         id:
                           format: int64
                           type: integer
-                        menu:
-                          type: string
                         name:
-                          type: string
-                        resource:
                           type: string
                         updated_at:
                           format: int64
@@ -10079,6 +9818,9 @@ paths:
                   id:
                     format: int64
                     type: integer
+                  manageable:
+                    nullable: true
+                    type: boolean
                   name:
                     type: string
                   updated_at:
@@ -10194,8 +9936,6 @@ paths:
                   actions:
                     items:
                       properties:
-                        button:
-                          type: string
                         code:
                           type: string
                         created_at:
@@ -10206,11 +9946,7 @@ paths:
                         id:
                           format: int64
                           type: integer
-                        menu:
-                          type: string
                         name:
-                          type: string
-                        resource:
                           type: string
                         updated_at:
                           format: int64
@@ -10225,6 +9961,9 @@ paths:
                   id:
                     format: int64
                     type: integer
+                  manageable:
+                    nullable: true
+                    type: boolean
                   name:
                     type: string
                   updated_at:
@@ -10392,36 +10131,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Bad Request
-          headers:
-            Cache-Control:
-              schema:
-                type: string
         "401":
           content:
             application/json:
               schema:
-                properties:
-                  error_code:
-                    type: string
-                  expired_at:
-                    format: int64
-                    type: integer
-                  msg:
-                    type: string
-                  retry_at:
-                    format: int64
-                    type: integer
-                  server_time:
-                    format: int64
-                    type: integer
-                  verification_id:
-                    type: string
-                type: object
+                $ref: "#/components/schemas/ErrorResponse"
           description: Unauthorized
-          headers:
-            Cache-Control:
-              schema:
-                type: string
         "403":
           content:
             application/json:
@@ -10449,98 +10164,6 @@ paths:
       security:
         - bearerAuth: []
       summary: GET /status
-      tags:
-        - Auth
-  /totp:
-    get:
-      operationId: getTotp
-      parameters:
-        - in: header
-          name: X-Auth-Scope
-          schema:
-            type: string
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                nullable: true
-                properties:
-                  enabled:
-                    type: boolean
-                  enrollment_required:
-                    type: boolean
-                  password_required:
-                    type: boolean
-                type: object
-          description: OK
-          headers:
-            Cache-Control:
-              schema:
-                type: string
-        "400":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: Bad Request
-      security:
-        - bearerAuth: []
-      summary: GET /totp
-      tags:
-        - Auth
-  /totp/challenge:
-    post:
-      operationId: postTotpChallenge
-      parameters:
-        - in: header
-          name: X-Auth-Scope
-          schema:
-            type: string
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                nullable: true
-                properties:
-                  challenge_id:
-                    type: string
-                  expired_at:
-                    format: int64
-                    type: integer
-                  key_id:
-                    type: string
-                  public_key:
-                    properties:
-                      alg:
-                        type: string
-                      e:
-                        type: string
-                      kid:
-                        type: string
-                      kty:
-                        type: string
-                      n:
-                        type: string
-                      use:
-                        type: string
-                    type: object
-                type: object
-          description: OK
-          headers:
-            Cache-Control:
-              schema:
-                type: string
-        "400":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: Bad Request
-      security:
-        - bearerAuth: []
-      summary: POST /totp/challenge
       tags:
         - Auth
   /totp/confirm:
@@ -10602,23 +10225,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Bad Request
-          headers:
-            Cache-Control:
-              schema:
-                type: string
-        "429":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-          description: Too Many Requests
-          headers:
-            Cache-Control:
-              schema:
-                type: string
-            X-Verification-Required:
-              schema:
-                type: string
       security:
         - bearerAuth: []
       summary: POST /totp/confirm
@@ -10676,54 +10282,14 @@ paths:
           content:
             application/json:
               schema:
-                properties:
-                  error_code:
-                    type: string
-                  expired_at:
-                    format: int64
-                    type: integer
-                  msg:
-                    type: string
-                  retry_at:
-                    format: int64
-                    type: integer
-                  server_time:
-                    format: int64
-                    type: integer
-                  verification_id:
-                    type: string
-                type: object
+                $ref: "#/components/schemas/ErrorResponse"
           description: Bad Request
-          headers:
-            Cache-Control:
-              schema:
-                type: string
         "401":
           content:
             application/json:
               schema:
-                properties:
-                  error_code:
-                    type: string
-                  expired_at:
-                    format: int64
-                    type: integer
-                  msg:
-                    type: string
-                  retry_at:
-                    format: int64
-                    type: integer
-                  server_time:
-                    format: int64
-                    type: integer
-                  verification_id:
-                    type: string
-                type: object
+                $ref: "#/components/schemas/ErrorResponse"
           description: Unauthorized
-          headers:
-            Cache-Control:
-              schema:
-                type: string
         "403":
           content:
             application/json:
@@ -10831,28 +10397,8 @@ paths:
           content:
             application/json:
               schema:
-                properties:
-                  error_code:
-                    type: string
-                  expired_at:
-                    format: int64
-                    type: integer
-                  msg:
-                    type: string
-                  retry_at:
-                    format: int64
-                    type: integer
-                  server_time:
-                    format: int64
-                    type: integer
-                  verification_id:
-                    type: string
-                type: object
+                $ref: "#/components/schemas/ErrorResponse"
           description: Service Unavailable
-          headers:
-            Cache-Control:
-              schema:
-                type: string
       security:
         - bearerAuth: []
       summary: POST /totp/recovery/email-code
@@ -10955,10 +10501,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Bad Request
-          headers:
-            Cache-Control:
-              schema:
-                type: string
       security:
         - bearerAuth: []
       summary: POST /totp/setup
@@ -11002,20 +10544,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Bad Request
-          headers:
-            Cache-Control:
-              schema:
-                type: string
         "401":
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Unauthorized
-          headers:
-            Cache-Control:
-              schema:
-                type: string
         "403":
           content:
             application/json:
@@ -11028,10 +10562,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Too Many Requests
-          headers:
-            Cache-Control:
-              schema:
-                type: string
         "500":
           content:
             application/json:
@@ -11102,7 +10632,7 @@ paths:
           name: s
           schema:
             default: 1
-            description: Values outside 1..10000 return an empty list.
+            description: Values outside 1..1000 return an empty list.
             format: int32
             type: integer
             x-pagination: s
@@ -11135,8 +10665,6 @@ paths:
                         actions:
                           items:
                             properties:
-                              button:
-                                type: string
                               code:
                                 type: string
                               created_at:
@@ -11147,11 +10675,7 @@ paths:
                               id:
                                 format: int64
                                 type: integer
-                              menu:
-                                type: string
                               name:
-                                type: string
-                              resource:
                                 type: string
                               updated_at:
                                 format: int64
@@ -11178,6 +10702,9 @@ paths:
                         login_count:
                           format: int64
                           type: integer
+                        manageable:
+                          nullable: true
+                          type: boolean
                         metadata: {}
                         permission_sources:
                           items:
@@ -11224,15 +10751,7 @@ paths:
                                           items:
                                             type: string
                                           type: array
-                                        operation:
-                                          type: string
                                         permission_scope:
-                                          type: string
-                                        permission_scopes:
-                                          items:
-                                            type: string
-                                          type: array
-                                        resource_key:
                                           type: string
                                         resource_keys:
                                           items:
@@ -11281,8 +10800,6 @@ paths:
                             actions:
                               items:
                                 properties:
-                                  button:
-                                    type: string
                                   code:
                                     type: string
                                   created_at:
@@ -11293,11 +10810,7 @@ paths:
                                   id:
                                     format: int64
                                     type: integer
-                                  menu:
-                                    type: string
                                   name:
-                                    type: string
-                                  resource:
                                     type: string
                                   updated_at:
                                     format: int64
@@ -11336,7 +10849,7 @@ paths:
                               type: string
                           type: object
                         status:
-                          format: int64
+                          format: int32
                           type: integer
                         updated_at:
                           format: int64
@@ -11449,8 +10962,6 @@ paths:
                   actions:
                     items:
                       properties:
-                        button:
-                          type: string
                         code:
                           type: string
                         created_at:
@@ -11461,11 +10972,7 @@ paths:
                         id:
                           format: int64
                           type: integer
-                        menu:
-                          type: string
                         name:
-                          type: string
-                        resource:
                           type: string
                         updated_at:
                           format: int64
@@ -11492,8 +10999,10 @@ paths:
                   login_count:
                     format: int64
                     type: integer
-                  metadata:
-                    type: object
+                  manageable:
+                    nullable: true
+                    type: boolean
+                  metadata: {}
                   permission_sources:
                     items:
                       properties:
@@ -11539,15 +11048,7 @@ paths:
                                     items:
                                       type: string
                                     type: array
-                                  operation:
-                                    type: string
                                   permission_scope:
-                                    type: string
-                                  permission_scopes:
-                                    items:
-                                      type: string
-                                    type: array
-                                  resource_key:
                                     type: string
                                   resource_keys:
                                     items:
@@ -11596,8 +11097,6 @@ paths:
                       actions:
                         items:
                           properties:
-                            button:
-                              type: string
                             code:
                               type: string
                             created_at:
@@ -11608,11 +11107,7 @@ paths:
                             id:
                               format: int64
                               type: integer
-                            menu:
-                              type: string
                             name:
-                              type: string
-                            resource:
                               type: string
                             updated_at:
                               format: int64
@@ -11651,7 +11146,7 @@ paths:
                         type: string
                     type: object
                   status:
-                    format: int64
+                    format: int32
                     type: integer
                   updated_at:
                     format: int64
@@ -11728,7 +11223,7 @@ paths:
           name: s
           schema:
             default: 1
-            description: Values outside 1..10000 return an empty list.
+            description: Values outside 1..1000 return an empty list.
             format: int32
             type: integer
             x-pagination: s
@@ -11769,8 +11264,6 @@ paths:
                         actions:
                           items:
                             properties:
-                              button:
-                                type: string
                               code:
                                 type: string
                               created_at:
@@ -11781,11 +11274,7 @@ paths:
                               id:
                                 format: int64
                                 type: integer
-                              menu:
-                                type: string
                               name:
-                                type: string
-                              resource:
                                 type: string
                               updated_at:
                                 format: int64
@@ -11800,6 +11289,9 @@ paths:
                         id:
                           format: int64
                           type: integer
+                        manageable:
+                          nullable: true
+                          type: boolean
                         member_count:
                           format: int64
                           nullable: true
@@ -11953,8 +11445,6 @@ paths:
                   actions:
                     items:
                       properties:
-                        button:
-                          type: string
                         code:
                           type: string
                         created_at:
@@ -11965,11 +11455,7 @@ paths:
                         id:
                           format: int64
                           type: integer
-                        menu:
-                          type: string
                         name:
-                          type: string
-                        resource:
                           type: string
                         updated_at:
                           format: int64
@@ -11984,6 +11470,9 @@ paths:
                   id:
                     format: int64
                     type: integer
+                  manageable:
+                    nullable: true
+                    type: boolean
                   member_count:
                     format: int64
                     nullable: true
@@ -12074,22 +11563,6 @@ paths:
                     additionalProperties:
                       format: int64
                       type: integer
-                    properties:
-                      empty_groups:
-                        format: int64
-                        type: integer
-                      memberships:
-                        format: int64
-                        type: integer
-                      unique_members:
-                        format: int64
-                        type: integer
-                      with_permissions:
-                        format: int64
-                        type: integer
-                      without_permissions:
-                        format: int64
-                        type: integer
                     type: object
                   groups:
                     items:
@@ -12153,8 +11626,7 @@ paths:
           name: id
           required: true
           schema:
-            format: int64
-            type: integer
+            type: string
         - in: header
           name: X-Auth-Scope
           schema:
@@ -12246,8 +11718,6 @@ paths:
                   actions:
                     items:
                       properties:
-                        button:
-                          type: string
                         code:
                           type: string
                         created_at:
@@ -12258,11 +11728,7 @@ paths:
                         id:
                           format: int64
                           type: integer
-                        menu:
-                          type: string
                         name:
-                          type: string
-                        resource:
                           type: string
                         updated_at:
                           format: int64
@@ -12277,6 +11743,9 @@ paths:
                   id:
                     format: int64
                     type: integer
+                  manageable:
+                    nullable: true
+                    type: boolean
                   member_count:
                     format: int64
                     nullable: true
@@ -12406,12 +11875,6 @@ paths:
                     type: integer
                   nullable: true
                   type: array
-                user_ids:
-                  items:
-                    format: int64
-                    type: integer
-                  nullable: true
-                  type: array
                 word:
                   nullable: true
                   type: string
@@ -12443,8 +11906,6 @@ paths:
                   actions:
                     items:
                       properties:
-                        button:
-                          type: string
                         code:
                           type: string
                         created_at:
@@ -12455,11 +11916,7 @@ paths:
                         id:
                           format: int64
                           type: integer
-                        menu:
-                          type: string
                         name:
-                          type: string
-                        resource:
                           type: string
                         updated_at:
                           format: int64
@@ -12474,6 +11931,9 @@ paths:
                   id:
                     format: int64
                     type: integer
+                  manageable:
+                    nullable: true
+                    type: boolean
                   member_count:
                     format: int64
                     nullable: true
@@ -12567,7 +12027,7 @@ paths:
           name: s
           schema:
             default: 1
-            description: Values outside 1..10000 return an empty list.
+            description: Values outside 1..1000 return an empty list.
             format: int32
             type: integer
             x-pagination: s
@@ -12660,19 +12120,6 @@ paths:
                     additionalProperties:
                       format: int64
                       type: integer
-                    properties:
-                      active:
-                        format: int64
-                        type: integer
-                      locked:
-                        format: int64
-                        type: integer
-                      pending:
-                        format: int64
-                        type: integer
-                      recent_logged_in_users:
-                        format: int64
-                        type: integer
                     type: object
                   groups:
                     items:
@@ -12816,8 +12263,6 @@ paths:
                   actions:
                     items:
                       properties:
-                        button:
-                          type: string
                         code:
                           type: string
                         created_at:
@@ -12828,11 +12273,7 @@ paths:
                         id:
                           format: int64
                           type: integer
-                        menu:
-                          type: string
                         name:
-                          type: string
-                        resource:
                           type: string
                         updated_at:
                           format: int64
@@ -12859,8 +12300,10 @@ paths:
                   login_count:
                     format: int64
                     type: integer
-                  metadata:
-                    type: object
+                  manageable:
+                    nullable: true
+                    type: boolean
+                  metadata: {}
                   permission_sources:
                     items:
                       properties:
@@ -12906,15 +12349,7 @@ paths:
                                     items:
                                       type: string
                                     type: array
-                                  operation:
-                                    type: string
                                   permission_scope:
-                                    type: string
-                                  permission_scopes:
-                                    items:
-                                      type: string
-                                    type: array
-                                  resource_key:
                                     type: string
                                   resource_keys:
                                     items:
@@ -12963,8 +12398,6 @@ paths:
                       actions:
                         items:
                           properties:
-                            button:
-                              type: string
                             code:
                               type: string
                             created_at:
@@ -12975,11 +12408,7 @@ paths:
                             id:
                               format: int64
                               type: integer
-                            menu:
-                              type: string
                             name:
-                              type: string
-                            resource:
                               type: string
                             updated_at:
                               format: int64
@@ -13018,7 +12447,7 @@ paths:
                         type: string
                     type: object
                   status:
-                    format: int64
+                    format: int32
                     type: integer
                   updated_at:
                     format: int64
@@ -13132,8 +12561,6 @@ paths:
                   actions:
                     items:
                       properties:
-                        button:
-                          type: string
                         code:
                           type: string
                         created_at:
@@ -13144,11 +12571,7 @@ paths:
                         id:
                           format: int64
                           type: integer
-                        menu:
-                          type: string
                         name:
-                          type: string
-                        resource:
                           type: string
                         updated_at:
                           format: int64
@@ -13175,8 +12598,10 @@ paths:
                   login_count:
                     format: int64
                     type: integer
-                  metadata:
-                    type: object
+                  manageable:
+                    nullable: true
+                    type: boolean
+                  metadata: {}
                   permission_sources:
                     items:
                       properties:
@@ -13222,15 +12647,7 @@ paths:
                                     items:
                                       type: string
                                     type: array
-                                  operation:
-                                    type: string
                                   permission_scope:
-                                    type: string
-                                  permission_scopes:
-                                    items:
-                                      type: string
-                                    type: array
-                                  resource_key:
                                     type: string
                                   resource_keys:
                                     items:
@@ -13279,8 +12696,6 @@ paths:
                       actions:
                         items:
                           properties:
-                            button:
-                              type: string
                             code:
                               type: string
                             created_at:
@@ -13291,11 +12706,7 @@ paths:
                             id:
                               format: int64
                               type: integer
-                            menu:
-                              type: string
                             name:
-                              type: string
-                            resource:
                               type: string
                             updated_at:
                               format: int64
@@ -13334,7 +12745,7 @@ paths:
                         type: string
                     type: object
                   status:
-                    format: int64
+                    format: int32
                     type: integer
                   updated_at:
                     format: int64
@@ -13430,8 +12841,6 @@ paths:
                   actions:
                     items:
                       properties:
-                        button:
-                          type: string
                         code:
                           type: string
                         created_at:
@@ -13442,11 +12851,7 @@ paths:
                         id:
                           format: int64
                           type: integer
-                        menu:
-                          type: string
                         name:
-                          type: string
-                        resource:
                           type: string
                         updated_at:
                           format: int64
@@ -13473,8 +12878,10 @@ paths:
                   login_count:
                     format: int64
                     type: integer
-                  metadata:
-                    type: object
+                  manageable:
+                    nullable: true
+                    type: boolean
+                  metadata: {}
                   permission_sources:
                     items:
                       properties:
@@ -13520,15 +12927,7 @@ paths:
                                     items:
                                       type: string
                                     type: array
-                                  operation:
-                                    type: string
                                   permission_scope:
-                                    type: string
-                                  permission_scopes:
-                                    items:
-                                      type: string
-                                    type: array
-                                  resource_key:
                                     type: string
                                   resource_keys:
                                     items:
@@ -13577,8 +12976,6 @@ paths:
                       actions:
                         items:
                           properties:
-                            button:
-                              type: string
                             code:
                               type: string
                             created_at:
@@ -13589,11 +12986,7 @@ paths:
                             id:
                               format: int64
                               type: integer
-                            menu:
-                              type: string
                             name:
-                              type: string
-                            resource:
                               type: string
                             updated_at:
                               format: int64
@@ -13632,7 +13025,7 @@ paths:
                         type: string
                     type: object
                   status:
-                    format: int64
+                    format: int32
                     type: integer
                   updated_at:
                     format: int64
@@ -13728,8 +13121,6 @@ paths:
                   actions:
                     items:
                       properties:
-                        button:
-                          type: string
                         code:
                           type: string
                         created_at:
@@ -13740,11 +13131,7 @@ paths:
                         id:
                           format: int64
                           type: integer
-                        menu:
-                          type: string
                         name:
-                          type: string
-                        resource:
                           type: string
                         updated_at:
                           format: int64
@@ -13771,8 +13158,10 @@ paths:
                   login_count:
                     format: int64
                     type: integer
-                  metadata:
-                    type: object
+                  manageable:
+                    nullable: true
+                    type: boolean
+                  metadata: {}
                   permission_sources:
                     items:
                       properties:
@@ -13818,15 +13207,7 @@ paths:
                                     items:
                                       type: string
                                     type: array
-                                  operation:
-                                    type: string
                                   permission_scope:
-                                    type: string
-                                  permission_scopes:
-                                    items:
-                                      type: string
-                                    type: array
-                                  resource_key:
                                     type: string
                                   resource_keys:
                                     items:
@@ -13875,8 +13256,6 @@ paths:
                       actions:
                         items:
                           properties:
-                            button:
-                              type: string
                             code:
                               type: string
                             created_at:
@@ -13887,11 +13266,7 @@ paths:
                             id:
                               format: int64
                               type: integer
-                            menu:
-                              type: string
                             name:
-                              type: string
-                            resource:
                               type: string
                             updated_at:
                               format: int64
@@ -13930,7 +13305,7 @@ paths:
                         type: string
                     type: object
                   status:
-                    format: int64
+                    format: int32
                     type: integer
                   updated_at:
                     format: int64
@@ -14015,8 +13390,6 @@ paths:
                   actions:
                     items:
                       properties:
-                        button:
-                          type: string
                         code:
                           type: string
                         created_at:
@@ -14027,11 +13400,7 @@ paths:
                         id:
                           format: int64
                           type: integer
-                        menu:
-                          type: string
                         name:
-                          type: string
-                        resource:
                           type: string
                         updated_at:
                           format: int64
@@ -14058,8 +13427,10 @@ paths:
                   login_count:
                     format: int64
                     type: integer
-                  metadata:
-                    type: object
+                  manageable:
+                    nullable: true
+                    type: boolean
+                  metadata: {}
                   permission_sources:
                     items:
                       properties:
@@ -14105,15 +13476,7 @@ paths:
                                     items:
                                       type: string
                                     type: array
-                                  operation:
-                                    type: string
                                   permission_scope:
-                                    type: string
-                                  permission_scopes:
-                                    items:
-                                      type: string
-                                    type: array
-                                  resource_key:
                                     type: string
                                   resource_keys:
                                     items:
@@ -14162,8 +13525,6 @@ paths:
                       actions:
                         items:
                           properties:
-                            button:
-                              type: string
                             code:
                               type: string
                             created_at:
@@ -14174,11 +13535,7 @@ paths:
                             id:
                               format: int64
                               type: integer
-                            menu:
-                              type: string
                             name:
-                              type: string
-                            resource:
                               type: string
                             updated_at:
                               format: int64
@@ -14217,7 +13574,7 @@ paths:
                         type: string
                     type: object
                   status:
-                    format: int64
+                    format: int32
                     type: integer
                   updated_at:
                     format: int64

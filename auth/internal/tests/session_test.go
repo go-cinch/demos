@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -14,6 +15,8 @@ import (
 	"auth/internal/infra/rds"
 	"auth/internal/modules/auth"
 )
+
+var sessionRedisSeq atomic.Uint64
 
 // AUTH_SESSION_TEST_REDIS_DSN must point to a disposable Redis instance. Each
 // test uses a separate prefix and only deletes the session keys it creates.
@@ -26,7 +29,7 @@ func sessionRedisClient(t *testing.T) *rds.Client {
 	var cfg config.Config
 	cfg.Redis.DSN = dsn
 	cfg.Server.Env = "test"
-	cfg.Server.Name = fmt.Sprintf("session-%d", time.Now().UnixNano())
+	cfg.Server.Name = fmt.Sprintf("session-%d-%d", time.Now().UnixNano(), sessionRedisSeq.Add(1))
 	client, cleanup, err := rds.New(t.Context(), &cfg)
 	if err != nil {
 		t.Fatal(err)
@@ -36,6 +39,7 @@ func sessionRedisClient(t *testing.T) *rds.Client {
 }
 
 func TestRedisSessionAtomicLifecycle(t *testing.T) {
+	t.Parallel()
 	client := sessionRedisClient(t)
 	store := auth.NewRedisSessionStore(client)
 	ctx := t.Context()
@@ -111,6 +115,7 @@ func TestRedisSessionAtomicLifecycle(t *testing.T) {
 }
 
 func TestRedisSessionExpirationAndNamespaceIsolation(t *testing.T) {
+	t.Parallel()
 	first := auth.NewRedisSessionStore(sessionRedisClient(t))
 	second := auth.NewRedisSessionStore(sessionRedisClient(t))
 	ctx := t.Context()
@@ -145,6 +150,7 @@ func TestRedisSessionExpirationAndNamespaceIsolation(t *testing.T) {
 }
 
 func TestRedisSessionRefreshConvergesAndLogoutWins(t *testing.T) {
+	t.Parallel()
 	store := auth.NewRedisSessionStore(sessionRedisClient(t))
 	sessions, err := auth.NewSessions(store, auth.SessionConfig{
 		Issuer: "session-integration", Key: strings.Repeat("k", 64),
@@ -196,7 +202,7 @@ func TestRedisSessionRefreshConvergesAndLogoutWins(t *testing.T) {
 	if current == issued.RefreshToken {
 		t.Fatal("first refresh did not rotate the token")
 	}
-	if err := sessions.RevokeRefresh(ctx, issued.RefreshToken); err != nil {
+	if err := sessions.Revoke(ctx, issued.SessionID); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := sessions.Renew(ctx, record, identity); !errors.Is(err, auth.ErrSessionNotFound) {

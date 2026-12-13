@@ -19,6 +19,7 @@ func memoryStoreForTest(t *testing.T, capacity int, interval time.Duration) *mem
 }
 
 func TestMemorySessionStoreLifecycle(t *testing.T) {
+	t.Parallel()
 	store := memoryStoreForTest(t, 2, time.Hour)
 	ctx := t.Context()
 	expiredAt := time.Now().Add(time.Hour)
@@ -60,6 +61,7 @@ func TestMemorySessionStoreLifecycle(t *testing.T) {
 }
 
 func TestMemorySessionStoreConcurrentRotation(t *testing.T) {
+	t.Parallel()
 	store := memoryStoreForTest(t, 1, time.Hour)
 	expiredAt := time.Now().Add(time.Hour)
 	if err := store.Create(t.Context(), "session", "original", expiredAt); err != nil {
@@ -85,6 +87,7 @@ func TestMemorySessionStoreConcurrentRotation(t *testing.T) {
 }
 
 func TestMemorySessionStoreExpirationAndCapacity(t *testing.T) {
+	t.Parallel()
 	store := memoryStoreForTest(t, 1, time.Hour)
 	ctx := t.Context()
 	past := time.Now().Add(-time.Second)
@@ -120,6 +123,7 @@ func TestMemorySessionStoreExpirationAndCapacity(t *testing.T) {
 }
 
 func TestMemorySessionStoreJanitor(t *testing.T) {
+	t.Parallel()
 	store := memoryStoreForTest(t, 1, time.Millisecond)
 	if err := store.Create(t.Context(), "unread", "value", time.Now().Add(10*time.Millisecond)); err != nil {
 		t.Fatal(err)
@@ -138,6 +142,7 @@ func TestMemorySessionStoreJanitor(t *testing.T) {
 }
 
 func TestMemorySessionStoreCancellationAndClose(t *testing.T) {
+	t.Parallel()
 	store := NewMemorySessionStore()
 	t.Cleanup(func() { _ = store.Close() })
 	ctx := t.Context()
@@ -237,6 +242,7 @@ func (s *sessionRedisStub) Del(ctx context.Context, keys ...string) *redis.IntCm
 }
 
 func TestRedisSessionStoreCommandResults(t *testing.T) {
+	t.Parallel()
 	client := &sessionRedisStub{evalValue: int64(1), getValue: "record"}
 	store := NewRedisSessionStore(client)
 	ctx := t.Context()
@@ -289,6 +295,7 @@ func TestRedisSessionStoreCommandResults(t *testing.T) {
 }
 
 func TestRedisSessionStoreErrorsAndCancellation(t *testing.T) {
+	t.Parallel()
 	backendError := errors.New("redis unavailable")
 	client := &sessionRedisStub{err: backendError}
 	store := NewRedisSessionStore(client)

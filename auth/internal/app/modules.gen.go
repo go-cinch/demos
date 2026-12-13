@@ -19,13 +19,15 @@ func (a *Application) generatedModules() ([]modules.HTTPModule, []modules.GRPCMo
 	httpModules = append(httpModules, module3)
 	module4 := a.mailTemplateModule
 	httpModules = append(httpModules, module4)
-	module5 := a.msgModule
+	module5 := a.metadataModule
 	httpModules = append(httpModules, module5)
-	module6 := a.roleModule
+	module6 := a.msgModule
 	httpModules = append(httpModules, module6)
-	module7 := a.userModule
+	module7 := a.roleModule
 	httpModules = append(httpModules, module7)
-	module8 := a.groupModule
+	module8 := a.userModule
 	httpModules = append(httpModules, module8)
+	module9 := a.groupModule
+	httpModules = append(httpModules, module9)
 	return httpModules, grpcModules
 }

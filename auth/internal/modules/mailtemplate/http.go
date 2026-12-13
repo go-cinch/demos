@@ -2,6 +2,7 @@ package mailtemplate
 
 import (
 	"auth/internal/common/apperror"
+	"auth/internal/common/auditctx"
 	"auth/internal/common/authn"
 	"auth/internal/common/server"
 	"auth/internal/modules"
@@ -92,6 +93,7 @@ func (m *Module) create(w http.ResponseWriter, r *http.Request) {
 	if writeFailure(w, r, err) {
 		return
 	}
+	auditctx.ResourceOperation(r.Context(), "create", strconv.FormatInt(value.ID, 10))
 	server.WriteOK(w, value)
 }
 
@@ -107,7 +109,13 @@ func (m *Module) update(w http.ResponseWriter, r *http.Request) {
 		server.WriteError(w, r, http.StatusBadRequest, err)
 		return
 	}
-	value, err := m.Update(r.Context(), id, input)
+	ctx := withStepUpHeaders(
+		r.Context(),
+		r.Header.Values(authn.TOTPCodeHeader),
+		r.Header.Values(authn.StepUpChallengeHeader),
+		r.Header.Values(authn.StepUpCredentialHeader),
+	)
+	value, err := m.Update(ctx, id, input)
 	if writeFailure(w, r, err) {
 		return
 	}
@@ -209,6 +217,10 @@ func writeFailure(w http.ResponseWriter, r *http.Request, err error) bool {
 	switch {
 	case errors.Is(err, authn.ErrUnauthorized):
 		server.WriteError(w, r, http.StatusUnauthorized, apperror.Unauthorized)
+	case errors.Is(err, authn.ErrPermissionAdministrationRequired), errors.Is(err, authn.ErrPermissionGrantRequired):
+		server.WriteError(w, r, http.StatusForbidden, err)
+	case server.IsHTTPSecurityError(err):
+		server.WriteHTTPSecurityError(w, r, err)
 	case errors.Is(err, ErrEmailRequired):
 		server.WriteError(w, r, http.StatusForbidden, err)
 	case errors.Is(err, ErrNotFound):

@@ -2,6 +2,7 @@ package docs
 
 import (
 	"auth/internal/common/config"
+	"auth/internal/common/pagination"
 	"auth/internal/common/server"
 	"net/http"
 	"net/http/httptest"
@@ -14,7 +15,7 @@ func TestModule(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	module, err := New(cfg.HTTP.Docs.Servers)
+	module, err := New(cfg.HTTP.Docs.Servers, pagination.Limits{})
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -1,17 +1,26 @@
 NR == 1 { next }
 
 $1 ~ /\.pb\.go:/ { next }
+$1 ~ /\/internal\/infra\/db\/dbtest\// { next }
+
 {
-    split($1, location, ":")
-    packageName = location[1]
-    sub("/[^/]+$", "", packageName)
-    total[packageName] += $2
+    block = $1
+    stmts[block] = $2
     if ($3 > 0) {
-        covered[packageName] += $2
+        hit[block] = 1
     }
 }
 
 END {
+    for (block in stmts) {
+        split(block, location, ":")
+        packageName = location[1]
+        sub("/[^/]+$", "", packageName)
+        total[packageName] += stmts[block]
+        if (hit[block]) {
+            covered[packageName] += stmts[block]
+        }
+    }
     failed = 0
     modulePackages = 0
     for (packageName in total) {

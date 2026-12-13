@@ -14,6 +14,8 @@ type Config struct {
 	HTTP        HTTPConfig        `koanf:"http"`
 	Idempotency IdempotencyConfig `koanf:"idempotency"`
 	Log         LogConfig         `koanf:"log"`
+	Metadata    MetadataConfig    `koanf:"metadata"`
+	Msg         MsgConfig         `koanf:"msg"`
 	Pagination  PaginationConfig  `koanf:"pagination"`
 	Redact      RedactConfig      `koanf:"redact"`
 	Redis       RedisConfig       `koanf:"redis"`
@@ -27,6 +29,7 @@ type AuditConfig struct {
 	MaxWindow     time.Duration `koanf:"maxWindow"`
 	PayloadLimit  int           `koanf:"payloadLimit"`
 	RecordTimeout time.Duration `koanf:"recordTimeout"`
+	RetentionDays int           `koanf:"retentionDays"`
 	Stream        string        `koanf:"stream"`
 }
 
@@ -75,16 +78,18 @@ type AuthChallengeEncryptionConfig struct {
 }
 
 type AuthEmailConfig struct {
-	AlertTiers     []AuthEmailAlertTiersItemConfig `koanf:"alertTiers"`
-	AuditURL       string                          `koanf:"auditURL"`
-	CodeTTL        time.Duration                   `koanf:"codeTTL"`
-	HideOnboarding bool                            `koanf:"hideOnboarding"`
-	MaxAttempts    int                             `koanf:"maxAttempts"`
-	RequireBinding bool                            `koanf:"requireBinding"`
-	ResendInterval time.Duration                   `koanf:"resendInterval"`
-	SendLimit      int                             `koanf:"sendLimit"`
-	Templates      AuthEmailTemplatesConfig        `koanf:"templates"`
-	UnlinkURL      string                          `koanf:"unlinkURL"`
+	AlertTiers             []AuthEmailAlertTiersItemConfig `koanf:"alertTiers"`
+	CodeTTL                time.Duration                   `koanf:"codeTTL"`
+	HideOnboarding         bool                            `koanf:"hideOnboarding"`
+	MaxAttempts            int                             `koanf:"maxAttempts"`
+	RecoveryFreezeDuration time.Duration                   `koanf:"recoveryFreezeDuration"`
+	RecoveryTTL            time.Duration                   `koanf:"recoveryTTL"`
+	RecoveryURL            string                          `koanf:"recoveryURL"`
+	RequireBinding         bool                            `koanf:"requireBinding"`
+	ResendInterval         time.Duration                   `koanf:"resendInterval"`
+	SendLimit              int                             `koanf:"sendLimit"`
+	Templates              AuthEmailTemplatesConfig        `koanf:"templates"`
+	UnlinkURL              string                          `koanf:"unlinkURL"`
 }
 
 type AuthEmailAlertTiersItemConfig struct {
@@ -98,15 +103,19 @@ type AuthEmailTemplatesConfig struct {
 	AuthenticatorResetCode         string `koanf:"authenticatorResetCode"`
 	ConfirmEmailUnlinking          string `koanf:"confirmEmailUnlinking"`
 	EmailBindingCode               string `koanf:"emailBindingCode"`
+	EmailChangedRecovery           string `koanf:"emailChangedRecovery"`
 	EmailLinked                    string `koanf:"emailLinked"`
+	EmailRecovered                 string `koanf:"emailRecovered"`
 	EmailUnlinked                  string `koanf:"emailUnlinked"`
+	EmailUnlinkedRecovery          string `koanf:"emailUnlinkedRecovery"`
 	SensitiveOperationCode         string `koanf:"sensitiveOperationCode"`
 	SensitiveOperationNotification string `koanf:"sensitiveOperationNotification"`
 	SignInCode                     string `koanf:"signInCode"`
 }
 
 type AuthHistoryConfig struct {
-	RetentionDays int `koanf:"retentionDays"`
+	RecoveryRetentionDays int `koanf:"recoveryRetentionDays"`
+	TicketRetentionDays   int `koanf:"ticketRetentionDays"`
 }
 
 type AuthMFAConfig struct {
@@ -135,11 +144,11 @@ type AuthRegistrationConfig struct {
 }
 
 type AuthSessionConfig struct {
-	Jwt     AuthSessionJwtConfig     `koanf:"jwt"`
+	JWT     AuthSessionJWTConfig     `koanf:"jwt"`
 	Refresh AuthSessionRefreshConfig `koanf:"refresh"`
 }
 
-type AuthSessionJwtConfig struct {
+type AuthSessionJWTConfig struct {
 	Issuer   string        `koanf:"issuer"`
 	Key      string        `koanf:"key"`
 	Lifetime time.Duration `koanf:"lifetime"`
@@ -191,8 +200,7 @@ type DatabaseConfig struct {
 }
 
 type DictionaryConfig struct {
-	CacheTTL                    time.Duration `koanf:"cacheTTL"`
-	LocalizationRefreshInterval time.Duration `koanf:"localizationRefreshInterval"`
+	CacheTTL time.Duration `koanf:"cacheTTL"`
 }
 
 type EmailConfig struct {
@@ -201,7 +209,7 @@ type EmailConfig struct {
 	Enabled        bool          `koanf:"enabled"`
 	From           string        `koanf:"from"`
 	FromName       string        `koanf:"fromName"`
-	Helo           string        `koanf:"helo"`
+	HELO           string        `koanf:"helo"`
 	Host           string        `koanf:"host"`
 	Password       string        `koanf:"password"`
 	Port           int           `koanf:"port"`
@@ -263,6 +271,16 @@ type IdempotencyConfig struct {
 
 type LogConfig struct {
 	Level string `koanf:"level"`
+}
+
+type MetadataConfig struct {
+	RefreshInterval time.Duration `koanf:"refreshInterval"`
+}
+
+type MsgConfig struct {
+	BroadcastExpiryDays    int `koanf:"broadcastExpiryDays"`
+	ExpiredRetentionDays   int `koanf:"expiredRetentionDays"`
+	WithdrawnRetentionDays int `koanf:"withdrawnRetentionDays"`
 }
 
 type PaginationConfig struct {

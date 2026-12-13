@@ -4,6 +4,7 @@ import (
 	"auth/internal/common/authn"
 	"auth/internal/common/config"
 	"auth/internal/common/idempotency"
+	"auth/internal/common/pagination"
 	"auth/internal/docs"
 	"auth/internal/infra/db"
 	"auth/internal/modules"
@@ -34,7 +35,8 @@ func TestNewRouter(t *testing.T) {
 	cfg.Idempotency.TTL = time.Hour
 
 	cfg.HTTP.Docs.Enabled = true
-	handler, err := application.NewRouter(&cfg)
+	mounted, _ := application.generatedModules()
+	handler, err := application.newRouter(&cfg, mounted)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -78,7 +80,7 @@ func TestConfigureOptionalTransports(t *testing.T) {
 		var httpModules []modules.HTTPModule
 		var grpcModules []modules.GRPCModule
 		if test.http {
-			h, err := docs.New(nil)
+			h, err := docs.New(nil, pagination.Limits{})
 			if err != nil {
 				t.Fatal(err)
 			}

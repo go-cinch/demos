@@ -20,9 +20,6 @@ type ConfigurableHTTPModule interface {
 	HTTPPathConfig() string
 }
 
-// Module aliases HTTPModule.
-type Module = HTTPModule
-
 // IdempotentHTTPModule opts a module's POST handlers into idempotency-key
 // protection. Other HTTP methods pass through unchanged.
 type IdempotentHTTPModule interface {
@@ -71,6 +68,17 @@ type AnonymousHTTPModule interface {
 // GRPCModule exposes RPC services without requiring an HTTP route or Name.
 type GRPCModule interface {
 	GRPC(grpc.ServiceRegistrar)
+}
+
+// GRPCPermissionAuthorizer enforces permission and security checks for gRPC methods.
+type GRPCPermissionAuthorizer interface {
+	AuthorizeGRPC(context.Context, string) (bool, error)
+}
+
+// GRPCSecurityPolicy enforces mandatory account security guards (such as TOTP
+// enrollment and email binding) on authenticated gRPC calls independently of RBAC.
+type GRPCSecurityPolicy interface {
+	CheckGRPCSecurity(context.Context) error
 }
 
 // HTTPAuditRecorder classifies business targets and persists sanitized audit events.

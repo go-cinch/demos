@@ -14,7 +14,7 @@ import (
 	"strings"
 )
 
-func NewRouter(cfg *config.Config, authenticator *authn.Manager, idempotencyKeys idempotency.Store, mounted ...modules.Module) (http.Handler, error) {
+func NewRouter(cfg *config.Config, authenticator *authn.Manager, idempotencyKeys idempotency.Store, mounted ...modules.HTTPModule) (http.Handler, error) {
 
 	trusted, err := parseTrustedProxies(cfg.HTTP.ClientIP.TrustedProxies)
 	if err != nil {
@@ -38,7 +38,7 @@ func NewRouter(cfg *config.Config, authenticator *authn.Manager, idempotencyKeys
 	r := chi.NewRouter()
 	policy := redact.New(cfg.Redact.Keys...)
 	r.Use(TraceID(cfg.Server.Name, policy))
-	r.Use(RequestBodyLimits(bodyLimits), ClientIP(trusted...), Locale(httpTranslator(mounted)), AccessLog(policy), Audit(auditRecorder(mounted), policy, auditSettings), Recoverer())
+	r.Use(RequestBodyLimits(bodyLimits), DrainRequestBody(maxDrainBodyBytes(bodyLimits)), ClientIP(trusted...), Locale(httpTranslator(mounted)), AccessLog(policy), Audit(auditRecorder(mounted), policy, auditSettings), Recoverer(), RejectNULQuery())
 
 	r.NotFound(func(w http.ResponseWriter, r *http.Request) {
 		WriteError(w, r, http.StatusNotFound, apperror.NotFound)
@@ -129,17 +129,17 @@ func NewRouter(cfg *config.Config, authenticator *authn.Manager, idempotencyKeys
 	return r, nil
 }
 
-func isPublicModule(module modules.Module) bool {
+func isPublicModule(module modules.HTTPModule) bool {
 	public, ok := module.(modules.PublicHTTPModule)
 	return ok && public.Public()
 }
 
-func isIdempotentModule(module modules.Module) bool {
+func isIdempotentModule(module modules.HTTPModule) bool {
 	idempotent, ok := module.(modules.IdempotentHTTPModule)
 	return ok && idempotent.Idempotent()
 }
 
-func httpTranslator(mounted []modules.Module) i18n.Translator {
+func httpTranslator(mounted []modules.HTTPModule) i18n.Translator {
 	for _, module := range mounted {
 		if source, ok := module.(modules.HTTPLocalizer); ok {
 			return source.Translator()

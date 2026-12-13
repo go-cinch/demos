@@ -20,11 +20,11 @@ func smtpConfig() SMTPConfig {
 
 func TestSMTPConfiguration(t *testing.T) {
 	disabled, err := New(SMTPConfig{})
-	if err != nil || disabled.Ready() || !errors.Is(disabled.Send(context.Background(), "", "", ""), ErrUnavailable) {
+	if err != nil || disabled.Ready() || !errors.Is(disabled.SendHTML(context.Background(), "", "", "", ""), ErrUnavailable) {
 		t.Fatal("unconfigured SMTP must stay disabled", err)
 	}
 	var absent *Module
-	if absent.Ready() || !errors.Is(absent.Send(context.Background(), "", "", ""), ErrUnavailable) {
+	if absent.Ready() || !errors.Is(absent.SendHTML(context.Background(), "", "", "", ""), ErrUnavailable) {
 		t.Fatal("nil sender must fail closed")
 	}
 	for _, security := range []string{"tls", "starttls", "plain"} {
@@ -141,7 +141,7 @@ func checkSMTPDelivery(t *testing.T, dataResponse, quitResponse string, wantSucc
 		if html {
 			return module.SendHTML(context.Background(), "recipient@example.com", "Verification", "Your code: 123456", "<b>123456</b>")
 		}
-		return module.Send(context.Background(), "recipient@example.com", "Verification", "Your code: 123456")
+		return module.SendHTML(context.Background(), "recipient@example.com", "Verification", "Your code: 123456", "")
 	}
 	var logs bytes.Buffer
 	previousLogger := slog.Default()
@@ -195,12 +195,12 @@ func checkSMTPDelivery(t *testing.T, dataResponse, quitResponse string, wantSucc
 	case <-time.After(time.Second):
 		t.Fatal("SMTP message missing")
 	}
-	if err := module.Send(context.Background(), "invalid recipient", "", ""); err == nil {
+	if err := module.SendHTML(context.Background(), "invalid recipient", "", "", ""); err == nil {
 		t.Fatal("invalid recipient accepted")
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	if err := module.Send(ctx, "recipient@example.com", "", ""); err == nil {
+	if err := module.SendHTML(ctx, "recipient@example.com", "", "", ""); err == nil {
 		t.Fatal("canceled send must fail")
 	}
 }
@@ -218,7 +218,7 @@ func TestDebugDeliveryNeverConnectsToSMTP(t *testing.T) {
 	if err != nil || !sender.Ready() {
 		t.Fatal("debug sender unavailable", err)
 	}
-	if err := sender.Send(t.Context(), "recipient@example.com", "Verification", "000000"); err != nil {
+	if err := sender.SendHTML(t.Context(), "recipient@example.com", "Verification", "000000", ""); err != nil {
 		t.Fatal(err)
 	}
 	_ = listener.(*net.TCPListener).SetDeadline(time.Now().Add(50 * time.Millisecond))
@@ -232,16 +232,16 @@ func TestDebugDeliveryNeverConnectsToSMTP(t *testing.T) {
 	if err != nil || !sender.Ready() {
 		t.Fatal("debug mode requires SMTP settings", err)
 	}
-	if err := sender.Send(t.Context(), "recipient@example.com", "", ""); err != nil {
+	if err := sender.SendHTML(t.Context(), "recipient@example.com", "", "", ""); err != nil {
 		t.Fatal(err)
 	}
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
-	if err := sender.Send(ctx, "recipient@example.com", "", ""); !errors.Is(err, context.Canceled) {
+	if err := sender.SendHTML(ctx, "recipient@example.com", "", "", ""); !errors.Is(err, context.Canceled) {
 		t.Fatal("cancellation ignored", err)
 	}
 	sender, err = New(SMTPConfig{Debug: true})
-	if err != nil || sender.Ready() || !errors.Is(sender.Send(t.Context(), "", "", ""), ErrUnavailable) {
+	if err != nil || sender.Ready() || !errors.Is(sender.SendHTML(t.Context(), "", "", "", ""), ErrUnavailable) {
 		t.Fatal("debug enabled a disabled transport", err)
 	}
 }

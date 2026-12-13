@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"auth/internal/common/authn"
+	"auth/internal/infra/db"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -66,7 +67,7 @@ func (m *Verification) consumeLockedTOTPCode(txCtx context.Context, identity aut
 	if err != nil {
 		return err
 	}
-	_, err = m.db.SQL(txCtx).Exec(txCtx, `UPDATE t_user_totp SET last_used_step = $1, updated_at = $2 WHERE user_id = $3`, step, now.UnixMilli(), identity.UserID)
+	_, err = m.db.SQL(txCtx).Exec(txCtx, `UPDATE t_user_totp SET last_used_step = $1, updated_at = `+db.NowMSExpr+` WHERE user_id = $2`, step, identity.UserID)
 	return err
 }
 
