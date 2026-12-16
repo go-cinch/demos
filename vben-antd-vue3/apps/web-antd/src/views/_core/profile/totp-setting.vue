@@ -214,9 +214,6 @@ onMounted(load);
           }}</Button></template
         ></Alert
       >
-      <p v-else-if="status?.bound && !savingRecovery">
-        {{ $t('verification.enabledHelp') }}
-      </p>
     </template>
     <template
       v-if="status?.bound && !error && !loading && !savingRecovery"
@@ -262,7 +259,7 @@ onMounted(load);
 <style scoped>
 .totp-recovery-cue {
   position: relative;
-  color: hsl(var(--primary));
+  color: hsl(var(--primary-text, var(--primary)));
   border-color: hsl(var(--primary));
   animation: totp-recovery-cue 450ms ease-out 2;
 }

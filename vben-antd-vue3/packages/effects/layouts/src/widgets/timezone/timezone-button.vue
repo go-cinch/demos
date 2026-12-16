@@ -181,13 +181,13 @@ defineExpose({ open });
     >
       <div class="relative">
         <SearchIcon
-          class="text-muted-foreground pointer-events-none absolute left-3 top-3 size-4"
+          class="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
         />
         <Input
           v-model="query"
           :aria-label="$t('ui.widgets.timezone.search')"
           :placeholder="$t('ui.widgets.timezone.search')"
-          class="h-10 pl-9"
+          class="h-8 pl-9"
         />
       </div>
       <div
@@ -201,7 +201,7 @@ defineExpose({ open });
           class="rounded-md px-3 py-1.5 text-sm transition-colors"
           :class="
             region === item
-              ? 'bg-primary/10 text-primary'
+              ? 'bg-primary/10 text-primary-text'
               : 'text-muted-foreground hover:bg-accent'
           "
           :aria-pressed="region === item"
@@ -241,7 +241,7 @@ defineExpose({ open });
         >
           <button
             type="button"
-            class="text-primary rounded-md border px-4 py-2"
+            class="text-primary-text rounded-md border px-4 py-2"
             @click="loadOptions"
           >
             {{ $t('ui.widgets.timezone.retry') }}

@@ -147,6 +147,7 @@ watch(
 <template>
   <BasicLayout
     :avatar
+    logo-text="Go Cinch Admin"
     :text="userStore.userInfo?.realName"
     @clear-preferences-and-logout="handleLogout"
     @logout="handleLogout"

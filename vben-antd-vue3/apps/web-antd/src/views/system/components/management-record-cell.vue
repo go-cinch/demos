@@ -4,7 +4,7 @@ import type { Recordable } from '@vben/types';
 import type { ResourceKind } from './management-types';
 import type { ManagementPermissions } from './use-management-permissions';
 
-import { Avatar, Button, Space, Tag } from 'ant-design-vue';
+import { Avatar, Button, Space, Tag, Tooltip } from 'ant-design-vue';
 
 import PermissionLink from '#/components/permission-link.vue';
 import { $t } from '#/locales';
@@ -42,14 +42,17 @@ const {
         {{ record.username?.slice(0, 1).toUpperCase() }}
       </Avatar>
       <div>
-        <Button
-          type="link"
-          size="small"
-          :disabled="!canDetail"
-          @click="emit('detail')"
-        >
-          {{ record.username }} </Button
-        ><span>{{ record.code }}</span>
+        <Tooltip :title="record.username">
+          <Button
+            type="link"
+            size="small"
+            :disabled="!canDetail"
+            @click="emit('detail')"
+          >
+            {{ record.username }}
+          </Button>
+        </Tooltip>
+        <span>{{ record.code }}</span>
       </div>
     </div>
   </template>
@@ -120,7 +123,7 @@ const {
           v-for="(rule, index) in resourceRules(columnValue(record, column))"
           :key="`${rule}-${index}`"
           class="system-resource-rule-tag m-0 max-w-full"
-          :color="resourceRuleColor(rule, record.category)"
+          :color="resourceRuleColor(rule)"
         >
           {{ rule }}
         </Tag>
@@ -167,7 +170,7 @@ const {
   <template v-else-if="columnDisplay(column) === 'role'">
     <PermissionLink
       v-if="record.role"
-      class="text-primary hover:underline"
+      class="text-primary-text hover:underline"
       path="/system/role"
       :query="{ word: record.role.word }"
     >
@@ -226,15 +229,6 @@ const {
       }}
     </Tag>
   </template>
-  <template v-else-if="columnDisplay(column) === 'category'">
-    <Tag :color="record.category === 0 ? 'blue' : 'green'">
-      {{
-        record.category === 0
-          ? $t('system.category.permission')
-          : $t('system.category.jwt')
-      }}
-    </Tag>
-  </template>
   <span v-else>{{ columnValue(record, column) ?? '-' }}</span>
 </template>
 <style scoped>
@@ -247,23 +241,34 @@ const {
 
 .system-user-identity :deep(.ant-avatar) {
   flex-shrink: 0;
-  color: hsl(var(--primary));
+  color: hsl(var(--primary-text, var(--primary)));
   background: hsl(var(--primary) / 10%);
 }
 
 .system-user-identity > div {
+  flex: 1;
   min-width: 0;
+  overflow: hidden;
 }
 
 .system-user-identity :deep(.ant-btn) {
+  display: block;
   max-width: 100%;
   height: auto;
   padding: 0;
+  overflow: hidden;
   font-weight: 500;
   color: hsl(var(--foreground));
   text-align: left;
-  overflow-wrap: anywhere;
-  white-space: normal;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.system-user-identity :deep(.ant-btn > span) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .system-user-identity > div > span {

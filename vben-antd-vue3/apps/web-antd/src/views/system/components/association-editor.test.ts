@@ -107,21 +107,51 @@ describe('association editor', () => {
     expect(wrapper.props('value')).toEqual(['A', 'B']);
     expect(wrapper.findAll('article')).toHaveLength(2);
   });
-  it('distinguishes permission rule fields and flags resource wildcards only', async () => {
+  it('distinguishes permission rule fields and flags wildcard scopes only', async () => {
     const items = [
       {
         ...action('WILD'),
-        resource: 'GET|/reports/*\nPOST|/reports',
-        menu: '/reports\n/reports/detail',
-        button: 'reports.read\nreports.export',
+        config: {
+          permission_scope: '*' as const,
+          ui: [
+            {
+              menu_key: '/reports',
+              menu_path: '/reports',
+              page_entry: true,
+              button_keys: ['reports.read'],
+            },
+            {
+              menu_key: '/reports/detail',
+              menu_path: '/reports/detail',
+              page_entry: true,
+              button_keys: ['reports.export'],
+            },
+          ],
+          endpoints: [],
+        },
       },
       {
         ...action('EXACT'),
-        resource: 'GET|/reports',
-        menu: '/reports/*',
-        button: '*',
+        config: {
+          ui: [
+            {
+              menu_key: '/reports/*',
+              menu_path: '/reports/*',
+              page_entry: true,
+              button_keys: ['*'],
+            },
+          ],
+          endpoints: [],
+        },
       },
-      { ...action('ALL'), resource: '*', menu: '', button: '' },
+      {
+        ...action('ALL'),
+        config: {
+          permission_scope: '*' as const,
+          ui: [],
+          endpoints: [],
+        },
+      },
     ];
     vi.mocked(listActions).mockResolvedValue({
       items,
@@ -254,7 +284,7 @@ describe('association editor', () => {
     await vi.advanceTimersByTimeAsync(250);
     await flushPromises();
     expect(listUsers).toHaveBeenCalledExactlyOnceWith({
-      f: 'id,username,code',
+      f: 'id,username,code,manageable',
       p: 1,
       q: 'member42',
       s: 20,
@@ -309,7 +339,7 @@ it('filters already joined members on the server without loading their IDs', asy
   await wrapper.setProps({ groupId: 7 });
   await open();
   expect(listUsers).toHaveBeenLastCalledWith({
-    f: 'id,username,code',
+    f: 'id,username,code,manageable',
     p: 1,
     s: 20,
     q: undefined,

@@ -136,7 +136,7 @@ async function load() {
   loading.value = true;
   try {
     const document = await getPermissionCatalog(
-      'scopes,operations,resource_catalog',
+      'scopes,enabled_scopes,operations,resource_catalog',
     );
     if (current !== request) return;
     const definitions = new Map(
@@ -194,9 +194,15 @@ async function load() {
       ),
     }));
     unresolvedCodes.value = unknown;
+    const enabledScopes = document.enabled_scopes?.length
+      ? document.enabled_scopes
+      : document.scopes;
+    const enabledScopeSet = new Set(enabledScopes);
     scope.value =
-      selections.value[0]?.resource_key.split(':')[0] ??
-      document.scopes[0] ??
+      selections.value
+        .map((item) => item.resource_key.split(':')[0] ?? '')
+        .find((key) => enabledScopeSet.has(key)) ??
+      enabledScopes[0] ??
       'admin';
     catalog.value = document;
   } catch (requestError) {
@@ -231,9 +237,17 @@ watch(
     if (!catalog.value || !config.value) return;
     const result = permissionResult(props.actions[0]?.config ?? config.value);
     const owners = menuResourceKeys(catalog.value.resource_catalog);
+    const uiMenus = [
+      ...new Set(
+        (props.actions[0]?.config?.ui?.length
+          ? props.actions[0].config.ui
+          : (config.value.ui ?? [])
+        ).map((item) => item.menu_key),
+      ),
+    ];
     const keys = new Set(
       field === 'menu'
-        ? result.menus.map((menu) => owners.get(menu)).filter(Boolean)
+        ? uiMenus.map((menu) => owners.get(menu)).filter(Boolean)
         : result.features,
     );
     const attribute =
@@ -366,7 +380,7 @@ onBeforeUnmount(() => {
 }
 
 .permission-provenance :deep(.ant-segmented-item-selected) {
-  color: hsl(var(--primary));
+  color: hsl(var(--primary-text, var(--primary)));
 }
 
 .permission-provenance :deep(.ant-segmented-item:has(input:focus-visible)) {

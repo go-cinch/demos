@@ -1,14 +1,15 @@
 /* Editing keeps one section and one operation in focus. */
 .catalog-node-editor {
-  scroll-margin-top: 76px;
+  padding-top: 0;
+  scroll-margin-top: 16px;
 }
 
 .catalog-node-editor .catalog-node-heading {
   position: sticky;
-  top: 60px;
-  z-index: 1;
-  padding: 16px 0;
-  margin: -8px 0 0;
+  top: 0;
+  z-index: 2;
+  padding: 16px 0 14px;
+  margin: 0 0 18px;
   background: hsl(var(--card));
 }
 
@@ -56,7 +57,7 @@
   flex: none;
   width: 18px;
   height: 18px;
-  color: hsl(var(--primary));
+  color: hsl(var(--primary-text, var(--primary)));
 }
 
 .catalog-entry-editor-title > div {
@@ -119,7 +120,7 @@
 }
 
 .catalog-operation-choice--active {
-  color: hsl(var(--primary));
+  color: hsl(var(--primary-text, var(--primary)));
   background: hsl(var(--primary) / 6%);
   border-color: hsl(var(--primary) / 30%);
 }
@@ -140,7 +141,7 @@
 }
 
 .catalog-operation-select:hover {
-  color: hsl(var(--primary));
+  color: hsl(var(--primary-text, var(--primary)));
 }
 
 .catalog-operation-select:focus-visible {
@@ -190,7 +191,7 @@
 }
 
 .catalog-feature-editor > .ant-collapse-item > .ant-collapse-header {
-  scroll-margin-top: 164px;
+  scroll-margin-top: 96px;
 }
 
 .catalog-feature-panel--highlighted > .ant-collapse-header {
@@ -331,6 +332,12 @@
   }
 }
 
+@media (max-width: 1200px) {
+  .catalog-node-editor .catalog-node-heading {
+    padding-top: 16px;
+  }
+}
+
 @media (max-width: 900px) {
   .catalog-section-title {
     flex-wrap: wrap;
@@ -348,8 +355,13 @@
     gap: 8px;
   }
 
+  .catalog-node-editor {
+    padding-top: 16px;
+  }
+
   .catalog-node-editor .catalog-node-heading {
     position: static;
+    padding: 0 0 16px;
   }
 
   .catalog-feature-editor > .ant-collapse-item > .ant-collapse-header {

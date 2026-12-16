@@ -2,6 +2,7 @@ import type { MailTemplate, MailVersion } from '#/api/mail-template';
 
 import { describe, expect, it } from 'vitest';
 
+import { required } from '../../../../../../scripts/test-utils/required';
 import {
   compareLines,
   hasTemplateDifferences,
@@ -12,6 +13,7 @@ const draft = (): MailTemplate => ({
   id: 1,
   template_id: 'test.mail',
   name: 'Mail',
+  names: { 'zh-CN': '邮件', 'en-US': 'Mail' },
   category: 'notification',
   revision: 2,
   created_at: 1,
@@ -24,6 +26,7 @@ const version = (value: MailTemplate): MailVersion => ({
   id: 1,
   version: 1,
   name: value.name,
+  names: { ...value.names },
   category: value.category,
   content: structuredClone(value.content),
   created_at: 1,
@@ -82,35 +85,36 @@ describe('email template comparison', () => {
   });
   it('detects changes in both languages and metadata but ignores preview-key order', () => {
     const value = draft();
-    value.content['zh-CN'].preview_values = { b: '2', a: '1' };
+    required(value.content['zh-CN']).preview_values = { b: '2', a: '1' };
     const published = version(value);
     expect(hasTemplateDifferences(value, published)).toBe(false);
     value.template_id = 'renamed.template';
     value.revision++;
-    value.content['zh-CN'].preview_values = { a: '1', b: '2' };
+    required(value.content['zh-CN']).preview_values = { a: '1', b: '2' };
     expect(hasTemplateDifferences(value, published)).toBe(false);
-    value.name = 'Changed';
+    value.names['en-US'] = 'Changed';
     expect(hasTemplateDifferences(value, published)).toBe(true);
-    value.content['zh-CN'].subject = '新主题';
-    value.content['en-US'].text = 'New text';
-    value.content['zh-CN'].preview_values = { a: '1', b: '2' };
+    required(value.content['zh-CN']).subject = '新主题';
+    required(value.content['en-US']).text = 'New text';
+    required(value.content['zh-CN']).preview_values = { a: '1', b: '2' };
     expect(
       templateDifferences(value, published).map((field) => field.key),
-    ).toEqual(['name', 'zh-CN.subject', 'en-US.text']);
-    value.content['en-US'].preview_values = { code: '123456' };
+    ).toEqual(['zh-CN.subject', 'en-US.name', 'en-US.text']);
+    required(value.content['en-US']).preview_values = { code: '123456' };
     expect(templateDifferences(value, published).at(-1)?.key).toBe(
       'en-US.preview_values',
     );
   });
   it('represents a first publication as additions and returns no differences for identical content', () => {
     const value = draft();
-    value.content['en-US'].html = '<p>{{code}}</p>';
+    required(value.content['en-US']).html = '<p>{{code}}</p>';
     expect(templateDifferences(value, version(value))).toEqual([]);
     expect(hasTemplateDifferences(value, version(value))).toBe(false);
     const first = templateDifferences(value);
     expect(first.map((field) => field.key)).toEqual([
-      'name',
       'category',
+      'zh-CN.name',
+      'en-US.name',
       'en-US.html',
     ]);
     expect(

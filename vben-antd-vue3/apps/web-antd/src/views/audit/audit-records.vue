@@ -585,7 +585,7 @@ function changePage(value: { current?: number; pageSize?: number }) {
 }
 
 .audit-order :deep(.ant-segmented-item-selected) {
-  color: hsl(var(--primary));
+  color: hsl(var(--primary-text, var(--primary)));
 }
 
 .audit-search {
@@ -664,7 +664,7 @@ function changePage(value: { current?: number; pageSize?: number }) {
 .audit-account :deep(.ant-avatar) {
   flex-shrink: 0;
   font-size: 12px;
-  color: hsl(var(--primary));
+  color: hsl(var(--primary-text, var(--primary)));
   background: color-mix(in srgb, hsl(var(--primary)) 15%, hsl(var(--card)));
 }
 

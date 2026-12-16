@@ -29,7 +29,6 @@ import { $t } from '#/locales';
 
 import { isHighRiskAction } from './assignment-policy';
 import PermissionCard from './permission-card.vue';
-import { splitLines } from './system-record-format';
 
 type Key = number | string;
 type ActionOption = Omit<ActionRecord, 'created_at' | 'updated_at'>;
@@ -120,18 +119,17 @@ function permissionDetails(item: ActionOption) {
       key: 'menu',
       label: 'action-editor.page',
       color: 'blue',
-      values:
-        item.config?.ui.map((entry) => label('menus', entry.menu_key)) ??
-        splitLines(item.menu),
+      values: (item.config?.ui ?? []).map((entry) =>
+        label('menus', entry.menu_key),
+      ),
     },
     {
       key: 'button',
       label: 'system.fields.buttonPermission',
       color: 'purple',
-      values:
-        item.config?.ui.flatMap((entry) =>
-          (entry.button_keys ?? []).map((key) => label('buttons', key)),
-        ) ?? splitLines(item.button),
+      values: (item.config?.ui ?? []).flatMap((entry) =>
+        (entry.button_keys ?? []).map((key) => label('buttons', key)),
+      ),
     },
   ];
 }
@@ -174,12 +172,17 @@ async function load(request: number, append = false) {
             })
           : await listUsers({
               ...params,
-              f: 'id,username,code',
+              f: 'id,username,code,manageable',
               ...(props.groupId
                 ? { exclude_user_group_id: props.groupId }
                 : {}),
             });
-      items = result.items;
+      items =
+        props.kind === 'user'
+          ? result.items.filter(
+              (item) => !('manageable' in item) || item.manageable !== false,
+            )
+          : result.items;
       hasMore = result.p * result.s < result.t;
     }
     if (request !== generation || !open.value) return;
@@ -436,13 +439,11 @@ onBeforeUnmount(() => {
                 <Tag
                   v-if="
                     'word' in item &&
-                    (isHighRiskAction(
+                    isHighRiskAction(
                       item.word,
                       item.config?.builtin,
                       item.config?.permission_scope,
-                      item.config?.permission_scopes,
-                    ) ||
-                      (item.resource ?? '').includes('*'))
+                    )
                   "
                   color="red"
                   class="result-risk"
@@ -555,7 +556,7 @@ onBeforeUnmount(() => {
   justify-content: center;
   min-height: 38px;
   margin-top: 12px;
-  color: hsl(var(--primary));
+  color: hsl(var(--primary-text, var(--primary)));
 }
 
 .member-card {
@@ -590,7 +591,7 @@ onBeforeUnmount(() => {
 
 .member-card :deep(.ant-avatar) {
   flex: none;
-  color: hsl(var(--primary));
+  color: hsl(var(--primary-text, var(--primary)));
   background: hsl(var(--primary) / 10%);
 }
 

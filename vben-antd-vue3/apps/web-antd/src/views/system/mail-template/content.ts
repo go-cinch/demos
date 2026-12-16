@@ -1,23 +1,139 @@
 import type {
   MailContent,
   MailLocale,
+  MailNames,
+  MailTemplateSummary,
   MailTranslation,
 } from '#/api/mail-template';
 
+import { catalogDefaultLocale, catalogLanguages } from '#/locales/catalog';
 import { requiredEntry } from '#/utils/required-entry';
 
-export const mailLocales: MailLocale[] = ['zh-CN', 'en-US'];
+export interface MailLanguageOption {
+  tag: MailLocale;
+  name: string;
+}
+
+const fallbackMailLanguages: MailLanguageOption[] = [
+  { tag: 'zh-CN', name: '中文' },
+  { tag: 'en-US', name: 'English' },
+];
+
+export function enabledMailLanguages(): MailLanguageOption[] {
+  const enabled = catalogLanguages()
+    .filter((item) => item.enabled && item.tag)
+    .map((item) => ({
+      tag: item.tag,
+      name: item.name?.trim() || item.tag,
+    }));
+  return enabled.length > 0 ? enabled : fallbackMailLanguages;
+}
+
+export function enabledMailLocales(): MailLocale[] {
+  return enabledMailLanguages().map((item) => item.tag);
+}
+
+export function mailLanguageLabel(
+  locale: MailLocale,
+  languages = enabledMailLanguages(),
+): string {
+  const found =
+    languages.find((item) => item.tag === locale) ??
+    catalogLanguages().find((item) => item.tag === locale);
+  if (found?.name?.trim()) return found.name.trim();
+  if (locale === 'zh-CN') return '中文';
+  if (locale === 'en-US') return 'English';
+  return locale;
+}
+
 export const templateIDPattern = /^[a-z][a-z0-9_.-]{0,99}$/;
 export const parameterNamePattern = /^[a-zA-Z_][a-zA-Z0-9_]*$/;
-export function emptyContent(): MailContent {
-  const translation = (): MailTranslation => ({
+
+export function emptyTranslation(): MailTranslation {
+  return {
     subject: '',
     html: '',
     text: '',
     preview_values: {},
-  });
-  return { 'zh-CN': translation(), 'en-US': translation() };
+  };
 }
+
+export function emptyContent(locales = enabledMailLocales()): MailContent {
+  return Object.fromEntries(
+    locales.map((locale) => [locale, emptyTranslation()]),
+  );
+}
+
+export function normalizeNames(
+  names: MailNames | undefined,
+  locales = enabledMailLocales(),
+  fallbackName = '',
+): MailNames {
+  const result: MailNames = {};
+  for (const locale of locales) {
+    result[locale] = names?.[locale] ?? '';
+  }
+  const hasValue = locales.some((locale) => result[locale]?.trim());
+  const trimmedFallback = fallbackName.trim();
+  if (!hasValue && trimmedFallback) {
+    const target = locales.includes(catalogDefaultLocale())
+      ? catalogDefaultLocale()
+      : locales[0];
+    if (target) result[target] = trimmedFallback;
+  }
+  return result;
+}
+
+export function normalizeContent(
+  content: MailContent | undefined,
+  locales = enabledMailLocales(),
+): MailContent {
+  const result: MailContent = {};
+  for (const locale of locales) {
+    const item = content?.[locale];
+    result[locale] = item
+      ? {
+          subject: item.subject ?? '',
+          html: item.html ?? '',
+          text: item.text ?? '',
+          preview_values: { ...item.preview_values },
+        }
+      : emptyTranslation();
+  }
+  return result;
+}
+
+export function cleanNames(
+  names: MailNames,
+  locales = enabledMailLocales(),
+): MailNames {
+  return Object.fromEntries(
+    locales.map((locale) => [locale, (names[locale] ?? '').trim()]),
+  );
+}
+
+export function resolveTemplateName(
+  record: Pick<MailTemplateSummary, 'name' | 'names'>,
+  locale: string,
+  defaultLocale = catalogDefaultLocale(),
+  locales = enabledMailLocales(),
+): string {
+  const names = record.names ?? {};
+  const direct = names[locale]?.trim();
+  if (direct) return direct;
+  const fallbackDefault = names[defaultLocale]?.trim();
+  if (fallbackDefault) return fallbackDefault;
+  for (const tag of locales) {
+    const value = names[tag]?.trim();
+    if (value) return value;
+  }
+  for (const value of Object.values(names)) {
+    const trimmed = value?.trim();
+    if (trimmed) return trimmed;
+  }
+  return record.name?.trim() ?? '';
+}
+
 export function parameterMatches(source: string) {
   return [
     ...source.matchAll(/\{\{\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*\}\}/g),
@@ -32,10 +148,14 @@ export function parameterMatches(source: string) {
 export function parameterNames(source: string) {
   return [...new Set(parameterMatches(source).map((match) => match.name))];
 }
-export function cleanContent(content: MailContent): MailContent {
-  const result: MailContent = JSON.parse(JSON.stringify(content));
-  for (const locale of mailLocales) {
-    const item = result[locale];
+export function cleanContent(
+  content: MailContent,
+  locales = enabledMailLocales(),
+): MailContent {
+  const result: MailContent = {};
+  for (const locale of locales) {
+    const source = content[locale] ?? emptyTranslation();
+    const item: MailTranslation = JSON.parse(JSON.stringify(source));
     const names = new Set(
       parameterNames(`${item.subject}\n${item.html}\n${item.text}`),
     );
@@ -44,6 +164,7 @@ export function cleanContent(content: MailContent): MailContent {
         names.has(key),
       ),
     );
+    result[locale] = item;
   }
   return result;
 }
@@ -62,7 +183,10 @@ export function renderSubject(item: MailTranslation) {
     (full, key: string) => item.preview_values?.[key] ?? full,
   );
 }
-// Preview links open in a separate tab; scripts, forms and remote resources stay blocked.
+const trustedPreviewImageUrl =
+  'https://vben-antd-vue3-admin.go-cinch.top/logo.png';
+
+// Preview links open in a separate tab; scripts, forms and untrusted remote resources stay blocked.
 // Delivery integration must implement its own server-side rendering contract.
 export function previewDocument(item: MailTranslation, locale: MailLocale) {
   const source = item.html.replaceAll(
@@ -76,6 +200,7 @@ export function previewDocument(item: MailTranslation, locale: MailLocale) {
       'script,iframe,object,embed,form,input,button,textarea,select,link,meta,base,svg,math,video,audio',
     )
     .forEach((element) => element.remove());
+  let allowTrustedLogo = false;
   holder.content.querySelectorAll('*').forEach((element) => {
     const href = element.tagName === 'A' ? element.getAttribute('href') : null;
     let safeLink: string | undefined;
@@ -93,16 +218,23 @@ export function previewDocument(item: MailTranslation, locale: MailLocale) {
       }
     }
     for (const attribute of [...element.attributes]) {
-      // Embedded raster images render without network access. Keep remote and
-      // SVG sources blocked, as well as src attributes on non-image elements.
-      if (
-        element.tagName === 'IMG' &&
-        attribute.name === 'src' &&
-        /^data:image\/(?:png|jpeg|gif|webp);base64,[a-z\d+/]+={0,2}$/i.test(
-          attribute.value,
-        )
-      ) {
-        continue;
+      // Embedded raster images and the configured brand logo render safely.
+      // Keep untrusted remote and SVG sources blocked, as well as src on non-image elements.
+      if (element.tagName === 'IMG' && attribute.name === 'src') {
+        if (
+          /^data:image\/(?:png|jpeg|gif|webp);base64,[a-z\d+/]+={0,2}$/i.test(
+            attribute.value,
+          )
+        ) {
+          continue;
+        }
+        if (
+          trustedPreviewImageUrl &&
+          attribute.value === trustedPreviewImageUrl
+        ) {
+          allowTrustedLogo = true;
+          continue;
+        }
       }
       if (
         /^on/i.test(attribute.name) ||
@@ -127,7 +259,10 @@ export function previewDocument(item: MailTranslation, locale: MailLocale) {
       element.setAttribute('referrerpolicy', 'no-referrer');
     }
   });
-  return `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'"><style>body{margin:0;overflow-wrap:anywhere}table,img{max-width:100%}</style></head><body>${holder.innerHTML}</body></html>`;
+  const imgSrc = allowTrustedLogo
+    ? `data: ${trustedPreviewImageUrl}`
+    : 'data:';
+  return `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src ${imgSrc}; form-action 'none'; base-uri 'none'"><style>html{background:#eef2f6;color:#0f172a}body{margin:0;overflow-wrap:anywhere}table,img{max-width:100%}</style></head><body>${holder.innerHTML}</body></html>`;
 }
 
 // Locate the same source slot without serializing HTML (which would rewrite code).

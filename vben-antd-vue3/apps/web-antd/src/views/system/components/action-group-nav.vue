@@ -411,8 +411,15 @@ h2 {
 .all-groups:enabled:hover,
 .group-row[aria-pressed='true'],
 .group-row.is-selected {
-  color: hsl(var(--primary));
+  color: hsl(var(--primary-text, var(--primary)));
   background: hsl(var(--primary) / 8%);
+}
+
+:global(.dark .system-group-nav .group-row:has(.group-select:enabled):hover),
+:global(.dark .system-group-nav .all-groups:enabled:hover),
+:global(.dark .system-group-nav .group-row[aria-pressed='true']),
+:global(.dark .system-group-nav .group-row.is-selected) {
+  background: hsl(var(--primary) / 14%);
 }
 
 .group-row:focus-visible,
@@ -427,7 +434,7 @@ h2 {
   height: 16px;
   color: hsl(var(--muted-foreground));
   cursor: grab;
-  opacity: 0.5;
+  opacity: 0.85;
 }
 
 .group-row:hover .drag-handle,
@@ -466,7 +473,7 @@ h2 {
 .saving-icon {
   width: 14px;
   height: 14px;
-  color: hsl(var(--primary));
+  color: hsl(var(--primary-text, var(--primary)));
   animation: spin 1s linear infinite;
 }
 

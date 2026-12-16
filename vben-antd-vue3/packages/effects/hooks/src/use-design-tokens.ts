@@ -27,6 +27,9 @@ export function useAntdDesignTokens() {
     colorSuccess: '',
     colorTextBase: '',
     colorWarning: '',
+    controlHeight: 32,
+    controlHeightLG: 40,
+    controlHeightSM: 24,
     zIndexPopupBase: 2000, // 调整基础弹层层级，避免下拉等组件被弹窗或者最大化状态下的表格遮挡
   });
 
@@ -52,8 +55,6 @@ export function useAntdDesignTokens() {
 
       tokens.colorTextBase = getCssVariableValue('--foreground');
 
-      getCssVariableValue('--primary-foreground');
-
       tokens.colorBorderSecondary = tokens.colorBorder =
         getCssVariableValue('--border');
 
@@ -76,11 +77,14 @@ export function useAntdDesignTokens() {
       tokens.borderRadiusOuter = radius * 0.75;
       tokens.borderRadiusSM = radius * 0.5;
       tokens.borderRadiusXS = radius * 0.25;
+      tokens.controlHeight = rootFontSize * 2;
+      tokens.controlHeightLG = rootFontSize * 2.5;
+      tokens.controlHeightSM = rootFontSize * 1.5;
 
       tokens.colorBgLayout = getCssVariableValue('--background-deep');
       tokens.colorBgMask = getCssVariableValue('--overlay');
     },
-    { deep: true, flush: 'post', immediate: true },
+    { deep: true, flush: 'pre', immediate: true },
   );
 
   return {

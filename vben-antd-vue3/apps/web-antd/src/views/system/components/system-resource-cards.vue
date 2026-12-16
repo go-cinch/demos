@@ -30,7 +30,6 @@ import {
   recordDate,
   recordIcon,
   recordLabel,
-  resourceRules,
   skeletonRecord,
 } from './system-record-format';
 
@@ -43,6 +42,7 @@ const props = defineProps<{
   resetTotpLabel?: string;
   canUpdate: boolean;
   canDelete: boolean;
+  canManageRecord?: (record: SystemRecord) => boolean;
   canRemoveRecord?: (record: SystemRecord) => boolean;
   canSelectRecord?: (record: SystemRecord) => boolean;
   loading: boolean;
@@ -77,8 +77,6 @@ const cards = computed(() =>
       dictionary: 'value' in record ? record : undefined,
       members: memberPreview(record),
       memberCount: memberCount(record),
-      rules: 'resource' in record ? resourceRules(record.resource) : [],
-      category: 'category' in record ? record.category : undefined,
     };
   }),
 );
@@ -165,7 +163,9 @@ function select(id: number, checked: boolean) {
                 class="resource-json"
                 tabindex="0"
                 :aria-label="$t('system.fields.dictionaryValue')"
-                >{{ jsonText(card.dictionary.value) }}</pre>
+                ><span class="resource-json-text">{{
+                  jsonText(card.dictionary.value)
+                }}</span></pre>
             </template>
 
             <template v-else>
@@ -238,7 +238,7 @@ function select(id: number, checked: boolean) {
             </dl>
             <div class="resource-card-actions">
               <Button
-                v-if="resetTotpLabel"
+                v-if="resetTotpLabel && canManageRecord?.(card.record) !== false"
                 type="text"
                 size="small"
                 @click="emit('resetTotp', card.record)"
@@ -252,7 +252,7 @@ function select(id: number, checked: boolean) {
                 >{{ $t('system-cards.details') }}</Button
               >
               <Button
-                v-if="canUpdate"
+                v-if="canUpdate && canManageRecord?.(card.record) !== false"
                 type="text"
                 size="small"
                 @click="emit('edit', card.record)"
@@ -308,11 +308,13 @@ function select(id: number, checked: boolean) {
 }
 
 .resource-card-body {
+  display: flex;
   flex: 1;
+  flex-direction: column;
   min-width: 0;
   min-height: 0;
   padding: 20px;
-  overflow: auto;
+  overflow: hidden;
 }
 
 .resource-card-heading {
@@ -329,7 +331,7 @@ function select(id: number, checked: boolean) {
   width: 40px;
   height: 40px;
   font-size: 20px;
-  color: hsl(var(--primary));
+  color: hsl(var(--primary-text, var(--primary)));
   background: hsl(var(--primary) / 8%);
   border-radius: calc(var(--radius) * 1.125);
 }
@@ -346,59 +348,75 @@ function select(id: number, checked: boolean) {
 }
 
 .resource-identity h3 :deep(.ant-btn) {
+  display: -webkit-box;
   height: auto;
   padding: 0;
+  overflow: hidden;
   font-size: inherit;
   font-weight: inherit;
+  line-height: 1.4;
   text-align: start;
   overflow-wrap: anywhere;
   white-space: normal;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
 }
 
 .resource-identity p {
   margin: 4px 0 0;
+  overflow: hidden;
   font-size: 12px;
   color: hsl(var(--muted-foreground));
-  overflow-wrap: anywhere;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .resource-state {
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .resource-description {
-  min-height: 40px;
-  margin: 0 0 12px;
+  min-height: 20px;
+  margin: 0 0 10px;
+  overflow: hidden;
   font-size: 12px;
   line-height: 1.65;
   color: hsl(var(--muted-foreground));
-  overflow-wrap: anywhere;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .resource-structure {
   display: flex;
   gap: 3px;
   align-items: center;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
   font-size: 12px;
   color: hsl(var(--muted-foreground));
 }
 
 .resource-json {
-  height: 130px;
-  max-height: 130px;
-  padding: 12px;
+  height: 102px;
+  max-height: 102px;
+  padding: 10px 12px;
   margin: 0;
-  overflow: auto;
+  overflow: hidden;
   font:
-    12px/1.65 ui-monospace,
+    12px/20px ui-monospace,
     monospace;
   color: hsl(var(--foreground));
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
   background: hsl(var(--muted) / 45%);
   border: 1px solid hsl(var(--border));
   border-radius: calc(var(--radius) * 0.75);
+}
+
+.resource-json-text {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
 }
 
 .resource-metrics {
@@ -435,7 +453,7 @@ function select(id: number, checked: boolean) {
 }
 
 .resource-members :deep(.ant-avatar) {
-  color: hsl(var(--primary));
+  color: hsl(var(--primary-text, var(--primary)));
   background: hsl(var(--primary) / 10%);
 }
 
