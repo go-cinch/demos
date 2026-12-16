@@ -91,11 +91,5 @@ func (a *Application) wireBusinessModules() {
 		if a.localization != nil {
 			a.emailCodes.SetLocales(a.localization)
 		}
-		if a.auditModule != nil {
-			a.emailCodes.SetAuditHistoryCleanup(a.auditModule.CleanupHistory)
-		}
-		if a.msgModule != nil {
-			a.emailCodes.SetMsgHistoryCleanup(a.msgModule.CleanupHistory)
-		}
 	}
 }

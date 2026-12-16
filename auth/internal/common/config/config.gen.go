@@ -278,9 +278,10 @@ type MetadataConfig struct {
 }
 
 type MsgConfig struct {
-	BroadcastExpiryDays    int `koanf:"broadcastExpiryDays"`
-	ExpiredRetentionDays   int `koanf:"expiredRetentionDays"`
-	WithdrawnRetentionDays int `koanf:"withdrawnRetentionDays"`
+	BroadcastExpiryDays    int           `koanf:"broadcastExpiryDays"`
+	ExpireStatusInterval   time.Duration `koanf:"expireStatusInterval"`
+	ExpiredRetentionDays   int           `koanf:"expiredRetentionDays"`
+	WithdrawnRetentionDays int           `koanf:"withdrawnRetentionDays"`
 }
 
 type PaginationConfig struct {

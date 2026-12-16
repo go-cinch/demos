@@ -16,8 +16,8 @@ func generate(modulePath string, specs []moduleSpec) ([]byte, error) {
 			fmt.Fprintf(&source, "%s %q\n", spec.Alias, spec.ImportPath)
 		}
 	}
-	source.WriteString(")\n\nfunc (a *Application) generatedModules() ([]modules.HTTPModule, []modules.GRPCModule) {\n")
-	source.WriteString("var httpModules []modules.HTTPModule\nvar grpcModules []modules.GRPCModule\n")
+	source.WriteString(")\n\nfunc (a *Application) generatedModules() ([]modules.HTTPModule, []modules.GRPCModule, []modules.RiverModule) {\n")
+	source.WriteString("var httpModules []modules.HTTPModule\nvar grpcModules []modules.GRPCModule\nvar riverModules []modules.RiverModule\n")
 	for index, spec := range specs {
 		name := fmt.Sprintf("module%d", index)
 		if spec.Instance != "" {
@@ -26,13 +26,16 @@ func generate(modulePath string, specs []moduleSpec) ([]byte, error) {
 			fmt.Fprintf(&source, "%s := %s.New(%s)\n", name, spec.Alias, strings.Join(spec.Arguments, ", "))
 		}
 		if spec.HTTP {
-			fmt.Fprintf(&source, "httpModules = append(httpModules,%s)\n", name)
+			fmt.Fprintf(&source, "httpModules = append(httpModules, %s)\n", name)
 		}
 		if spec.GRPC {
-			fmt.Fprintf(&source, "grpcModules = append(grpcModules,%s)\n", name)
+			fmt.Fprintf(&source, "grpcModules = append(grpcModules, %s)\n", name)
+		}
+		if spec.River {
+			fmt.Fprintf(&source, "riverModules = append(riverModules, %s)\n", name)
 		}
 	}
-	source.WriteString("return httpModules,grpcModules\n}\n")
+	source.WriteString("return httpModules, grpcModules, riverModules\n}\n")
 	formatted, err := format.Source(source.Bytes())
 	if err != nil {
 		return nil, fmt.Errorf("format generated modules: %w", err)

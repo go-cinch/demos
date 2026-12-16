@@ -9,6 +9,7 @@ import (
 	"auth/internal/common/tracing"
 	"auth/internal/infra/db"
 	"auth/internal/infra/rds"
+	"auth/internal/modules"
 	actionmodule "auth/internal/modules/action"
 	auditmodule "auth/internal/modules/audit"
 	authmodule "auth/internal/modules/auth"
@@ -69,9 +70,10 @@ type Application struct {
 	grpcAddr        string
 	shutdownTimeout time.Duration
 
-	db       *db.Store
-	rds      *rds.Client
-	cleanups []func()
+	db           *db.Store
+	riverModules []modules.RiverModule
+	rds          *rds.Client
+	cleanups     []func()
 }
 
 func New(ctx context.Context, confPath string) (*Application, error) {
@@ -129,8 +131,10 @@ func New(ctx context.Context, confPath string) (*Application, error) {
 	application.authModule.SetMsgBroadcastExpiryDays(cfg.Msg.BroadcastExpiryDays)
 	application.msgModule.SetBroadcastExpiryDays(cfg.Msg.BroadcastExpiryDays)
 	application.msgModule.SetRetention(cfg.Msg.ExpiredRetentionDays, cfg.Msg.WithdrawnRetentionDays)
+	application.msgModule.SetExpireStatusInterval(cfg.Msg.ExpireStatusInterval)
 
-	httpModules, grpcModules := application.generatedModules()
+	httpModules, grpcModules, riverModules := application.generatedModules()
+	application.riverModules = riverModules
 	if err := application.configureTransports(cfg, httpModules, grpcModules); err != nil {
 		return nil, err
 	}

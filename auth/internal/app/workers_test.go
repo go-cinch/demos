@@ -3,6 +3,7 @@ package app
 import (
 	"auth/internal/common/pagination"
 	"auth/internal/infra/db/dbtest"
+	"auth/internal/modules"
 	"auth/internal/modules/localization"
 	"auth/internal/modules/metadata"
 	"auth/internal/modules/msg"
@@ -15,7 +16,7 @@ import (
 	"time"
 )
 
-func TestRunStopsMessageExpiryWorker(t *testing.T) {
+func TestRunStartsAndStopsRiverWorkers(t *testing.T) {
 	store := dbtest.Open(t)
 	recorder := tracetest.NewSpanRecorder()
 	provider := sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(recorder))
@@ -26,24 +27,26 @@ func TestRunStopsMessageExpiryWorker(t *testing.T) {
 		_ = provider.Shutdown(context.Background())
 	})
 	limits, _ := pagination.New(100, 100)
-	application := &Application{server: &http.Server{Addr: "127.0.0.1:0", Handler: http.NotFoundHandler()}, msgModule: msg.New(store, limits)}
+	msgModule := msg.New(store, limits)
+	msgModule.SetExpireStatusInterval(24 * time.Hour)
+	application := &Application{
+		server:       &http.Server{Addr: "127.0.0.1:0", Handler: http.NotFoundHandler()},
+		db:           store,
+		msgModule:    msgModule,
+		riverModules: []modules.RiverModule{msgModule},
+	}
 	ctx, cancel := context.WithCancel(t.Context())
 	defer cancel()
 	done := make(chan error, 1)
 	go func() { done <- application.Run(ctx) }()
-	deadline := time.Now().Add(2 * time.Second)
+
+	deadline := time.Now().Add(10 * time.Second)
 	for time.Now().Before(deadline) {
-		var saw bool
-		for _, span := range recorder.Ended() {
-			if span.Name() == "message_expire_status" {
-				saw = true
-				break
-			}
-		}
-		if saw {
+		var completed int
+		if err := store.DB.QueryRow(t.Context(), `SELECT count(*) FROM river_job WHERE kind = 'msg_expire_status' AND state = 'completed'`).Scan(&completed); err == nil && completed > 0 {
 			break
 		}
-		time.Sleep(5 * time.Millisecond)
+		time.Sleep(20 * time.Millisecond)
 	}
 	cancel()
 	select {
@@ -51,17 +54,21 @@ func TestRunStopsMessageExpiryWorker(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-	case <-time.After(2 * time.Second):
-		t.Fatal("expiry worker did not stop")
+	case <-time.After(5 * time.Second):
+		t.Fatal("river workers did not stop")
 	}
-	var sawWorkerSpan bool
+	var completed int
+	if err := store.DB.QueryRow(t.Context(), `SELECT count(*) FROM river_job WHERE kind = 'msg_expire_status' AND state = 'completed'`).Scan(&completed); err != nil || completed == 0 {
+		t.Fatalf("expected completed msg_expire_status River job, got %d (err=%v)", completed, err)
+	}
+	var sawRiverSpan bool
 	for _, span := range recorder.Ended() {
-		if span.Name() == "message_expire_status" {
-			sawWorkerSpan = true
+		if span.Name() == "river.work msg_expire_status" {
+			sawRiverSpan = true
 		}
 	}
-	if !sawWorkerSpan {
-		t.Fatalf("expected message_expire_status worker span, got %#v", recorder.Ended())
+	if !sawRiverSpan {
+		t.Fatalf("expected river.work msg_expire_status span, got %#v", recorder.Ended())
 	}
 }
 

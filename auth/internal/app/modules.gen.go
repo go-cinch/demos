@@ -6,15 +6,18 @@ import (
 	"auth/internal/modules"
 )
 
-func (a *Application) generatedModules() ([]modules.HTTPModule, []modules.GRPCModule) {
+func (a *Application) generatedModules() ([]modules.HTTPModule, []modules.GRPCModule, []modules.RiverModule) {
 	var httpModules []modules.HTTPModule
 	var grpcModules []modules.GRPCModule
+	var riverModules []modules.RiverModule
 	module0 := a.actionModule
 	httpModules = append(httpModules, module0)
 	module1 := a.auditModule
 	httpModules = append(httpModules, module1)
+	riverModules = append(riverModules, module1)
 	module2 := a.authModule
 	httpModules = append(httpModules, module2)
+	riverModules = append(riverModules, module2)
 	module3 := a.dictionaryModule
 	httpModules = append(httpModules, module3)
 	module4 := a.mailTemplateModule
@@ -23,11 +26,12 @@ func (a *Application) generatedModules() ([]modules.HTTPModule, []modules.GRPCMo
 	httpModules = append(httpModules, module5)
 	module6 := a.msgModule
 	httpModules = append(httpModules, module6)
+	riverModules = append(riverModules, module6)
 	module7 := a.roleModule
 	httpModules = append(httpModules, module7)
 	module8 := a.userModule
 	httpModules = append(httpModules, module8)
 	module9 := a.groupModule
 	httpModules = append(httpModules, module9)
-	return httpModules, grpcModules
+	return httpModules, grpcModules, riverModules
 }
