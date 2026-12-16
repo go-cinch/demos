@@ -6,13 +6,13 @@
 
 - **认证与后台后端（完整 Admin 底座）**：[`go-cinch/chi-auth-layout`](https://github.com/go-cinch/chi-auth-layout) —— 面向需要完整认证、权限与管理后台的一整套后端方案，基于 Go `net/http` + `chi` + PostgreSQL，零重框架侵入，开箱即用企业级认证、RBAC、审计与系统管理能力。
 - **PC 管理后台前端**：[`go-cinch/pc-admin-fe-layout`](https://github.com/go-cinch/pc-admin-fe-layout) —— 与 `chi-auth-layout` 配套，统一对接后端安全协议，内置 4 套主流 Vue 3 / React 19 管理后台模板，支持一键切换 UI 与品牌定制。
-- **业务服务 / 微服务（最小脚手架）**：[`go-cinch/chi-layout`](https://github.com/go-cinch/chi-layout) —— 面向普通业务服务与微服务拆分，与 `chi-auth-layout` 保持同一套极简工程规范，但不背负认证后台模块；支持 `chi` / `gin` 二选一，gRPC、PostgreSQL / MySQL、Redis、Tracing 与无注解 OpenAPI 全部按需裁剪。
+- **业务服务 / 微服务（最小脚手架）**：[`go-cinch/chi-layout`](https://github.com/go-cinch/chi-layout) —— 面向普通业务服务与微服务拆分，与 `chi-auth-layout` 保持同一套极简工程规范，但不背负认证后台模块；基于 Go `net/http` + `chi`，gRPC、PostgreSQL、Redis、Tracing 与无注解 OpenAPI 全部按需裁剪。
 
 ## 为什么是「极简 × 高安全」？
 
 ### 极简工程设计（Minimalist by Design）
 
-- **轻量无框架绑架、按场景分层**：后端坚持标准库 `net/http` + `go-chi/chi`（普通业务服务另可选 `gin`），按业务能力高内聚组织代码（无冗余 MVC 空层），内嵌迁移与无注解 OpenAPI 自动生成。认证后台底座用 `chi-auth-layout` 一次搞定，其余普通业务服务与微服务用 `chi-layout` 最小化起盘，不带多余包袱。
+- **轻量无框架绑架、按场景分层**：后端坚持标准库 `net/http` + `go-chi/chi`，按业务能力高内聚组织代码（无冗余 MVC 空层），内嵌迁移与无注解 OpenAPI 自动生成。认证后台底座用 `chi-auth-layout` 一次搞定，其余普通业务服务与微服务用 `chi-layout` 最小化起盘，不带多余包袱。
 - **一套后端，多端复用**：前后端遵循统一的认证、权限与错误码契约，基于 `Scaffold` / `Make` 一键生成完整工程，并支持自定义品牌名、域名与 Logo，开箱即可投入业务开发。
 
 ### 默认高安全基线（Security by Default）
@@ -155,8 +155,8 @@ git clone https://github.com/go-cinch/chi-layout.git
 cd chi-layout
 # 最小化预设（HTTP + gRPC + 健康检查 + 日志/链路追踪）
 make default PROJECT=my-service
-# 或包含数据库、迁移、Redis 与 CRUD 示例（支持 HTTP_ROUTER=gin、ENABLE_GRPC=false）
+# 或包含数据库、迁移、Redis 与 CRUD 示例（支持 ENABLE_GRPC=false 等按需裁剪）
 make full PROJECT=my-service
 ```
 
-更多自定义参数（如 `BRAND_NAME`、`BRAND_DOMAIN`、`HTTP_ROUTER=gin`、`ENABLE_GRPC=false`、`ONLY_SUPER=false` 等）请参见对应脚手架仓库文档。
+更多自定义参数（如 `BRAND_NAME`、`BRAND_DOMAIN`、`ENABLE_GRPC=false`、`ONLY_SUPER=false` 等）请参见对应脚手架仓库文档。

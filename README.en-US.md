@@ -6,13 +6,13 @@
 
 - **Auth & Admin Backend (Full Admin Foundation)**: [`go-cinch/chi-auth-layout`](https://github.com/go-cinch/chi-auth-layout) — Complete backend foundation for systems that need authentication, RBAC, and admin capabilities out of the box, built on Go `net/http` + `chi` + PostgreSQL with zero heavy-framework lock-in.
 - **PC Admin Frontend**: [`go-cinch/pc-admin-fe-layout`](https://github.com/go-cinch/pc-admin-fe-layout) — Paired with `chi-auth-layout` over the same security contract across 4 mainstream Vue 3 / React 19 admin templates, with one-command UI selection and branding customization.
-- **Business Service / Microservice (Minimal Backend Scaffold)**: [`go-cinch/chi-layout`](https://github.com/go-cinch/chi-layout) — Minimal, configurable scaffold for regular business APIs and microservices following the same conventions without admin/auth overhead; supports `chi` or `gin`, with opt-in gRPC, PostgreSQL/MySQL, Redis, tracing, and annotation-free OpenAPI.
+- **Business Service / Microservice (Minimal Backend Scaffold)**: [`go-cinch/chi-layout`](https://github.com/go-cinch/chi-layout) — Minimal, configurable scaffold for regular business APIs and microservices following the same conventions without admin/auth overhead; built on Go `net/http` + `chi`, with opt-in gRPC, PostgreSQL, Redis, tracing, and annotation-free OpenAPI.
 
 ## Why Minimalist × High-Security?
 
 ### Minimalist by Design
 
-- **Zero Framework Bloat, Right-Sized per Service**: Backends stick to Go's standard `net/http` + `go-chi/chi` (or optional `gin` for business services) with cohesive, capability-focused modules (no boilerplate MVC layers), embedded migrations, and annotation-free OpenAPI. Use `chi-auth-layout` for the full auth/admin foundation, and spin up every regular business service or microservice with `chi-layout` so services stay lean.
+- **Zero Framework Bloat, Right-Sized per Service**: Backends stick to Go's standard `net/http` + `go-chi/chi` with cohesive, capability-focused modules (no boilerplate MVC layers), embedded migrations, and annotation-free OpenAPI. Use `chi-auth-layout` for the full auth/admin foundation, and spin up every regular business service or microservice with `chi-layout` so services stay lean.
 - **One Backend, Multiple Frontends**: Frontend and backend share a single auth, RBAC, and error-code contract. Generate a complete project via `Scaffold` / `Make` with custom brand name, domain, and logo—ready for business code immediately.
 
 ### Security by Default
@@ -155,8 +155,8 @@ git clone https://github.com/go-cinch/chi-layout.git
 cd chi-layout
 # Minimal preset (HTTP + gRPC + health check + logging/tracing)
 make default PROJECT=my-service
-# Or full preset with DB, migrations, Redis, and CRUD example (supports HTTP_ROUTER=gin, ENABLE_GRPC=false)
+# Or full preset with DB, migrations, Redis, and CRUD example (supports ENABLE_GRPC=false, etc.)
 make full PROJECT=my-service
 ```
 
-See each scaffold repository's README for full customization options (`BRAND_NAME`, `BRAND_DOMAIN`, `HTTP_ROUTER=gin`, `ENABLE_GRPC=false`, `ONLY_SUPER=false`, etc.).
+See each scaffold repository's README for full customization options (`BRAND_NAME`, `BRAND_DOMAIN`, `ENABLE_GRPC=false`, `ONLY_SUPER=false`, etc.).
