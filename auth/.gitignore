@@ -1,6 +1,7 @@
 /bin/
 /.tools/
 /coverage.out
+__debug_bin*
 /conf/login-private.pem
 /.idea/
 /.vscode/
