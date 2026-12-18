@@ -3,7 +3,7 @@
 -- multilingual action keys identify each scope:operation:module:resource.
 -- Binding-backed actions resolve their UI and endpoints from the current resource catalog on read.
 INSERT INTO t_action (action_group, code, word, config) VALUES
-    ('admin:system:high-risk', '6674V6GB', 'admin:all:system:all', $json${
+    ('admin:system:high-risk', 'X686GVFP', 'admin:all:system:all', $json${
     "bindings": [
         {
             "operation": "*",
@@ -13,7 +13,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
     ],
     "permission_scope": "*"
 }$json$::JSONB),
-    ('admin:system:default', 'TGQABA25', 'admin:default:system:default', $json${
+    ('admin:system:default', 'H2SA5AHW', 'admin:default:system:default', $json${
     "builtin": "default",
     "feature_keys": [
         "admin:account:profile:default-access",
@@ -27,7 +27,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         "admin:dashboard:overview"
     ]
 }$json$::JSONB),
-    ('admin:dashboard:overview', 'BJNM8ELQ', 'admin:read:dashboard:overview', $json${
+    ('admin:dashboard:overview', 'JYHQMDJF', 'admin:read:dashboard:overview', $json${
     "bindings": [
         {
             "operation": "read",
@@ -36,7 +36,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('admin:system:user', '7W2Q5PGQ', 'admin:read:system:user', $json${
+    ('admin:system:user', '84SC9FFB', 'admin:read:system:user', $json${
     "bindings": [
         {
             "operation": "read",
@@ -50,7 +50,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('admin:system:user', '6TFQVSVF', 'admin:create:system:user', $json${
+    ('admin:system:user', 'S4PFWHBF', 'admin:create:system:user', $json${
     "bindings": [
         {
             "operation": "create",
@@ -61,7 +61,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('admin:system:user', 'C74VMTVF', 'admin:update:system:user', $json${
+    ('admin:system:user', 'WPTP7JNS', 'admin:update:system:user', $json${
     "bindings": [
         {
             "operation": "update",
@@ -77,7 +77,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('admin:system:user', 'GSTA77TY', 'admin:delete:system:user', $json${
+    ('admin:system:user', 'D8E7XGH5', 'admin:delete:system:user', $json${
     "bindings": [
         {
             "operation": "delete",
@@ -89,7 +89,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('admin:system:user-group', '7JGW3EP3', 'admin:read:system:user-group', $json${
+    ('admin:system:user-group', 'HG65BEQL', 'admin:read:system:user-group', $json${
     "bindings": [
         {
             "operation": "read",
@@ -104,7 +104,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('admin:system:user-group', 'NGECP4FP', 'admin:create:system:user-group', $json${
+    ('admin:system:user-group', '5DM6K4N7', 'admin:create:system:user-group', $json${
     "bindings": [
         {
             "operation": "create",
@@ -115,7 +115,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('admin:system:user-group', 'KNCYLGTB', 'admin:update:system:user-group', $json${
+    ('admin:system:user-group', 'C8AYYCBG', 'admin:update:system:user-group', $json${
     "bindings": [
         {
             "operation": "update",
@@ -128,7 +128,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('admin:system:user-group', 'TPFQMHBP', 'admin:delete:system:user-group', $json${
+    ('admin:system:user-group', 'K4QWNAV8', 'admin:delete:system:user-group', $json${
     "bindings": [
         {
             "operation": "delete",
@@ -140,7 +140,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('admin:system:role', 'WBLSR5JB', 'admin:read:system:role', $json${
+    ('admin:system:role', '4DNKLVRA', 'admin:read:system:role', $json${
     "bindings": [
         {
             "operation": "read",
@@ -154,7 +154,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('admin:system:role', '8QY237Y4', 'admin:create:system:role', $json${
+    ('admin:system:role', 'GKJKHW7K', 'admin:create:system:role', $json${
     "bindings": [
         {
             "operation": "create",
@@ -165,7 +165,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('admin:system:role', 'EYT74L3J', 'admin:update:system:role', $json${
+    ('admin:system:role', 'FNAFGK5H', 'admin:update:system:role', $json${
     "bindings": [
         {
             "operation": "update",
@@ -176,7 +176,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('admin:system:role', 'CT75BVAV', 'admin:delete:system:role', $json${
+    ('admin:system:role', '5T55EQ78', 'admin:delete:system:role', $json${
     "bindings": [
         {
             "operation": "delete",
@@ -188,7 +188,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('admin:system:action', 'BSDGLAEN', 'admin:read:system:action', $json${
+    ('admin:system:action', '9EEJ8DST', 'admin:read:system:action', $json${
     "bindings": [
         {
             "operation": "read",
@@ -202,7 +202,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('admin:system:action', 'EAGW4PPP', 'admin:create:system:action', $json${
+    ('admin:system:action', 'H4FXR6JH', 'admin:create:system:action', $json${
     "bindings": [
         {
             "operation": "create",
@@ -214,7 +214,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('admin:system:action', 'ETHANYD9', 'admin:update:system:action', $json${
+    ('admin:system:action', 'KLCM56X2', 'admin:update:system:action', $json${
     "bindings": [
         {
             "operation": "update",
@@ -227,7 +227,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('admin:system:action', 'ANPMDTW7', 'admin:delete:system:action', $json${
+    ('admin:system:action', 'XSHDGMWH', 'admin:delete:system:action', $json${
     "bindings": [
         {
             "operation": "delete",
@@ -240,7 +240,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('admin:system:dictionary', '7XVT5YAS', 'admin:read:system:dictionary', $json${
+    ('admin:system:dictionary', 'JQE6LP8J', 'admin:read:system:dictionary', $json${
     "bindings": [
         {
             "operation": "read",
@@ -254,7 +254,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('admin:system:dictionary', '7MNHSCCG', 'admin:create:system:dictionary', $json${
+    ('admin:system:dictionary', '26GMN39S', 'admin:create:system:dictionary', $json${
     "bindings": [
         {
             "operation": "create",
@@ -265,7 +265,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('admin:system:dictionary', 'FL56S83H', 'admin:update:system:dictionary', $json${
+    ('admin:system:dictionary', 'QQSBAXV2', 'admin:update:system:dictionary', $json${
     "bindings": [
         {
             "operation": "update",
@@ -276,7 +276,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('admin:system:dictionary', 'AXE93QYY', 'admin:delete:system:dictionary', $json${
+    ('admin:system:dictionary', 'NHD8DG4H', 'admin:delete:system:dictionary', $json${
     "bindings": [
         {
             "operation": "delete",
@@ -288,7 +288,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('admin:system:msg', 'FDH3J9R4', 'admin:read:system:msg', $json${
+    ('admin:system:msg', 'BBN739YH', 'admin:read:system:msg', $json${
     "bindings": [
         {
             "operation": "read",
@@ -302,7 +302,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('admin:system:msg', 'KDQ48WAP', 'admin:create:system:msg', $json${
+    ('admin:system:msg', '7FMYFTXL', 'admin:create:system:msg', $json${
     "bindings": [
         {
             "operation": "create",
@@ -313,7 +313,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('admin:system:msg', '2BVM2CLM', 'admin:delete:system:msg', $json${
+    ('admin:system:msg', '9AS6RB32', 'admin:delete:system:msg', $json${
     "bindings": [
         {
             "operation": "delete",
@@ -325,7 +325,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('admin:audit:login', '4LYYGTFV', 'admin:read:audit:login', $json${
+    ('admin:audit:login', '7YDNCLSX', 'admin:read:audit:login', $json${
     "bindings": [
         {
             "operation": "read",
@@ -340,7 +340,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('admin:audit:operation', 'KNMRC6YV', 'admin:read:audit:operation', $json${
+    ('admin:audit:operation', 'JJRFELGH', 'admin:read:audit:operation', $json${
     "bindings": [
         {
             "operation": "read",
@@ -355,7 +355,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('admin:dashboard:workspace', 'SWB8F5A9', 'admin:read:dashboard:workspace', $json${
+    ('admin:dashboard:workspace', 'PTX6JQCH', 'admin:read:dashboard:workspace', $json${
     "bindings": [
         {
             "operation": "read",
@@ -364,7 +364,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('admin:system:high-risk', 'WS25AVC8', 'admin:grant:system:permission-admin', $json${
+    ('admin:system:high-risk', 'D8WAP65F', 'admin:grant:system:permission-admin', $json${
     "bindings": [
         {
             "operation": "read",
@@ -508,7 +508,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('admin:system:developer', '9B36XJAT', 'admin:update:system:developer', $json${
+    ('admin:system:developer', '79RSGJ9H', 'admin:update:system:developer', $json${
     "bindings": [
         {
             "operation": "read",
@@ -667,7 +667,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('admin:system:mail-template', '87WM5VXT', 'admin:read:system:mail-template', $json${
+    ('admin:system:mail-template', '8DJ6RDCG', 'admin:read:system:mail-template', $json${
     "bindings": [
         {
             "operation": "read",
@@ -681,7 +681,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('admin:system:mail-template', 'A6BEHHA4', 'admin:create:system:mail-template', $json${
+    ('admin:system:mail-template', 'XMKNQYYK', 'admin:create:system:mail-template', $json${
     "bindings": [
         {
             "operation": "create",
@@ -692,7 +692,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('admin:system:mail-template', 'WS2BQQX2', 'admin:update:system:mail-template', $json${
+    ('admin:system:mail-template', '8HNBFESY', 'admin:update:system:mail-template', $json${
     "bindings": [
         {
             "operation": "update",
@@ -704,7 +704,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('admin:system:mail-template', 'QAV3QMH7', 'admin:delete:system:mail-template', $json${
+    ('admin:system:mail-template', 'LJTMGVKH', 'admin:delete:system:mail-template', $json${
     "bindings": [
         {
             "operation": "delete",
@@ -715,7 +715,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('h5:system:high-risk', 'D6JW7W88', 'h5:all:system:all', $json${
+    ('h5:system:high-risk', '6LJM7Y9H', 'h5:all:system:all', $json${
     "bindings": [
         {
             "operation": "*",
@@ -725,7 +725,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
     ],
     "permission_scope": "*"
 }$json$::JSONB),
-    ('h5:system:default', 'QCFG5VB7', 'h5:default:system:default', $json${
+    ('h5:system:default', 'NBHQ7BK4', 'h5:default:system:default', $json${
     "builtin": "default",
     "feature_keys": [
         "h5:account:profile:default-access",
@@ -739,7 +739,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         "h5:dashboard:overview"
     ]
 }$json$::JSONB),
-    ('h5:dashboard:overview', 'TC6Q6RE7', 'h5:read:dashboard:overview', $json${
+    ('h5:dashboard:overview', 'RCPT78YD', 'h5:read:dashboard:overview', $json${
     "bindings": [
         {
             "operation": "read",
@@ -748,7 +748,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('h5:system:user', 'FSP3T96P', 'h5:read:system:user', $json${
+    ('h5:system:user', 'VACWQL52', 'h5:read:system:user', $json${
     "bindings": [
         {
             "operation": "read",
@@ -762,7 +762,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('h5:system:user', '5M2JLQ2P', 'h5:create:system:user', $json${
+    ('h5:system:user', '4QLX54YB', 'h5:create:system:user', $json${
     "bindings": [
         {
             "operation": "create",
@@ -773,7 +773,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('h5:system:user', '7Q3RDD57', 'h5:update:system:user', $json${
+    ('h5:system:user', 'KMQW82RG', 'h5:update:system:user', $json${
     "bindings": [
         {
             "operation": "update",
@@ -789,7 +789,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('h5:system:user', 'RK36NG94', 'h5:delete:system:user', $json${
+    ('h5:system:user', 'XKK3MJ27', 'h5:delete:system:user', $json${
     "bindings": [
         {
             "operation": "delete",
@@ -801,7 +801,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('h5:system:user-group', 'S6YL2SP8', 'h5:read:system:user-group', $json${
+    ('h5:system:user-group', '7X7MAVYT', 'h5:read:system:user-group', $json${
     "bindings": [
         {
             "operation": "read",
@@ -816,7 +816,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('h5:system:user-group', 'F29BASQ3', 'h5:create:system:user-group', $json${
+    ('h5:system:user-group', 'CRN5QY8A', 'h5:create:system:user-group', $json${
     "bindings": [
         {
             "operation": "create",
@@ -827,7 +827,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('h5:system:user-group', 'RF8MA58N', 'h5:update:system:user-group', $json${
+    ('h5:system:user-group', '8D2CBJJ7', 'h5:update:system:user-group', $json${
     "bindings": [
         {
             "operation": "update",
@@ -840,7 +840,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('h5:system:user-group', 'XX9N57WV', 'h5:delete:system:user-group', $json${
+    ('h5:system:user-group', 'NDQB6VJH', 'h5:delete:system:user-group', $json${
     "bindings": [
         {
             "operation": "delete",
@@ -852,7 +852,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('h5:system:role', 'EL83NT7F', 'h5:read:system:role', $json${
+    ('h5:system:role', 'YRG66SDH', 'h5:read:system:role', $json${
     "bindings": [
         {
             "operation": "read",
@@ -866,7 +866,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('h5:system:role', '47DV2HL2', 'h5:create:system:role', $json${
+    ('h5:system:role', 'XATJTLNT', 'h5:create:system:role', $json${
     "bindings": [
         {
             "operation": "create",
@@ -877,7 +877,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('h5:system:role', 'BAPJEGXJ', 'h5:update:system:role', $json${
+    ('h5:system:role', 'S87NGCJG', 'h5:update:system:role', $json${
     "bindings": [
         {
             "operation": "update",
@@ -888,7 +888,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('h5:system:role', '4E7KHLGJ', 'h5:delete:system:role', $json${
+    ('h5:system:role', 'RWGGRYBF', 'h5:delete:system:role', $json${
     "bindings": [
         {
             "operation": "delete",
@@ -900,7 +900,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('h5:system:action', 'JHW2MXCH', 'h5:read:system:action', $json${
+    ('h5:system:action', 'NC26Y9DX', 'h5:read:system:action', $json${
     "bindings": [
         {
             "operation": "read",
@@ -914,7 +914,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('h5:system:action', '88EDMHQW', 'h5:create:system:action', $json${
+    ('h5:system:action', 'BVAKV82X', 'h5:create:system:action', $json${
     "bindings": [
         {
             "operation": "create",
@@ -926,7 +926,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('h5:system:action', 'A75JGS8F', 'h5:update:system:action', $json${
+    ('h5:system:action', 'CDQWYC6P', 'h5:update:system:action', $json${
     "bindings": [
         {
             "operation": "update",
@@ -939,7 +939,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('h5:system:action', 'DV4JF859', 'h5:delete:system:action', $json${
+    ('h5:system:action', '8666HVQL', 'h5:delete:system:action', $json${
     "bindings": [
         {
             "operation": "delete",
@@ -952,7 +952,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('h5:system:dictionary', '8SHQ3P8N', 'h5:read:system:dictionary', $json${
+    ('h5:system:dictionary', '9CK8AJRP', 'h5:read:system:dictionary', $json${
     "bindings": [
         {
             "operation": "read",
@@ -966,7 +966,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('h5:system:dictionary', 'A3NTRKTJ', 'h5:create:system:dictionary', $json${
+    ('h5:system:dictionary', 'F4VME5B3', 'h5:create:system:dictionary', $json${
     "bindings": [
         {
             "operation": "create",
@@ -977,7 +977,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('h5:system:dictionary', 'YV29GJPP', 'h5:update:system:dictionary', $json${
+    ('h5:system:dictionary', 'PR8L5KBV', 'h5:update:system:dictionary', $json${
     "bindings": [
         {
             "operation": "update",
@@ -988,7 +988,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('h5:system:dictionary', 'RK4PGBND', 'h5:delete:system:dictionary', $json${
+    ('h5:system:dictionary', 'N2RCB8HF', 'h5:delete:system:dictionary', $json${
     "bindings": [
         {
             "operation": "delete",
@@ -1000,7 +1000,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('h5:system:msg', 'LPNHDHMY', 'h5:read:system:msg', $json${
+    ('h5:system:msg', 'QQVYPX62', 'h5:read:system:msg', $json${
     "bindings": [
         {
             "operation": "read",
@@ -1014,7 +1014,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('h5:system:msg', 'PH3DEYB8', 'h5:create:system:msg', $json${
+    ('h5:system:msg', 'SXERA4EK', 'h5:create:system:msg', $json${
     "bindings": [
         {
             "operation": "create",
@@ -1025,7 +1025,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('h5:system:msg', 'NNMYSLLV', 'h5:delete:system:msg', $json${
+    ('h5:system:msg', 'G75HQAXX', 'h5:delete:system:msg', $json${
     "bindings": [
         {
             "operation": "delete",
@@ -1037,7 +1037,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('h5:audit:login', 'GNDLBM4F', 'h5:read:audit:login', $json${
+    ('h5:audit:login', 'G2552X69', 'h5:read:audit:login', $json${
     "bindings": [
         {
             "operation": "read",
@@ -1052,7 +1052,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('h5:audit:operation', 'PT59PW2X', 'h5:read:audit:operation', $json${
+    ('h5:audit:operation', '78VJC2DN', 'h5:read:audit:operation', $json${
     "bindings": [
         {
             "operation": "read",
@@ -1067,7 +1067,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('h5:dashboard:workspace', 'HBJHXWVD', 'h5:read:dashboard:workspace', $json${
+    ('h5:dashboard:workspace', '9XATF5B7', 'h5:read:dashboard:workspace', $json${
     "bindings": [
         {
             "operation": "read",
@@ -1076,7 +1076,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('h5:system:high-risk', 'RC6TBD3Q', 'h5:grant:system:permission-admin', $json${
+    ('h5:system:high-risk', 'FSADWVTY', 'h5:grant:system:permission-admin', $json${
     "bindings": [
         {
             "operation": "read",
@@ -1220,7 +1220,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('h5:system:developer', 'CXN77FQY', 'h5:update:system:developer', $json${
+    ('h5:system:developer', 'X8M3T8RP', 'h5:update:system:developer', $json${
     "bindings": [
         {
             "operation": "read",
@@ -1379,7 +1379,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('h5:system:mail-template', 'YEY3EMSY', 'h5:read:system:mail-template', $json${
+    ('h5:system:mail-template', 'LQJM57QW', 'h5:read:system:mail-template', $json${
     "bindings": [
         {
             "operation": "read",
@@ -1393,7 +1393,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('h5:system:mail-template', 'X6RWKVDQ', 'h5:create:system:mail-template', $json${
+    ('h5:system:mail-template', 'X4YH2JQ7', 'h5:create:system:mail-template', $json${
     "bindings": [
         {
             "operation": "create",
@@ -1404,7 +1404,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('h5:system:mail-template', 'GJVQ5QDQ', 'h5:update:system:mail-template', $json${
+    ('h5:system:mail-template', 'QNE35QRB', 'h5:update:system:mail-template', $json${
     "bindings": [
         {
             "operation": "update",
@@ -1416,7 +1416,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('h5:system:mail-template', '22TFHQ2T', 'h5:delete:system:mail-template', $json${
+    ('h5:system:mail-template', 'TRDS8HQG', 'h5:delete:system:mail-template', $json${
     "bindings": [
         {
             "operation": "delete",
@@ -1427,7 +1427,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
         }
     ]
 }$json$::JSONB),
-    ('mini:system:high-risk', '5D95QQAG', 'mini:all:system:all', $json${
+    ('mini:system:high-risk', 'GG73WRM5', 'mini:all:system:all', $json${
     "bindings": [
         {
             "operation": "*",
@@ -1437,7 +1437,7 @@ INSERT INTO t_action (action_group, code, word, config) VALUES
     ],
     "permission_scope": "*"
 }$json$::JSONB),
-    ('app:system:high-risk', 'JP4KJTBB', 'app:all:system:all', $json${
+    ('app:system:high-risk', 'PQ3DCJTR', 'app:all:system:all', $json${
     "bindings": [
         {
             "operation": "*",
